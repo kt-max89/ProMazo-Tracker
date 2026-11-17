@@ -835,8 +835,8 @@ export default function ChatPage() {
           </div>
         </header>
 
-        <div className="flex-1 min-h-0 overflow-y-auto px-4 py-6">
-          <div className="max-w-3xl mx-auto space-y-6">
+        <div className="flex-1 min-h-0 min-w-0 overflow-y-auto px-4 sm:px-6 py-6">
+          <div className="w-full min-w-0 space-y-6" data-testid="chat-transcript">
             {activation === "loading" && <p role="status" data-testid="chat-loading" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="w-4 h-4 animate-spin" />Loading conversation…</p>}
             {activation === "error" && <div role="alert" data-testid="chat-load-error" className="rounded-lg border p-4 space-y-3">
               <p>{loadError}</p>
@@ -857,9 +857,9 @@ export default function ChatPage() {
 
             {messages.map((msg, i) => (
               <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
-                <div className={`max-w-[85%] ${msg.role === "user"
-                  ? "bg-primary text-primary-foreground rounded-2xl rounded-br-md px-4 py-3"
-                  : "space-y-3"}`}
+                <div className={msg.role === "user"
+                  ? "min-w-0 max-w-[85%] bg-primary text-primary-foreground rounded-2xl rounded-br-md px-4 py-3"
+                  : "w-full min-w-0 space-y-3"}
                 >
                   {msg.role === "user" ? (
                     <div className="text-sm" data-testid={`text-user-message-${i}`}><ReactMarkdown className="prose-invert [&_*]:text-inherit">{msg.content}</ReactMarkdown></div>
@@ -887,10 +887,10 @@ export default function ChatPage() {
                            ))}
                         </div>
                       )}
-                      <div className="bg-card border rounded-2xl rounded-bl-md px-4 py-3">
+                      <div className="w-full min-w-0">
                         {msg.content ? (
                           <div className="text-sm leading-relaxed prose prose-sm max-w-none dark:prose-invert prose-headings:mt-3 prose-headings:mb-1 prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0.5 prose-strong:text-foreground" data-testid={`text-assistant-message-${i}`}>
-                            <ReactMarkdown>{msg.content}</ReactMarkdown>
+                            <ReactMarkdown variant="assistant">{msg.content}</ReactMarkdown>
                           </div>
                         ) : (isStreaming && i === messages.length - 1 ? (
                           <span className="flex items-center gap-2 text-muted-foreground text-sm">
@@ -924,9 +924,9 @@ export default function ChatPage() {
           </div>
         </div>
 
-        <div className="border-t px-4 py-4 shrink-0">
+        <div className="border-t px-4 sm:px-6 py-4 shrink-0 min-w-0">
           <ChatModelPicker model={chatModel} disabled={isStreaming} />
-          <form onSubmit={handleSubmit} className="max-w-3xl mx-auto relative">
+          <form onSubmit={handleSubmit} className="w-full relative">
             <textarea
               data-testid="input-query"
               ref={inputRef}

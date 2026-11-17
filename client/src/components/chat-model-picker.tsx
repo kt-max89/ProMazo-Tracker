@@ -25,7 +25,7 @@ export function useChatModel(userId: number | undefined) {
   return { catalog, id, select, notice };
 }
 export function ChatModelPicker({ model, disabled }: { model: ReturnType<typeof useChatModel>; disabled: boolean }) {
-  return <div className="max-w-3xl mx-auto mb-3 text-xs space-y-1">
+  return <div className="w-full mb-3 text-xs space-y-1">
     <label htmlFor="chat-model" className="font-medium">Chat model</label>
     <select id="chat-model" data-testid="chat-model" value={model.id} onChange={e => model.select(e.target.value)}
       disabled={disabled || !model.id || model.catalog.isFetching}

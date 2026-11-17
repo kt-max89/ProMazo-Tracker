@@ -7,6 +7,17 @@ import { Markdown, normalizeMarkdownTables } from "../client/src/components/mark
 const example = "✅ What's In Progress Right Now\n| Task | Assignees | |---|---| | Revise GNC Macro (Phase 2) | Eesha, Sarah, Viya | | Develop BU Reports for GNC Adoption | Eesha, Sarah, Viya | | New Account Segmentation Ideation & Brainstorming | Bhavya, Eesha, Sarah | | Gap Analysis - OSAS (due 11/17) | Thrisha | | Finalize Presentation Slides & Script for Ana Readout | Sarah, Eesha |";
 const render = (text: string) => renderToStaticMarkup(<Markdown>{text}</Markdown>);
 
+test("assistant table sizing is opt-in and preserves seven columns and short references", () => {
+  const text = "| # | Title | Status | Project | Milestone | Due Date | Size |\n|---|---|---|---|---|---|---|\n| [#39](/tasks/39) | Make the app generally more awesome | Not Started | Alpha Project | Test | 2026-10-03 | S |";
+  const html = renderToStaticMarkup(<Markdown variant="assistant">{text}</Markdown>);
+  assert.equal((html.match(/<th /g) || []).length, 7);
+  assert.equal((html.match(/<td /g) || []).length, 7);
+  assert.match(html, /overflow-wrap:normal/);
+  assert.match(html, /whitespace-nowrap/);
+  assert.match(html, /href="\/tasks\/39"/);
+  assert.doesNotMatch(render(text), /overflow-wrap:normal|whitespace-nowrap/);
+});
+
 test("renders the user's collapsed table as five rows and two headers", () => {
   const html = render(example);
   assert.equal((html.match(/<th /g) || []).length, 2);

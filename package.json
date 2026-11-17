@@ -16,6 +16,7 @@
     "test": "tsx --test tests/*.test.ts tests/*.test.tsx",
     "test:live-browser": "tsx tests/live.browser.ts",
     "test:chat-browser": "tsx tests/chat-drafting.browser.ts",
+    "test:chat-layout": "tsx tests/chat-layout.browser.ts",
     "test:team-workspaces": "tsx tests/team-workspaces.browser.ts",
     "test:team-workspace-loading": "tsx tests/team-workspaces.browser.ts --loading-only",
     "test:team-update-composer": "tsx tests/team-workspaces.browser.ts --composer-only",

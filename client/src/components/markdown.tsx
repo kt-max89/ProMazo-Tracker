@@ -27,11 +27,14 @@ export function normalizeMarkdownTables(text: string): string {
 }
 
 /** Shared safe Markdown for authored text; raw HTML is deliberately disabled. */
-export function Markdown({ children, className = "" }: { children: string; className?: string }) {
+export function Markdown({ children, className = "", variant = "default" }: { children: string; className?: string; variant?: "default" | "assistant" }) {
+  // Keep authored descriptions and user bubbles unchanged. Assistant tables
+  // retain word-sized intrinsic columns instead of shrinking to single letters.
+  const assistant = variant === "assistant";
   return (
-    <div className={`min-w-0 max-w-full prose prose-sm dark:prose-invert prose-headings:mt-3 prose-headings:mb-2 prose-p:my-2 prose-ul:my-2 prose-ol:my-2 prose-pre:max-w-full prose-pre:overflow-x-auto [&_a]:break-all [&_img]:max-w-full [overflow-wrap:anywhere] ${className}`}>
+    <div className={`min-w-0 max-w-full ${assistant ? "w-full" : ""} prose prose-sm dark:prose-invert prose-headings:mt-3 prose-headings:mb-2 prose-p:my-2 prose-ul:my-2 prose-ol:my-2 prose-pre:max-w-full prose-pre:overflow-x-auto [&_a]:break-all [&_img]:max-w-full [overflow-wrap:anywhere] ${className}`}>
       <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]} skipHtml components={{
-        table: ({ node, ...props }) => <div className="max-w-full overflow-x-auto" tabIndex={0} role="region" aria-label="Markdown table"><table {...props} className="w-full border-collapse text-sm" /></div>,
+        table: ({ node, ...props }) => <div className="max-w-full overflow-x-auto" tabIndex={0} role="region" aria-label="Markdown table"><table {...props} className={`w-full border-collapse text-sm ${assistant ? "table-auto [overflow-wrap:normal] [word-break:normal] [&_td_a]:break-normal [&_th_a]:break-normal [&_th]:whitespace-nowrap" : ""}`} /></div>,
         th: ({ node, ...props }) => <th {...props} className="border border-border bg-muted/50 px-3 py-2 text-left font-semibold" />,
         td: ({ node, ...props }) => <td {...props} className="border border-border px-3 py-2 align-top" />,
         a: ({ node, ...props }) => <a {...props} rel="noopener noreferrer" />,
