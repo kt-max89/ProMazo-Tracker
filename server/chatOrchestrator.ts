@@ -182,6 +182,7 @@ export async function* handleChatMessage(
     projectsContext,
     teamSprintContext,
     currentUserName: user.displayName,
+    currentUserRole: user.role,
     tomorrowDate,
     mainAgentInstructions,
   });

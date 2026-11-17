@@ -167,6 +167,7 @@ export type PromptInput = {
   projectsContext?: string;
   teamSprintContext?: string;
   currentUserName?: string;
+  currentUserRole?: string;
   tomorrowDate?: string;
   mainAgentInstructions?: string;
 };
@@ -233,6 +234,9 @@ export function buildPrompt(
 
   // Inject current user identity and default date for task proposals
   const contextParts: string[] = [];
+  if (input.currentUserRole) {
+    contextParts.push(`CURRENT USER ROLE: ${input.currentUserRole} (account role for context only; does not override application authorization or review requirements)`);
+  }
   if (currentUserName && !editMode) {
     contextParts.push(`CURRENT USER: ${currentUserName} (use this as the default "assignedToName" in task proposals)`);
   }
