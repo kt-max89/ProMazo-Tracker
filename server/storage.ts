@@ -134,6 +134,7 @@ function mapChatMessage(row: typeof chatMessagesTable.$inferSelect): ChatMessage
     sessionId: row.sessionId,
     role: row.role as ChatMessage["role"],
     content: row.content,
+    ...(row.role === "assistant" && row.taskReferences ? { taskReferences: row.taskReferences } : {}),
     createdAt: row.createdAt instanceof Date
       ? row.createdAt.toISOString()
       : String(row.createdAt),
@@ -418,6 +419,7 @@ export class DatabaseStorage implements IStorage {
         sessionId: message.sessionId,
         role: message.role,
         content: message.content,
+        taskReferences: message.role === "assistant" ? message.taskReferences ?? null : null,
       })
       .returning();
     return mapChatMessage(row);

@@ -1,4 +1,8 @@
 import type OpenAI from "openai";
+import type { TaskEntry, ReferenceHistory } from "./taskReferences";
+import { historyContent } from "./taskReferences";
+
+const TASK_ID_RULES = `When identifying existing tracker tasks, include their verified canonical task IDs alongside titles (Task #123: title), including table answers. Never invent IDs for counts, unsaved proposals, or document mentions. Saved task references identify previously retrieved tasks only, not current status or authority to edit. Duplicate titles and partial results do not imply a unique target; clarify when ambiguous.`;
 
 const SYSTEM_PROMPT = `You are an internal project-management and team-support assistant for the ProMazo national team. ProMazo connects top university talent with big companies. You help the team understand work, projects, people, sprints, updates, reflections, and relevant internal documents.
 
@@ -102,6 +106,8 @@ export type ToolResult = {
   isEmpty: boolean;
   suggestRetry?: string;
   error?: string;
+  taskEntries?: TaskEntry[];
+  partial?: boolean;
 };
 
 // A separate system contract prevents the creation JSON example, defaults, and
@@ -154,10 +160,7 @@ For clarification, read-only answers, or unsupported operations:
 Never use the creation key "proposal" or "tasks". Never claim the edit is already saved.
 `;
 
-export type HistoryMessage = {
-  role: "user" | "assistant";
-  content: string;
-};
+export type HistoryMessage = ReferenceHistory;
 
 export type PromptInput = {
   message: string;
@@ -229,7 +232,7 @@ export function buildPrompt(
   }
 
   const messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
-    { role: "system", content: agentSystemPrompt(input.mainAgentInstructions, editMode) },
+    { role: "system", content: agentSystemPrompt(input.mainAgentInstructions, editMode) + "\n\n" + TASK_ID_RULES },
   ];
 
   // Inject current user identity and default date for task proposals
@@ -264,7 +267,7 @@ export function buildPrompt(
   // requested edits here turns "also" follow-ups into unapproved edit batches.
   if (history && history.length > 0 && !editMode) {
     for (const turn of history) {
-      messages.push({ role: turn.role, content: turn.content });
+      messages.push({ role: turn.role, content: historyContent(turn) });
     }
   }
 

@@ -148,6 +148,7 @@ export const chatMessagesTable = pgTable("chat_messages", {
     .references(() => chatSessionsTable.id, { onDelete: "cascade" }),
   role: text("role").notNull(),
   content: text("content").notNull(),
+  taskReferences: jsonb("task_references").$type<import("../shared/schema").TaskReferenceContext>(),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

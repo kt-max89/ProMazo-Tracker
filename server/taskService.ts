@@ -457,8 +457,8 @@ export async function searchTasks(query: string): Promise<Task[]> {
   return mapTasksWithAssignees(rows);
 }
 
-function formatTaskLine(t: Task): string {
-  let line = `- [${t.status}] ${t.title}`;
+export function formatTaskLine(t: Task): string {
+  let line = `- #${t.id} [${t.status}] ${t.title}`;
   if (t.assigneeIds.length > 0) line += ` (assigned to user${t.assigneeIds.length > 1 ? "s" : ""} ${t.assigneeIds.map((id) => `#${id}`).join(", ")})`;
   if (t.isBlocked) line += ` — BLOCKED${t.blockedReason ? `: ${t.blockedReason}` : ""}`;
   return line;
@@ -480,6 +480,7 @@ export async function getCompactTaskContext(message: string): Promise<string> {
     if (blockedTasks.length > 0) {
       parts.push("\nBlocked tasks:");
       blockedTasks.slice(0, 10).forEach((t) => parts.push(formatTaskLine(t)));
+      if (blockedTasks.length > 10) parts.push("[Partial result: more blocked tasks omitted.]");
     } else {
       parts.push("\nBlocked tasks: none");
     }
@@ -504,6 +505,7 @@ export async function getCompactTaskContext(message: string): Promise<string> {
       if (matched.length > 0) {
         parts.push(`\n${status} tasks:`);
         matched.slice(0, 10).forEach((t) => parts.push(formatTaskLine(t)));
+        if (matched.length > 10) parts.push("[Partial result: more matching tasks omitted.]");
       } else {
         parts.push(`\n${status} tasks: none`);
       }
@@ -517,6 +519,7 @@ export async function getCompactTaskContext(message: string): Promise<string> {
     if (all.length > 0) {
       parts.push("\nAll active tasks:");
       all.slice(0, 20).forEach((t) => parts.push(formatTaskLine(t)));
+      if (all.length > 20) parts.push("[Partial result: more active tasks omitted.]");
     } else {
       parts.push("\nAll active tasks: none");
     }
@@ -529,6 +532,7 @@ export async function getCompactTaskContext(message: string): Promise<string> {
       if (found.length > 0) {
         parts.push(`\nTasks matching "${term}":`);
         found.slice(0, 5).forEach((t) => parts.push(formatTaskLine(t)));
+        if (found.length > 5) parts.push("[Partial result: more search matches omitted.]");
       }
     }
   }

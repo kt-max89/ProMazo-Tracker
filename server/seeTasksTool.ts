@@ -76,7 +76,7 @@ async function enrichTasks(tasks: Task[]): Promise<CompactTask[]> {
   }));
 }
 
-function formatCompact(t: CompactTask): string {
+export function formatCompact(t: CompactTask): string {
   let line = `- #${t.id} [${t.status}] ${t.title}`;
   line += ` | Due: ${t.dueDate ?? "Not set"} | Size: ${t.size ?? "Not set"}`;
   line += ` | Sprint: ${t.sprintId == null ? "Backlog" : t.sprintNumber ?? `Unknown (ID ${t.sprintId})`}`;
@@ -166,6 +166,7 @@ export async function runSeeTasksTool(args: SeeTasksArgs): Promise<SeeTasksResul
     parts.push(label);
     compactTasks.forEach((t) => parts.push(formatCompact(t)));
   }
+  if (compactTasks.length < total) parts.push(`[Partial result: showing ${compactTasks.length} of ${total} matching tasks. Narrow the search for omitted tasks.]`);
 
   const isEmpty = compactTasks.length === 0;
   const content = parts.join("\n");

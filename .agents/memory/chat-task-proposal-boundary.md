@@ -5,6 +5,12 @@ description: Protected behavior when improving the chat assistant's read and ans
 
 Treat task proposals as a protected subsystem when changing chat routing, retrieval, prompts, or read-only team support. Preserve the proposal JSON contract, validation and defaults, proposal event ordering, explicit approval step, and proposal review UI.
 
+Preserve retrieved task identity as server-owned structured conversation metadata, never reconstruct it from model prose or document mentions. Bounded lists must omit whole ID/title pairs and declare partial results.
+
+**Why:** Read answers may omit IDs, duplicate titles are valid, and historical prose is not proof of a database identity. A singleton remaining after truncation does not prove uniqueness.
+
+**How to apply:** Use saved references only for identity; refresh the full task before edits and require explicit approval. Do not backfill old conversations with guessed IDs or let earlier proposed changes become current edit instructions.
+
 Assignment review is an intentional exception: chat creation approvals may assign multiple active members sharing any of the reviewer's teams, and explicit reviewed selections (including no selections) take precedence over model name suggestions. This restriction is specific to creation approval, not ordinary chat edits, general task access, or historical assignments.
 
 **Why:** The user requested team-only multi-person chat assignment while explicitly excluding changes to other assignment controls, project/task visibility, and the model's single-name proposal format.

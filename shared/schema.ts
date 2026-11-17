@@ -81,18 +81,22 @@ export type InsertChatSession = {
   title: string;
 };
 
+export type TaskReferenceContext = { tasks: Array<{ id: number; title: string }>; partial: boolean };
+
 export type ChatMessage = {
   id: number;
   sessionId: number;
   role: "user" | "assistant";
   content: string;
   createdAt: string;
+  taskReferences?: TaskReferenceContext;
 };
 
 export type InsertChatMessage = {
   sessionId: number;
   role: "user" | "assistant";
   content: string;
+  taskReferences?: TaskReferenceContext;
 };
 
 export type Project = {

@@ -249,6 +249,13 @@ test("task query intersects text, status, blocked, project, milestone, sprint, a
     assert.deepEqual(related.tasks.map(task => task.id).sort(), insertedTasks.map(task => task.id).sort());
     assert.equal(related.counts.in_progress, 1);
     assert.equal(related.counts.done, 1);
+    for (const task of insertedTasks) assert.ok(related.content.includes(`#${task.id} [${task.status}] ${task.title}`));
+    const limited = await runSeeTasksTool({ query: suffix, project: project.name, limit: 1 });
+    assert.equal(limited.tasks.length, 1);
+    assert.match(limited.content, /Partial result: showing 1 of 2/);
+    const countsOnly = await runSeeTasksTool({ project: project.name, mode: "summary" });
+    assert.deepEqual(countsOnly.tasks, []);
+    assert.doesNotMatch(countsOnly.content, /- #\d+/);
     assert.match(related.content, /Due: 2030-01-02 \| Size: M \| Sprint: \d+/);
     assert.ok(related.content.includes(`Sprint: ${sprint.number}`));
     assert.match(related.content, /Due: Not set \| Size: Not set/);

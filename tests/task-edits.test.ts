@@ -55,7 +55,8 @@ test("edit routing is separate and receives explicit follow-up context; prompt e
   assert.equal(isolated[1].content, "Assign it only to me");
   assert.ok(!isolated[0].content.includes('"assigneeIds":[2,3]'));
   assert.ok(!isolated[0].content.includes('"fields":["status"]'));
-  const known = [{ role: "assistant" as const, content: "Review\n\nReview proposed changes to task #123 (Existing task).\n\nNothing is saved until you approve task #123." }];
+  const known = [{ role: "assistant" as const, content: "Review\n\nReview proposed changes to task #123 (Existing task).\n\nNothing is saved until you approve task #123.",
+    taskReferences: { tasks: [{ id: 123, title: "Existing task" }], partial: false } }];
   assert.equal(groundEditTarget("Also clear its date", known, { taskName: "it" }).taskId, 123);
   assert.equal(groundEditTarget("Set task #456 done", known, { taskId: 123 }).taskId, 456);
   assert.equal(groundEditTarget("Set task #123 and task #456 done", known, { taskId: 123 }).taskId, undefined);
@@ -110,7 +111,10 @@ test("full edit approval, target resolution, invalid edits, no-op history, and m
     assert.equal((await prepareTaskEdit({ taskId: 2147483647 }, storage)).task, undefined);
     const duplicate = await createTask({ title: initial.title, sprintId: null });
     taskIds.push(duplicate.id);
-    assert.equal((await prepareTaskEdit({ taskName: initial.title }, storage)).task, undefined);
+    const ambiguous = await prepareTaskEdit({ taskName: initial.title }, storage);
+    assert.equal(ambiguous.task, undefined);
+    assert.deepEqual(ambiguous.taskReferences?.tasks.map(t => t.id).sort(), [target.id, duplicate.id].sort());
+    assert.ok(ambiguous.taskReferences?.tasks.every(t => t.title === initial.title));
     // More matches than the display cap must still be ambiguous.
     for (let i = 0; i < 21; i++) {
       const extra = await createTask({ title: `Ambiguous edit ${suffix} ${i}`, sprintId: null });
@@ -119,6 +123,7 @@ test("full edit approval, target resolution, invalid edits, no-op history, and m
     const partial = await prepareTaskEdit({ taskName: `Ambiguous edit ${suffix}` }, storage);
     assert.equal(partial.task, undefined);
     assert.match(partial.content, /21 total/);
+    assert.equal(partial.taskReferences?.partial, true);
     const changes = {
       title: `Edited ${suffix}`, description: "Exact updated description", status: "needs_review" as const,
       isBlocked: true, blockedReason: "Waiting for review", size: "M" as const, dueDate: "2028-02-29",

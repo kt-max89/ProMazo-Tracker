@@ -1,6 +1,6 @@
 import OpenAI from "openai";
 import { selectToolIntents, type ToolCall } from "./toolIntentSelector";
-import { runSeeTasksTool } from "./seeTasksTool";
+import { runSeeTasksTool, formatCompact } from "./seeTasksTool";
 import { runReadDocsTool } from "./readDocsTool";
 import { runSeeProjectsTool } from "./seeProjectsTool";
 import { runSeeTeamTool } from "./seeTeamTool";
@@ -20,6 +20,8 @@ import type { ClaudeMessage } from "./claudeProvider";
 import { groundCreationReferences } from "./creationGrounding";
 import { listProjects } from "./projectService";
 import { listMilestones } from "./milestoneService";
+import { boundTaskHistory, boundReferences, referenceAnswer } from "./taskReferences";
+import type { TaskReferenceContext } from "../shared/schema";
 
 if (!process.env.OPENAI_API_KEY) {
   console.warn("OPENAI_API_KEY not set - AI features will not work");
@@ -32,7 +34,6 @@ const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY || "" });
 // silently, so long sessions can't blow up prompt size/cost.
 const MAX_HISTORY_MESSAGES = 20;
 const MAX_HISTORY_CHARS = 6000;
-const MAX_SUMMARY_CHARS = 800;
 
 export type OrchestratorInput = {
   message: string;
@@ -70,22 +71,14 @@ export async function* handleChatMessage(
     const priorMessages = allMessages.slice(0, -1);
     firstTurn = isFirstChatTurn(priorMessages);
 
-    let selected = priorMessages.slice(-MAX_HISTORY_MESSAGES);
-    let totalChars = selected.reduce((sum, m) => sum + m.content.length, 0);
-    while (selected.length > 0 && totalChars > MAX_HISTORY_CHARS) {
-      totalChars -= selected[0].content.length;
-      selected = selected.slice(1);
-    }
+    const selected = boundTaskHistory(priorMessages, MAX_HISTORY_MESSAGES, MAX_HISTORY_CHARS);
 
     const droppedCount = priorMessages.length - selected.length;
     if (droppedCount > 0) {
-      const dropped = priorMessages.slice(0, droppedCount);
-      const summaryText = dropped.map((m) => `${m.role}: ${m.content}`).join(" | ");
-      const truncated = summaryText.slice(0, MAX_SUMMARY_CHARS);
-      historySummary = `${truncated}${summaryText.length > MAX_SUMMARY_CHARS ? "..." : ""}`;
+      historySummary = `${droppedCount} older messages omitted. Earlier task references are partial; do not infer identities from omitted history.`;
     }
 
-    history = selected.map((m) => ({ role: m.role as "user" | "assistant", content: m.content }));
+    history = selected;
   }
 
   // Step 1: isolate existing-task edit requests. All other lookup choices are
@@ -180,7 +173,9 @@ export async function* handleChatMessage(
   });
 
   let rawContent: string;
+  let taskReferences: TaskReferenceContext = { tasks: [], partial: false };
   if (toolCalls.some(call => call.intent === "PREPARE_TASK_EDIT")) {
+    taskReferences = editContext?.taskReferences ?? taskReferences;
     rawContent = await mainChatModel.complete(messages, true);
   } else {
     const system = messages.filter(turn => turn.role === "system").map(turn => String(turn.content)).join("\n\n");
@@ -194,6 +189,7 @@ export async function* handleChatMessage(
       if (event.type === "route") yield event;
       else {
         const { answer, proposal, docChunks: retrieved } = event.data;
+        taskReferences = event.data.taskReferences ?? taskReferences;
         docChunks = retrieved;
         if (proposal) {
           try {
@@ -250,6 +246,15 @@ export async function* handleChatMessage(
     // JSON parse failed — use raw content as plain text, no proposal
   }
 
+  // Server-derived IDs survive even when the model omits IDs in prose.
+  // Edits already end with the explicit approval note; keep that note terminal.
+  const references = referenceAnswer(taskReferences);
+  if (references) {
+    const approval = editProposal ? `\n\nNothing is saved until you approve task #${editProposal.taskId}.` : "";
+    answerText = approval && answerText.endsWith(approval)
+      ? answerText.slice(0, -approval.length) + references + approval : answerText + references;
+  }
+
   // Emit the full answer as a single token (equivalent to streaming for MVP)
   yield { type: "token", data: answerText };
 
@@ -258,6 +263,7 @@ export async function* handleChatMessage(
       sessionId,
       role: "assistant",
       content: answerText,
+      taskReferences: boundReferences(taskReferences.tasks, undefined, taskReferences.partial),
     });
 
     // Step 4: auto-title the session from the first exchange. Only runs
@@ -316,7 +322,9 @@ async function executeReadTool(
   if (call.intent === "SEE_TASKS") {
     const result = await runSeeTasksTool(call.args);
     return {
-      toolResult: { type: "tasks", content: result.content, isEmpty: result.isEmpty, suggestRetry: result.suggestRetry },
+      toolResult: { type: "tasks", content: result.content, isEmpty: result.isEmpty, suggestRetry: result.suggestRetry,
+        taskEntries: result.tasks.map(task => ({ id: task.id, title: task.title, content: formatCompact(task) })),
+        partial: call.args.mode !== "summary" && result.tasks.length < Object.values(result.counts).reduce((sum, count) => sum + count, 0) },
       docChunks: [],
     };
   }
