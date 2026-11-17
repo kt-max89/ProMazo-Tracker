@@ -17,3 +17,4 @@
 - [Admin-editable agent policy](agent-policy.md) — existing admins edit general policy; application contracts remain protected; verify delivery and model compliance separately.
 - [Session hosting](session-hosting.md) — preview can rewrite SameSite; distinguish origin policy from edge cookies and await response bodies before checking store renewal.
 - [Personal MCP boundary](mcp-boundary.md) — direct consented writes stay separate from chat proposals; retry receipts commit atomically; MCP activity is not human presence.
+- [Chat model transport](chat-model-transport.md) — preserve omitted fields versus explicit clears; verify full edit prompts as well as small provider probes.

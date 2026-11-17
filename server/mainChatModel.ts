@@ -1,7 +1,8 @@
 import type OpenAI from "openai";
 import { taskStatuses } from "@shared/schema";
+import { selectedProvider, type ChatModel } from "./selectedChatProvider";
 
-export const MAIN_CHAT_MODEL = "claude-sonnet-5-5";
+export const MAIN_CHAT_MODEL = "claude-sonnet-4-6";
 const text = { type: "string" };
 const nullableText = { type: ["string", "null"] };
 const nullableId = { type: ["integer", "null"] };
@@ -9,7 +10,7 @@ const sizes = ["XXS", "XS", "S", "M", "L", "XL", "XXL"];
 
 // These constrain transport output only. Existing proposal/edit validators and
 // explicit approval remain the authority for all changes.
-function responseSchema(editMode: boolean) {
+export function responseSchema(editMode: boolean) {
   const proposal = editMode ? {
     type: "object",
     properties: {
@@ -106,7 +107,20 @@ export async function readMainChatResponse(response: Response): Promise<string> 
 }
 
 export const mainChatModel = {
-  async complete(messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[], editMode = false): Promise<string> {
+  async complete(messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[], editMode = false, model?: ChatModel, editFields?: string[]): Promise<string> {
+    if (model) {
+      const request = buildMainChatRequest(messages, editMode);
+      const schema = responseSchema(editMode);
+      // The same latest-turn field boundary enforced by application validation
+      // also constrains generation; untouched fields cannot become null clears.
+      if (editMode && editFields) {
+        const changes = (schema.properties as any).editProposal.properties.changes;
+        changes.properties = Object.fromEntries(Object.entries(changes.properties)
+          .filter(([field]) => editFields.includes(field)));
+      }
+      const result = await selectedProvider(model, schema)({ system: request.system, messages: request.messages });
+      return readMainChatResponse(new Response(JSON.stringify(result)));
+    }
     const apiKey = process.env.ANTHROPIC_API_KEY;
     if (!apiKey) throw new Error("Main chat is unavailable: ANTHROPIC_API_KEY is not configured.");
     const response = await fetch("https://api.anthropic.com/v1/messages", {

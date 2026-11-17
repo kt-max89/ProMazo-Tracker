@@ -26,6 +26,8 @@ import { createNextSprint, getTrackerSettings, listSprints, setCurrentSprint } f
 import { appendReflection, createReflection, getReflection, listReflections, reflectionAccess, ReflectionError } from "./reflectionService";
 import { chunkText, hashChunk, getEmbedding, getEmbeddings } from "./openai";
 import { handleChatMessage } from "./chatOrchestrator";
+import { getChatModelCatalog, resolveChatModel } from "./chatModelCatalog";
+import { ChatConfigurationError } from "./claudeProvider";
 import { reviewedProposalSchema } from "./proposalSchema";
 import { approveTaskEdit } from "./taskEditService";
 import { ProposalAssignmentError, resolveProposalAssignments } from "../shared/proposalAssignments";
@@ -489,6 +491,10 @@ export async function registerRoutes(
   });
 
   // Chat / Q&A endpoint with streaming
+  app.get("/api/chat-models", requireAuth, async (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.json(await getChatModelCatalog());
+  });
   app.post("/api/chat", requireAuth, async (req, res) => {
     try {
       const { query, sessionId } = req.body;
@@ -498,6 +504,7 @@ export async function registerRoutes(
 
       const user = req.user! as any;
       const message = query.trim();
+      const model = await resolveChatModel(req.body.modelId);
 
       const activeSessionId = sessionId == null ? null : Number(sessionId);
       if (sessionId != null) {
@@ -519,7 +526,7 @@ export async function registerRoutes(
       res.setHeader("Cache-Control", "no-cache");
       res.setHeader("Connection", "keep-alive");
 
-      for await (const event of handleChatMessage({ message, user, storage, sessionId: activeSessionId })) {
+      for await (const event of handleChatMessage({ message, user, storage, sessionId: activeSessionId, model })) {
         if (event.type === "route") {
           res.write(`data: ${JSON.stringify({ type: "route", data: event.data })}\n\n`);
         } else if (event.type === "citations") {
@@ -546,9 +553,9 @@ export async function registerRoutes(
       res.end();
     } catch (err: any) {
       if (!res.headersSent) {
-        return res.status(500).json({ message: err.message });
+        return res.status(err instanceof ChatConfigurationError ? 422 : 500).json({ message: err instanceof ChatConfigurationError ? err.message : "Chat could not finish. Please retry." });
       }
-      res.write(`data: ${JSON.stringify({ type: "error", data: err.message })}\n\n`);
+      res.write(`data: ${JSON.stringify({ type: "error", data: err instanceof ChatConfigurationError ? err.message : "Chat could not finish. Please retry." })}\n\n`);
       res.end();
     }
   });

@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useTheme } from "@/components/theme-provider";
 import { Markdown as ReactMarkdown } from "@/components/markdown";
 import { AppSidebar } from "@/components/app-sidebar";
+import { ChatModelPicker, useChatModel } from "@/components/chat-model-picker";
 import type { Sprint, TrackerSettings } from "@shared/schema";
 import { eligibleProposalUsers, legacyProposalAssignment, type AssignmentUser } from "@shared/proposalAssignments";
 import { ProposalAssigneeSelect } from "@/components/proposal-assignee-select";
@@ -398,6 +399,7 @@ function ProposalModal({
 
 export default function ChatPage() {
   const { user, logout } = useAuth();
+  const chatModel = useChatModel(user?.id);
   const [query, setQuery] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
@@ -415,7 +417,7 @@ export default function ChatPage() {
   const adoptedSession = useRef<number | null>(null);
   const conversationGeneration = useRef(0);
   const renderedConversation = conversationGeneration.current;
-  const canSend = activation === "ready" && activeSessionId === requestedSessionId;
+  const canSend = activation === "ready" && activeSessionId === requestedSessionId && !!chatModel.id;
   const { toast } = useToast();
   const { theme, toggleTheme } = useTheme();
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -590,7 +592,7 @@ export default function ChatPage() {
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         signal: controller.signal,
-        body: JSON.stringify({ query: userMessage, sessionId: currentSessionId }),
+        body: JSON.stringify({ query: userMessage, sessionId: currentSessionId, modelId: chatModel.id }),
       });
       if (generation !== requestGeneration.current) return;
 
@@ -670,6 +672,7 @@ export default function ChatPage() {
               throw new Error(parsed.data);
             }
           } catch (parseErr) {
+            if (!(parseErr instanceof SyntaxError)) throw parseErr;
           }
         }
       }
@@ -922,6 +925,7 @@ export default function ChatPage() {
         </div>
 
         <div className="border-t px-4 py-4 shrink-0">
+          <ChatModelPicker model={chatModel} disabled={isStreaming} />
           <form onSubmit={handleSubmit} className="max-w-3xl mx-auto relative">
             <textarea
               data-testid="input-query"

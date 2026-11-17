@@ -15,6 +15,7 @@ import { isFirstChatTurn, loadTeamSprintContext, runProjectKnowledgeTool } from 
 import { prepareTaskEdit, buildTaskEditProposal, type TaskEditContext } from "./taskEditService";
 import type { TaskEditProposal } from "@shared/taskEdits";
 import { mainChatModel } from "./mainChatModel";
+import { selectedProvider, type ChatModel } from "./selectedChatProvider";
 import { runLookupLoop } from "./chatLookupLoop";
 import type { ClaudeMessage } from "./claudeProvider";
 import { groundCreationReferences } from "./creationGrounding";
@@ -40,6 +41,7 @@ export type OrchestratorInput = {
   user: User;
   storage: IStorage;
   sessionId?: number | null;
+  model?: ChatModel;
 };
 
 export type OrchestratorYield =
@@ -176,7 +178,7 @@ export async function* handleChatMessage(
   let taskReferences: TaskReferenceContext = { tasks: [], partial: false };
   if (toolCalls.some(call => call.intent === "PREPARE_TASK_EDIT")) {
     taskReferences = editContext?.taskReferences ?? taskReferences;
-    rawContent = await mainChatModel.complete(messages, true);
+    rawContent = await mainChatModel.complete(messages, true, input.model, editContext?.fields ?? []);
   } else {
     const system = messages.filter(turn => turn.role === "system").map(turn => String(turn.content)).join("\n\n");
     const conversation: ClaudeMessage[] = messages.filter(turn => turn.role === "user" || turn.role === "assistant")
@@ -184,6 +186,7 @@ export async function* handleChatMessage(
     rawContent = JSON.stringify({ answer: "Chat could not finish. Please try again." });
     for await (const event of runLookupLoop({
       system, messages: conversation,
+      ...(input.model ? { provider: selectedProvider(input.model) } : {}),
       execute: call => executeReadTool(call, user, storage),
     })) {
       if (event.type === "route") yield event;

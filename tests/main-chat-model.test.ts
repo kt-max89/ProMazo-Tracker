@@ -12,7 +12,7 @@ test("main chat targets Sonnet with all system policy, identity, context and his
     history: [{ role: "user", content: "Earlier question" }, { role: "assistant", content: "Earlier answer" }],
   });
   const request = buildMainChatRequest(prompt);
-  assert.equal(request.model, "claude-sonnet-5-5");
+  assert.equal(request.model, "claude-sonnet-4-6");
   assert.equal(MAIN_CHAT_MODEL, request.model);
   assert.match(request.system, /CURRENT USER ROLE: user/);
   assert.match(request.system, /CURRENT USER: Viewer/);
