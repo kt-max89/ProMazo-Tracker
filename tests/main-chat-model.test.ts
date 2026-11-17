@@ -33,6 +33,10 @@ test("structured creation and edit outputs preserve separate optional proposal c
   assert.deepEqual(Object.keys(creation.output_config.format.schema.properties), ["answer", "proposal"]);
   assert.deepEqual(Object.keys(edit.output_config.format.schema.properties), ["answer", "editProposal"]);
   assert.equal(creation.output_config.format.schema.additionalProperties, false);
+  const size = (edit.output_config.format.schema.properties as any).editProposal.properties.changes.properties.size;
+  assert.deepEqual(size, {
+    anyOf: [{ type: "string", enum: ["XXS", "XS", "S", "M", "L", "XL", "XXL"] }, { type: "null" }],
+  });
 });
 
 test("valid text blocks preserve answers and proposals for existing validators", async () => {

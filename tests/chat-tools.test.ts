@@ -25,6 +25,7 @@ import {
 import { eq } from "drizzle-orm";
 import type { IStorage } from "../server/storage";
 import type { User } from "../shared/schema";
+import { LOOKUP_RULES, LOOKUP_TOOLS } from "../server/lookupTools";
 
 test("router keeps bounded recent history for follow-up questions", () => {
   const history = Array.from({ length: 12 }, (_, index) => ({
@@ -40,13 +41,14 @@ test("router keeps bounded recent history for follow-up questions", () => {
   assert.equal(messages[1].content, "turn-4");
 });
 
-test("creation routing requests a topic-based related-task lookup without changing edit routing", () => {
-  const rules = String(buildRouterMessages("Create a task to review the launch handoff")[0].content);
-  assert.match(rules, /For task creation requests, also call see_tasks/);
-  assert.match(rules, /query built from the task topic's meaningful keywords/);
-  assert.match(rules, /potential duplicates and related tasks before drafting/);
-  assert.match(rules, /Do not add status, person, or sprint filters unless explicitly requested/);
-  assert.match(rules, /edit an existing task.*call prepare_task_edit/);
+test("creation loop requests topic-based search while the legacy gate only selects edits", () => {
+  assert.match(LOOKUP_RULES, /For task creation, call see_tasks/);
+  assert.match(LOOKUP_RULES, /meaningful topic keywords/);
+  assert.match(LOOKUP_RULES, /duplicates or related tasks/);
+  assert.match(LOOKUP_RULES, /across assignees\/statuses\/sprints unless the user requested/);
+  assert.match(String(buildRouterMessages("Edit task 10")[0].content), /edit an existing task/);
+  assert.equal(LOOKUP_TOOLS.length, 5);
+  assert.ok(!LOOKUP_TOOLS.some(tool => tool.name === "prepare_task_edit"));
   const calls = normalizeToolCalls([{ name: "see_tasks", arguments: JSON.stringify({
     query: "launch handoff", mode: "matching_tasks",
   }) }], "Create a task to review the launch handoff");

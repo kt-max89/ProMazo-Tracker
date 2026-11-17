@@ -38,3 +38,15 @@ Starting a new conversation discards the old conversation's unsent draft and una
 **Why:** The approved navigation repair requires a genuinely fresh conversation. Late replies or history reads can otherwise restore a dismissed review after the visible chat has already been reset.
 
 **How to apply:** Preserve this conversation boundary when changing asynchronous chat loading or navigation. An old conversation's pending result must never become a new conversation's task review.
+
+Use native structured output for the chat answer/proposal envelope; prompt-only JSON instructions are not a reliable provider contract.
+
+**Why:** Live Sonnet checks returned prose and fenced JSON despite explicit JSON-only instructions. Accepting snippets from that prose would weaken validation; rejecting it made otherwise useful creation drafts disappear.
+
+**How to apply:** Keep provider-level output constraints alongside application validation. Invalid or truncated final output must still yield no proposal, never permissively extract a draft. Verify provider schema acceptance with a live request as well as local tests: a locally valid nullable-enum schema was rejected by the provider when integrating a newer edit-model adapter.
+
+Give an edit-only gate an explicit read/create choice, rather than exposing only edit preparation and relying on the model to choose no tool.
+
+**Why:** Live checks repeatedly classified “draft a new task … assign it” as an edit to previously discussed work, even after prompt examples clarified the distinction.
+
+**How to apply:** Distinguish new-draft assignment details from edits to existing tasks before applying protected target/field extraction; verify both creation follow-ups and existing-edit follow-ups.

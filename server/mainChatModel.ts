@@ -21,7 +21,9 @@ function responseSchema(editMode: boolean) {
           title: text, description: nullableText,
           status: { type: "string", enum: [...taskStatuses] },
           isBlocked: { type: "boolean" }, blockedReason: nullableText,
-          size: { type: ["string", "null"], enum: [...sizes, null] },
+          // Keep null clearing, but avoid a nullable enum type array: the
+          // provider's schema validator rejects its string enum members.
+          size: { anyOf: [{ type: "string", enum: sizes }, { type: "null" }] },
           dueDate: nullableText,
           assigneeIds: { type: "array", items: { type: "integer" } },
           projectId: nullableId, milestoneId: nullableId, sprintId: nullableId,
