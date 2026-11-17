@@ -50,6 +50,8 @@ test("admin access, registration, session revocation, bootstrap, and concurrent 
       );
       INSERT INTO "${schema}".tracker_settings VALUES (1, false);
       CREATE TABLE "${schema}".session (sid varchar PRIMARY KEY, sess json NOT NULL, expire timestamp NOT NULL);
+      CREATE TABLE "${schema}".mcp_connections (id text PRIMARY KEY,user_id integer,revoked_at timestamptz);
+      CREATE TABLE "${schema}".mcp_presence (operation_id text PRIMARY KEY,user_id integer);
     `);
     const hash = await bcrypt.hash(password, 4);
     const inserted = await adminPool.query<{ id: number }>(

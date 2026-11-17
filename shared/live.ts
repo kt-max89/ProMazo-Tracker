@@ -14,7 +14,7 @@ export const presenceInputSchema = z.object({
   page: z.enum(["tasks", "task", "projects", "project", "teams", "team", "reflections", "mine", "private"]),
   active: z.boolean(),
 }).strict();
-export type OnlineUser = { id: number; displayName: string; state: "active" | "idle"; page: string };
+export type OnlineUser = { id: number; displayName: string; state: "active" | "idle"; page: string; mcp?:{active:boolean;lastActiveAt:string} };
 export type LiveStatus = "live" | "reconnecting" | "fallback";
 export const PRESENCE_LEASE_SECONDS = 45;
 export const sharedQueryRoots: Record<LiveDomain, string[]> = {

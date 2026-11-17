@@ -337,6 +337,8 @@ export type TaskComment = {
   authorName: string | null;
   body: string;
   createdAt: string;
+  origin?: "mcp";
+  operationId?: string;
 };
 
 export type InsertTaskComment = {

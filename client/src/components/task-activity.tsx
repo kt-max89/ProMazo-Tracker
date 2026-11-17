@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Activity } from "lucide-react";
+import { Link } from "wouter";
 import type { TaskActivity as TaskActivityItem } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -107,10 +108,14 @@ export function TaskActivity({ taskId }: { taskId: number }) {
                     {actorLabel(item)}
                   </span>{" "}
                   <span className="text-muted-foreground">{describeActivity(item)}</span>
+                  {item.metadata.origin === "mcp" && <span className="ml-1 text-xs font-medium text-primary">via MCP</span>}
                 </p>
                 <time className="text-[11px] leading-4 text-muted-foreground/80" dateTime={item.createdAt}>
                   {formatTimestamp(item.createdAt)}
                 </time>
+                {item.metadata.origin === "mcp" && typeof item.metadata.operationId === "string" && (
+                  <Link href={`/connections?operation=${encodeURIComponent(item.metadata.operationId)}`} className="mt-1 block break-all font-mono text-[10px] text-primary underline underline-offset-2">Operation {item.metadata.operationId}</Link>
+                )}
               </div>
             </li>
           ))}

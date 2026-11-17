@@ -1,6 +1,6 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, and, sql } from "drizzle-orm";
 import { db } from "./db";
-import { taskCommentsTable, tasksTable, usersTable } from "./schema";
+import { taskCommentsTable, taskActivityTable, tasksTable, usersTable } from "./schema";
 import type { TaskComment } from "@shared/schema";
 import { getActorName, recordTaskActivity } from "./taskActivityService";
 
@@ -24,14 +24,19 @@ export async function listCommentsByTaskId(taskId: number): Promise<TaskComment[
       taskId: taskCommentsTable.taskId,
       authorId: taskCommentsTable.authorId,
       authorName: usersTable.displayName,
+      actorSnapshot: taskActivityTable.actorName,
+      metadata: taskActivityTable.metadata,
       body: taskCommentsTable.body,
       createdAt: taskCommentsTable.createdAt,
     })
     .from(taskCommentsTable)
     .leftJoin(usersTable, eq(taskCommentsTable.authorId, usersTable.id))
+    .leftJoin(taskActivityTable, and(eq(taskActivityTable.taskId,taskCommentsTable.taskId),
+      eq(taskActivityTable.eventType,"commented"),sql`${taskActivityTable.metadata}->>'commentId' = ${taskCommentsTable.id}::text`))
     .where(eq(taskCommentsTable.taskId, taskId))
     .orderBy(asc(taskCommentsTable.createdAt));
-  return rows.map((row) => mapComment({ ...row, authorName: row.authorName ?? null }));
+  return rows.map((row) => ({...mapComment({ ...row, authorName: row.actorSnapshot ?? row.authorName ?? null }),
+    ...(row.metadata?.origin==="mcp" ? {origin:"mcp" as const,operationId:String(row.metadata.operationId)} : {})}));
 }
 
 export async function createComment(input: {

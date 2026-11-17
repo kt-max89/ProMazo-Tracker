@@ -1,7 +1,7 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Link, useLocation } from "wouter";
-import { Plus, Loader2, MessageSquare, Trash2, PanelLeftClose, LayoutList, UsersRound, UserCheck } from "lucide-react";
+import { Plus, Loader2, MessageSquare, Trash2, PanelLeftClose, LayoutList, UsersRound, UserCheck, Plug } from "lucide-react";
 
 type ChatSession = {
   id: number;
@@ -14,7 +14,7 @@ type ChatSession = {
 interface AppSidebarProps {
   open: boolean;
   onToggle: (open: boolean) => void;
-  activePage: "chat" | "tasks" | "team-overview" | "projects" | "my-tasks";
+  activePage: "chat" | "tasks" | "team-overview" | "projects" | "my-tasks" | "connections";
   activeSessionId?: number | null;
   onDeleteSession?: (e: React.MouseEvent, id: number) => void;
   onNewChat?: () => void;
@@ -103,6 +103,15 @@ export function AppSidebar({
                 <UsersRound className="w-4 h-4" />
                 Team overview
               </button>
+            </Link>
+            <Link
+              href="/connections"
+              data-testid="link-sidebar-connections"
+              aria-current={activePage === "connections" ? "page" : undefined}
+              className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${activePage === "connections" ? "bg-primary/10 text-primary" : "text-foreground hover:bg-muted"}`}
+            >
+              <Plug className="h-4 w-4" />
+              Connections
             </Link>
           </div>
           <button

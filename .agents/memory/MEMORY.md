@@ -16,3 +16,4 @@
 - [Reflection preservation](reflection-policy.md) — preserve historical duplicates and append-only content; do not add one-per-sprint constraints or team-based privacy.
 - [Admin-editable agent policy](agent-policy.md) — existing admins edit general policy; application contracts remain protected; verify delivery and model compliance separately.
 - [Session hosting](session-hosting.md) — preview can rewrite SameSite; distinguish origin policy from edge cookies and await response bodies before checking store renewal.
+- [Personal MCP boundary](mcp-boundary.md) — direct consented writes stay separate from chat proposals; retry receipts commit atomically; MCP activity is not human presence.

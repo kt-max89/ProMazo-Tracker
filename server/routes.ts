@@ -9,6 +9,7 @@ import { setupAuth, requireAuth, requireAdmin } from "./auth";
 import { clearSessionCookie } from "./sessionPolicy";
 import { registerSprintPlanRoutes } from "./sprintPlanRoutes";
 import { registerAgentInstructionsRoutes } from "./agentInstructionsRoutes";
+import { registerMcp } from "./mcp/routes";
 import { changeUserAccess, listManagedUsers, UserAccessError } from "./userAccessService";
 import { validateRegistrationCode } from "./registrationCode";
 import { userAccessActionSchema } from "@shared/schema";
@@ -40,6 +41,7 @@ export async function registerRoutes(
   await registerLive(app, httpServer);
   registerSprintPlanRoutes(app);
   registerAgentInstructionsRoutes(app);
+  registerMcp(app);
 
   app.get("/api/admin/users", requireAdmin, async (_req, res) => {
     try {

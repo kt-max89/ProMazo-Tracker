@@ -55,11 +55,22 @@ export async function listPresence() {
     JOIN session s ON s.sid=p.session_id
     WHERE p.expires_at > now() AND s.expire > now() AND u.is_active AND u.auth_version=p.auth_version
     ORDER BY p.user_id, p.active DESC, p.seen_at DESC LIMIT 200`);
-  return result.rows.map(row => ({
+  const people: Array<{id:number;displayName:string;state:"active"|"idle";page:string;mcp?:{active:boolean;lastActiveAt:string}}> = result.rows.map(row => ({
     id: row.id, displayName: row.displayName,
     state: row.active ? "active" : "idle",
     page: safePages[row.page as keyof typeof safePages] ?? safePages.private,
   }));
+  const mcp = await pool.query(`SELECT p.user_id AS id,u.display_name AS "displayName",
+    bool_or(p.active=1) AS active,max(p.seen_at) AS seen_at
+    FROM mcp_presence p JOIN mcp_connections c ON c.id=p.connection_id JOIN users u ON u.id=p.user_id
+    WHERE p.expires_at>now() AND c.revoked_at IS NULL AND u.is_active AND u.auth_version=c.auth_version
+    GROUP BY p.user_id,u.display_name LIMIT 200`);
+  for (const row of mcp.rows) {
+    let person = people.find(p=>p.id===row.id);
+    if (!person) { person={id:row.id,displayName:row.displayName,state:"idle",page:""}; people.push(person); }
+    person.mcp={active:row.active,lastActiveAt:new Date(row.seen_at).toISOString()};
+  }
+  return people.slice(0,200);
 }
 
 export async function removeSessionPresence(sessionId: string) {

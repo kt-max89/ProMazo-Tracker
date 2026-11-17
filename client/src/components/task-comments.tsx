@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "wouter";
 import { Markdown } from "./markdown";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -7,6 +8,8 @@ import { Loader2, Send, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { TaskComment } from "@shared/schema";
+
+type AttributedTaskComment = TaskComment & { origin?: "mcp"; operationId?: string };
 
 function formatDateTime(iso: string): string {
   const d = new Date(iso);
@@ -20,7 +23,7 @@ export function TaskComments({ taskId }: { taskId: number }) {
   const { toast } = useToast();
   const [body, setBody] = useState("");
 
-  const { data: comments = [], isLoading } = useQuery<TaskComment[]>({
+  const { data: comments = [], isLoading } = useQuery<AttributedTaskComment[]>({
     queryKey: ["/api/tasks", taskId, "comments"],
     queryFn: () =>
       apiRequest("GET", `/api/tasks/${taskId}/comments`).then((r) => r.json()),
@@ -69,12 +72,14 @@ export function TaskComments({ taskId }: { taskId: number }) {
               <div className="flex items-center justify-between mb-1">
                 <span className="text-sm font-medium">
                   {c.authorName ?? "Deleted user"}
+                  {c.origin === "mcp" && <span className="ml-1.5 text-xs font-normal text-primary">via MCP</span>}
                 </span>
                 <span className="text-xs text-muted-foreground">
                   {formatDateTime(c.createdAt)}
                 </span>
               </div>
               <Markdown>{c.body}</Markdown>
+              {c.origin === "mcp" && c.operationId && <Link href={`/connections?operation=${encodeURIComponent(c.operationId)}`} className="mt-1 block break-all font-mono text-[10px] text-primary underline underline-offset-2">Operation {c.operationId}</Link>}
             </div>
           ))
         )}

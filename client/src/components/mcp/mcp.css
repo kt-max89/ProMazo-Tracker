@@ -1,0 +1,30 @@
+.mcp-panel {
+  border: 1px solid hsl(var(--border));
+  border-radius: .75rem;
+  background: hsl(var(--card));
+}
+.mcp-field {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid hsl(var(--input));
+  border-radius: .5rem;
+  background: hsl(var(--background));
+  padding: .5rem .75rem;
+  font-size: .875rem;
+}
+.mcp-field:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+.mcp-notice {
+  border: 1px solid hsl(var(--primary) / .2);
+  border-radius: .75rem;
+  background: hsl(var(--primary) / .05);
+}
+.mcp-layout {
+  display: grid;
+  gap: 1.5rem;
+}
+@media (min-width: 1100px) {
+  .mcp-layout { grid-template-columns: minmax(0, 1fr) 21rem; align-items: start; }
+}

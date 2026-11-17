@@ -8,3 +8,4 @@ npm run db:sprint-plans
 npm run db:live
 npm run db:reflections
 NODE_ENV=development npx tsx scripts/apply-chat-references-schema.ts
+NODE_ENV=development npx tsx scripts/apply-mcp-schema.ts

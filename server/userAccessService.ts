@@ -59,6 +59,8 @@ export async function changeUserAccess(
     const [updated] = await tx.update(usersTable).set(changes)
       .where(eq(usersTable.id, targetId)).returning(safeFields);
     if (action === "deactivate") {
+      await tx.execute(sql`UPDATE mcp_connections SET revoked_at=now() WHERE user_id=${targetId} AND revoked_at IS NULL`);
+      await tx.execute(sql`DELETE FROM mcp_presence WHERE user_id=${targetId}`);
       // Remove stored sessions, including pre-versioned Passport sessions.
       await tx.execute(sql`
         DELETE FROM session
