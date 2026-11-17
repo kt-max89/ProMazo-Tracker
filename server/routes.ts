@@ -10,6 +10,7 @@ import { clearSessionCookie } from "./sessionPolicy";
 import { registerSprintPlanRoutes } from "./sprintPlanRoutes";
 import { registerAgentInstructionsRoutes } from "./agentInstructionsRoutes";
 import { registerMcp } from "./mcp/routes";
+import { registerPasswordRoutes } from "./passwordRoutes";
 import { changeUserAccess, listManagedUsers, UserAccessError } from "./userAccessService";
 import { validateRegistrationCode } from "./registrationCode";
 import { userAccessActionSchema } from "@shared/schema";
@@ -40,6 +41,7 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   setupAuth(app);
+  registerPasswordRoutes(app);
   await registerLive(app, httpServer);
   registerSprintPlanRoutes(app);
   registerAgentInstructionsRoutes(app);

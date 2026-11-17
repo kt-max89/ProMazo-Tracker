@@ -36,6 +36,11 @@ try {
   await page.goto(`${base}${begin.headers().location}`);
   await expect(page.getByRole("button",{name:"Allow read-only",exact:true})).toBeEnabled();
   await expect(page.getByText("example.test",{exact:true})).toBeVisible();
+  const consentUrl=page.url();
+  await page.getByRole("link",{name:"Back to connections",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"Personal connections"})).toBeVisible();
+  await page.goto(consentUrl);
+  await expect(page.getByRole("button",{name:"Allow read-only",exact:true})).toBeEnabled();
   await page.setViewportSize({width:390,height:844});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
   await page.route("https://example.test/callback**",route=>route.fulfill({contentType:"text/html",body:"Connected protocol fixture"}));
@@ -51,6 +56,12 @@ try {
   await page.goto(`${base}/connections`);
   await expect(page.getByText("Browser protocol fixture",{exact:true}).first()).toBeVisible();
   await expect(page.getByText("Read completed",{exact:true}).first()).toBeVisible();
+  const operationLink=page.getByRole("link",{name:/^Operation /}).first();
+  const operationUrl=await operationLink.getAttribute("href");
+  assert.ok(operationUrl?.startsWith("/connections?operation="));
+  await page.goto(`${base}${operationUrl}`);
+  await expect(page.getByRole("button",{name:"Clear operation",exact:true})).toBeVisible();
+  await expect(page.getByText("Read completed",{exact:true})).toBeVisible();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
   await page.setViewportSize({width:1280,height:900});
   await page.getByRole("button",{name:"Revoke access",exact:true}).click();

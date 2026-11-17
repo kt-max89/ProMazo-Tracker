@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "wouter";
-import { AlertTriangle, Check, Copy, PanelLeft, Plug, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, Copy, PanelLeft, Plug, ShieldCheck } from "lucide-react";
 import { AppSidebar } from "@/components/app-sidebar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,7 +15,7 @@ export function McpShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-[100dvh] bg-background">
       {open && <div className="fixed inset-0 z-40 bg-foreground/20 md:hidden" onClick={() => setOpen(false)} aria-hidden />}
       <div className={open ? "fixed inset-y-0 left-0 z-50 flex md:sticky md:top-0 md:h-[100dvh] md:z-auto" : "hidden"}>
-        <AppSidebar open={open} onToggle={setOpen} activePage="connections" />
+        <AppSidebar open={open} onToggle={setOpen} activePage="settings" />
       </div>
       <div className="min-w-0 flex-1">
         <header className="flex min-h-16 flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:px-6">
@@ -25,7 +25,10 @@ export function McpShell({ children }: { children: ReactNode }) {
           </div>
           <span className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground"><ShieldCheck className="h-4 w-4 shrink-0" /><span className="break-words">Personal access · {user?.displayName}</span></span>
         </header>
-        <main className="mx-auto w-full max-w-[1440px] px-4 py-7 sm:px-8 sm:py-10">{children}</main>
+        <main className="mx-auto w-full max-w-[1440px] px-4 py-7 sm:px-8 sm:py-10">
+          <Link href="/settings" className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" /> Back to Settings</Link>
+          {children}
+        </main>
       </div>
     </div>
   );

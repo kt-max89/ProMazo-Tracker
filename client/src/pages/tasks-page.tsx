@@ -275,13 +275,11 @@ export default function TasksPage() {
                 <BookOpen className="w-4 h-4" />
               </button>
             </Link>
-            {user?.role === "admin" && (
-              <Link href="/admin">
-                <button data-testid="link-admin-tasks" className="p-2 rounded-lg hover:bg-muted transition-colors" title="Admin">
+              <Link href="/settings">
+                <button data-testid="link-settings-tasks" className="p-2 rounded-lg hover:bg-muted transition-colors" title="Settings">
                   <Settings className="w-4 h-4" />
                 </button>
               </Link>
-            )}
             <button
               data-testid="button-logout-tasks"
               onClick={async () => { await logout(); setLocation("/auth"); }}

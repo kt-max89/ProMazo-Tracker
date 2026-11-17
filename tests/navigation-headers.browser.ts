@@ -16,7 +16,7 @@ const errors: string[] = [];
 
 async function checkNavigation(page: Page) {
   const links = page.locator('[data-testid="sidebar"] [data-testid^="link-sidebar-"]');
-  await expect(links).toHaveText(["My tasks", "All tasks", "Team overview"]);
+  await expect(links).toHaveText(["My tasks", "All tasks", "Team overview", "Settings"]);
 }
 
 async function checkHeader(page: Page, role: string, width: number, sidebarOpen: boolean, path: string) {
@@ -24,7 +24,8 @@ async function checkHeader(page: Page, role: string, width: number, sidebarOpen:
   await expect(header).toBeVisible();
   const account = page.getByTestId("header-account-group");
   await expect(account.getByTestId("live-presence")).toBeVisible();
-  await expect(header.locator('a[href="/admin"]')).toHaveCount(role === "admin" ? 1 : 0);
+  await expect(header.locator('a[href="/admin"]')).toHaveCount(0);
+  await expect(header.locator('a[href="/settings"]')).toHaveCount(1);
   const bounds = await header.evaluate(header => {
     const h = header.getBoundingClientRect();
     const group = header.querySelector('[data-testid="header-account-group"]')!.getBoundingClientRect();

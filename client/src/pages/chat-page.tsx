@@ -811,13 +811,11 @@ export default function ChatPage() {
             >
               {theme === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
             </button>
-            {user?.role === "admin" && (
-              <Link href="/admin">
-                <button data-testid="link-admin" className="p-2 rounded-lg hover:bg-muted transition-colors" title="Admin">
+              <Link href="/settings">
+                <button data-testid="link-settings" className="p-2 rounded-lg hover:bg-muted transition-colors" title="Settings">
                   <Settings className="w-4 h-4" />
                 </button>
               </Link>
-            )}
             <Link href="/history">
               <button data-testid="link-history" className="p-2 rounded-lg hover:bg-muted transition-colors" title="Citation History">
                 <BookOpen className="w-4 h-4" />

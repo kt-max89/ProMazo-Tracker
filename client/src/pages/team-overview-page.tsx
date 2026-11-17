@@ -234,13 +234,11 @@ export default function TeamOverviewPage() {
                 <BookOpen className="w-4 h-4" />
               </button>
             </Link>
-            {user?.role === "admin" && (
-              <Link href="/admin">
-                <button className="rounded-lg p-1.5 hover:bg-muted transition-colors sm:p-2" title="Admin">
+              <Link href="/settings">
+                <button className="rounded-lg p-1.5 hover:bg-muted transition-colors sm:p-2" title="Settings">
                   <Settings className="w-4 h-4" />
                 </button>
               </Link>
-            )}
             <button
               onClick={async () => { await logout(); setLocation("/auth"); }}
               className="rounded-lg p-1.5 hover:bg-muted transition-colors sm:p-2"

@@ -80,13 +80,11 @@ export default function ReflectionsPage() {
                 <BookOpen className="w-4 h-4" />
               </button>
             </Link>
-            {user?.role === "admin" && (
-              <Link href="/admin">
-                <button className="p-2 rounded-lg hover:bg-muted" title="Admin">
+              <Link href="/settings">
+                <button className="p-2 rounded-lg hover:bg-muted" title="Settings">
                   <Settings className="w-4 h-4" />
                 </button>
               </Link>
-            )}
             <button
               onClick={async () => { await logout(); setLocation("/auth"); }}
               className="p-2 rounded-lg hover:bg-muted"

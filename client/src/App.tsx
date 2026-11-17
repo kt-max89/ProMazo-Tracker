@@ -19,6 +19,7 @@ import ProjectPage from "@/pages/project-page";
 import ReflectionsPage from "@/pages/reflections-page";
 import NotFound from "@/pages/not-found";
 import ConnectionsPage from "@/pages/connections-page";
+import SettingsPage from "@/pages/settings-page";
 import McpConsentPage from "@/pages/mcp-consent-page";
 import { SessionCheck } from "@/components/session-check";
 import { LiveProvider } from "@/lib/live";
@@ -52,6 +53,7 @@ function Router() {
       <Route path="/reflections" component={() => <ProtectedRoute component={ReflectionsPage} />} />
       <Route path="/my-tasks" component={() => <ProtectedRoute component={MyTasksPage} />} />
       <Route path="/connections" component={() => <ProtectedRoute component={ConnectionsPage} />} />
+      <Route path="/settings" component={() => <ProtectedRoute component={SettingsPage} />} />
       <Route path="/mcp/consent" component={() => <ProtectedRoute component={McpConsentPage} />} />
       <Route component={NotFound} />
     </Switch>
