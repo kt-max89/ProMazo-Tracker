@@ -39,6 +39,12 @@ Starting a new conversation discards the old conversation's unsent draft and una
 
 **How to apply:** Preserve this conversation boundary when changing asynchronous chat loading or navigation. An old conversation's pending result must never become a new conversation's task review.
 
+Treat adoption of a newly created conversation ID as continuation of the first turn, not a history-navigation event.
+
+**Why:** Reloading history when the first submitted message gains its saved ID can abort that same turn or erase its optimistic message. Real navigation must still discard transient state.
+
+**How to apply:** Keep first-turn URL adoption distinct from activation of saved history, and guard approval completions by conversation lifetime rather than individual model-request lifetime.
+
 Use native structured output for the chat answer/proposal envelope; prompt-only JSON instructions are not a reliable provider contract.
 
 **Why:** Live Sonnet checks returned prose and fenced JSON despite explicit JSON-only instructions. Accepting snippets from that prose would weaken validation; rejecting it made otherwise useful creation drafts disappear.

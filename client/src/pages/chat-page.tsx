@@ -4,7 +4,7 @@ import { useAuth } from "@/lib/auth";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Send, FileText, BookOpen, LogOut, Zap, Settings, Loader2, Sun, Moon, PanelLeft, ListTodo, PlusCircle, X, ChevronLeft, ChevronRight, FolderKanban, Users } from "lucide-react";
-import { useLocation, Link } from "wouter";
+import { useLocation, useSearch, Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useTheme } from "@/components/theme-provider";
 import { Markdown as ReactMarkdown } from "@/components/markdown";
@@ -407,6 +407,15 @@ export default function ChatPage() {
   const [pendingEditProposal, setPendingEditProposal] = useState<TaskEditProposal | null>(null);
   const [isCreatingTasks, setIsCreatingTasks] = useState(false);
   const [, setLocation] = useLocation();
+  const search = useSearch();
+  const requestedSession = new URLSearchParams(search).get("session");
+  const requestedSessionId = requestedSession === null ? null : Number(requestedSession);
+  const [activation, setActivation] = useState<"ready" | "loading" | "error">("loading");
+  const [loadError, setLoadError] = useState("");
+  const adoptedSession = useRef<number | null>(null);
+  const conversationGeneration = useRef(0);
+  const renderedConversation = conversationGeneration.current;
+  const canSend = activation === "ready" && activeSessionId === requestedSessionId;
   const { toast } = useToast();
   const { theme, toggleTheme } = useTheme();
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -415,6 +424,7 @@ export default function ChatPage() {
   const activeRequest = useRef<AbortController | null>(null);
 
   useEffect(() => () => {
+    conversationGeneration.current++;
     requestGeneration.current++;
     activeRequest.current?.abort();
   }, []);
@@ -474,15 +484,20 @@ export default function ChatPage() {
 
   async function loadSession(sessionId: number) {
     cancelPendingRequest();
+    setActivation("loading");
+    setLoadError("");
     const generation = requestGeneration.current;
     const controller = new AbortController();
     activeRequest.current = controller;
     try {
       const res = await fetch(`/api/chat-sessions/${sessionId}`, { credentials: "include", signal: controller.signal });
-      if (!res.ok) throw new Error("Failed to load session");
+      if (!res.ok) throw new Error(res.status === 404 || res.status === 403
+        ? "This conversation is missing or you no longer have access. Retry or start a new chat."
+        : "Could not load this conversation. Please retry.");
       const data = await res.json();
       if (generation !== requestGeneration.current) return;
       setActiveSessionId(sessionId);
+      setActivation("ready");
       setMessages(data.messages.map((m: any) => ({
         role: m.role,
         content: m.content,
@@ -490,15 +505,21 @@ export default function ChatPage() {
       })));
     } catch (err: any) {
       if (generation !== requestGeneration.current || controller.signal.aborted) return;
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+      setActivation("error");
+      setLoadError(err.message);
     } finally {
       if (generation === requestGeneration.current) activeRequest.current = null;
     }
   }
 
-  function startNewChat() {
+  function resetConversation() {
     // Late history loads and model responses belong to the previous chat.
     cancelPendingRequest();
+    conversationGeneration.current++;
+    adoptedSession.current = null;
+    setIsCreatingTasks(false);
+    setActivation("ready");
+    setLoadError("");
     setActiveSessionId(null);
     setMessages([]);
     setQuery("");
@@ -506,9 +527,31 @@ export default function ChatPage() {
     setPendingEditProposal(null);
   }
 
+  useLayoutEffect(() => {
+    // The row created for the first turn is not a conversation switch.
+    if (adoptedSession.current !== null && adoptedSession.current === requestedSessionId) {
+      adoptedSession.current = null;
+      return;
+    }
+    resetConversation();
+    if (requestedSession !== null) {
+      if (!Number.isSafeInteger(requestedSessionId) || requestedSessionId! <= 0) {
+        setActivation("error");
+        setLoadError("Invalid conversation link. Choose a saved conversation or start a new chat.");
+      } else {
+        void loadSession(requestedSessionId!);
+      }
+    }
+  }, [requestedSession]);
+
+  function startNewChat() {
+    resetConversation();
+    setLocation("/");
+  }
+
   async function handleDeleteSession(e: React.MouseEvent, sessionId: number) {
     e.stopPropagation();
-    if (sessionId === activeSessionId) {
+    if (sessionId === requestedSessionId) {
       startNewChat();
     }
     deleteSessionMutation.mutate(sessionId);
@@ -516,7 +559,7 @@ export default function ChatPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!query.trim() || isStreaming) return;
+    if (!query.trim() || isStreaming || !canSend) return;
     activeRequest.current?.abort();
     const generation = ++requestGeneration.current;
     const controller = new AbortController();
@@ -534,10 +577,12 @@ export default function ChatPage() {
         const title = userMessage.slice(0, 60) + (userMessage.length > 60 ? "..." : "");
         const res = await apiRequest("POST", "/api/chat-sessions", { title });
         const session = await res.json();
+        queryClient.invalidateQueries({ queryKey: ["/api/chat-sessions"] });
         if (generation !== requestGeneration.current) return;
         currentSessionId = session.id;
         setActiveSessionId(session.id);
-        queryClient.invalidateQueries({ queryKey: ["/api/chat-sessions"] });
+        adoptedSession.current = session.id;
+        setLocation(`/?session=${session.id}`, { replace: true });
       }
 
       const response = await fetch("/api/chat", {
@@ -551,6 +596,11 @@ export default function ChatPage() {
 
       if (!response.ok) {
         const err = await response.json();
+        if (generation !== requestGeneration.current) return;
+        if ([400, 403, 404].includes(response.status)) {
+          setActivation("error");
+          setLoadError(err.message);
+        }
         throw new Error(err.message);
       }
 
@@ -664,14 +714,16 @@ export default function ChatPage() {
 
   async function handleCreateTasks(editedTasks: ProposedTaskDraft[]) {
     if (!pendingProposal || isCreatingTasks) return;
+    const conversation = conversationGeneration.current;
     setIsCreatingTasks(true);
     try {
       const res = await apiRequest("POST", "/api/task-proposals/approve", {
         tasks: editedTasks,
       });
       const data = await res.json();
-      setPendingProposal(null);
       queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
+      if (conversation !== conversationGeneration.current) return;
+      setPendingProposal(null);
       setMessages(prev => [
         ...prev,
         {
@@ -680,6 +732,7 @@ export default function ChatPage() {
         },
       ]);
     } catch (err: any) {
+      if (conversation !== conversationGeneration.current) return;
       void queryClient.invalidateQueries({ queryKey: ["/api/users"] });
       void queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
       toast({
@@ -688,7 +741,7 @@ export default function ChatPage() {
         variant: "destructive",
       });
     } finally {
-      setIsCreatingTasks(false);
+      if (conversation === conversationGeneration.current) setIsCreatingTasks(false);
     }
   }
 
@@ -707,6 +760,7 @@ export default function ChatPage() {
           proposal={pendingEditProposal}
           onClose={() => setPendingEditProposal(null)}
           onApproved={(task: Task) => {
+            if (renderedConversation !== conversationGeneration.current) return;
             setPendingEditProposal(null);
             setMessages(prev => [...prev, {
               role: "assistant",
@@ -720,8 +774,7 @@ export default function ChatPage() {
         open={sidebarOpen}
         onToggle={setSidebarOpen}
         activePage="chat"
-        activeSessionId={activeSessionId}
-        onSelectSession={loadSession}
+        activeSessionId={requestedSessionId}
         onDeleteSession={handleDeleteSession}
         onNewChat={startNewChat}
       />
@@ -781,7 +834,15 @@ export default function ChatPage() {
 
         <div className="flex-1 min-h-0 overflow-y-auto px-4 py-6">
           <div className="max-w-3xl mx-auto space-y-6">
-            {messages.length === 0 && (
+            {activation === "loading" && <p role="status" data-testid="chat-loading" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="w-4 h-4 animate-spin" />Loading conversation…</p>}
+            {activation === "error" && <div role="alert" data-testid="chat-load-error" className="rounded-lg border p-4 space-y-3">
+              <p>{loadError}</p>
+              <div className="flex gap-4">
+                {Number.isSafeInteger(requestedSessionId) && requestedSessionId! > 0 && <button className="underline" onClick={() => void loadSession(requestedSessionId!)}>Retry</button>}
+                <button className="underline" onClick={startNewChat}>Start new chat</button>
+              </div>
+            </div>}
+            {activation === "ready" && messages.length === 0 && (
               <div className="text-center py-20">
                 <Zap className="w-12 h-12 mx-auto text-muted-foreground/30 mb-4" />
                 <h2 className="text-xl font-medium mb-2" data-testid="text-welcome">Ask a question</h2>
@@ -871,12 +932,12 @@ export default function ChatPage() {
               placeholder="Ask about tasks, projects, people, sprints, or documents..."
               rows={1}
               className="block w-full min-h-[46px] max-h-[max(46px,min(240px,30dvh))] overflow-y-auto resize-none rounded-xl border border-input bg-card px-4 py-3 pr-12 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-              disabled={isStreaming}
+              disabled={isStreaming || !canSend}
             />
             <button
               data-testid="button-send"
               type="submit"
-              disabled={isStreaming || !query.trim()}
+              disabled={isStreaming || !query.trim() || !canSend}
               className="absolute right-2 bottom-2 p-2 rounded-lg bg-primary text-primary-foreground disabled:opacity-40 hover:opacity-90 transition-opacity"
             >
               {isStreaming ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}

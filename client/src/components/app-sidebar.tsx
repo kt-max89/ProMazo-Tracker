@@ -16,7 +16,6 @@ interface AppSidebarProps {
   onToggle: (open: boolean) => void;
   activePage: "chat" | "tasks" | "team-overview" | "projects" | "my-tasks";
   activeSessionId?: number | null;
-  onSelectSession?: (id: number) => void;
   onDeleteSession?: (e: React.MouseEvent, id: number) => void;
   onNewChat?: () => void;
 }
@@ -26,7 +25,6 @@ export function AppSidebar({
   onToggle,
   activePage,
   activeSessionId,
-  onSelectSession,
   onDeleteSession,
   onNewChat,
 }: AppSidebarProps) {
@@ -44,14 +42,6 @@ export function AppSidebar({
   });
 
   if (!open) return null;
-
-  function handleSessionClick(id: number) {
-    if (activePage === "tasks" || activePage === "team-overview" || activePage === "projects") {
-      navigate("/");
-    } else {
-      onSelectSession?.(id);
-    }
-  }
 
   function handleDeleteSession(e: React.MouseEvent, id: number) {
     e.stopPropagation();
@@ -146,15 +136,16 @@ export function AppSidebar({
             <div
               key={session.id}
               data-testid={`session-item-${session.id}`}
-              onClick={() => handleSessionClick(session.id)}
               className={`group flex items-center gap-2 px-3 py-2 rounded-lg text-sm cursor-pointer transition-colors ${
                 activePage === "chat" && activeSessionId === session.id
                   ? "bg-primary/10 text-primary"
                   : "hover:bg-muted text-foreground"
               }`}
             >
-              <MessageSquare className="w-3.5 h-3.5 shrink-0" />
-              <span className="flex-1 truncate">{session.title}</span>
+              <Link href={`/?session=${session.id}`} aria-current={activePage === "chat" && activeSessionId === session.id ? "page" : undefined} className="flex flex-1 min-w-0 items-center gap-2">
+                <MessageSquare className="w-3.5 h-3.5 shrink-0" />
+                <span className="flex-1 truncate">{session.title}</span>
+              </Link>
               <button
                 data-testid={`button-delete-session-${session.id}`}
                 onClick={(e) => handleDeleteSession(e, session.id)}

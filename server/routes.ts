@@ -497,11 +497,14 @@ export async function registerRoutes(
       const user = req.user! as any;
       const message = query.trim();
 
-      let activeSessionId = sessionId ? parseInt(sessionId) : null;
-      if (activeSessionId) {
-        const session = await storage.getChatSession(activeSessionId);
+      const activeSessionId = sessionId == null ? null : Number(sessionId);
+      if (sessionId != null) {
+        if (!Number.isSafeInteger(activeSessionId) || activeSessionId! <= 0) {
+          return res.status(400).json({ message: "Invalid conversation. Choose a saved conversation or start a new chat." });
+        }
+        const session = await storage.getChatSession(activeSessionId!);
         if (!session || session.userId !== user.id) {
-          activeSessionId = null;
+          return res.status(404).json({ message: "This conversation is missing or inaccessible. Retry or start a new chat." });
         }
       }
 
