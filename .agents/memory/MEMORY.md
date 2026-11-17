@@ -1,3 +1,4 @@
+- [Project repository](repository-intent.md) — use promazo-tracker, not promazo-app, for this project's GitHub work.
 - [Stale server + project routes](stale-server-routes.md) — running server never picks up new routes until workflow restart; Vite catch-all returns 200 HTML for unregistered paths.
 - [Persist.ts atomic writes](persist-atomic-writes.md) — REMOVED: file-based persist.ts deleted; all storage now via PostgreSQL + Drizzle ORM.
 - [PostgreSQL migration](postgres-migration.md) — Drizzle schema in server/schema.ts; DatabaseStorage in server/storage.ts; taskService/projectService use Drizzle queries; sessions via connect-pg-simple.
