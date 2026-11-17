@@ -20,7 +20,7 @@ import {
 import {
   Form, FormControl, FormField, FormItem, FormLabel, FormMessage,
 } from "@/components/ui/form";
-import ReactMarkdown from "react-markdown";
+import { Markdown as ReactMarkdown } from "@/components/markdown";
 import { MultiUserSelect } from "@/components/multi-user-select";
 import type { Task, Project, Milestone, Sprint, TrackerSettings } from "@shared/schema";
 

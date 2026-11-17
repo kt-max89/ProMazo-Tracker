@@ -7,7 +7,7 @@ import { Send, FileText, BookOpen, LogOut, Zap, Settings, Loader2, Sun, Moon, Pa
 import { useLocation, Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useTheme } from "@/components/theme-provider";
-import ReactMarkdown from "react-markdown";
+import { Markdown as ReactMarkdown } from "@/components/markdown";
 import { AppSidebar } from "@/components/app-sidebar";
 import type { Sprint, TrackerSettings } from "@shared/schema";
 import { eligibleProposalUsers, legacyProposalAssignment, type AssignmentUser } from "@shared/proposalAssignments";
@@ -798,7 +798,7 @@ export default function ChatPage() {
                   : "space-y-3"}`}
                 >
                   {msg.role === "user" ? (
-                    <p className="text-sm whitespace-pre-wrap" data-testid={`text-user-message-${i}`}>{msg.content}</p>
+                    <div className="text-sm" data-testid={`text-user-message-${i}`}><ReactMarkdown className="prose-invert [&_*]:text-inherit">{msg.content}</ReactMarkdown></div>
                   ) : (
                     <>
                        {msg.toolsUsed?.some(tool => tool !== "NO_TOOL") && (

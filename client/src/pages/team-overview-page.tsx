@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { teamIdsFor } from "@shared/teamMembership";
 import { LivePresence } from "@/lib/live";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import ReactMarkdown from "react-markdown";
+import { Markdown as ReactMarkdown } from "@/components/markdown";
 import { Link, useLocation } from "wouter";
 import {
   BookOpen,
@@ -541,7 +541,7 @@ export default function TeamOverviewPage() {
                       <FolderOpen className="w-4 h-4 text-primary shrink-0" />
                       <span className="font-medium text-sm truncate">{project.name}</span>
                       {project.description && (
-                        <span className="text-xs text-muted-foreground truncate ml-auto">{project.description}</span>
+                        <div className="text-xs text-muted-foreground min-w-0 ml-auto"><ReactMarkdown>{project.description || ""}</ReactMarkdown></div>
                       )}
                     </Link>
                   ))}

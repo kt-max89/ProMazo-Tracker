@@ -17,7 +17,7 @@ import {
 import {
   Form, FormControl, FormField, FormItem, FormLabel, FormMessage,
 } from "@/components/ui/form";
-import ReactMarkdown from "react-markdown";
+import { Markdown as ReactMarkdown } from "@/components/markdown";
 import type { Task, Project, Milestone, TaskComment, Sprint } from "@shared/schema";
 import { TaskComments } from "@/components/task-comments";
 import { TaskActivity } from "@/components/task-activity";

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Markdown } from "./markdown";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -73,7 +74,7 @@ export function TaskComments({ taskId }: { taskId: number }) {
                   {formatDateTime(c.createdAt)}
                 </span>
               </div>
-              <p className="text-sm whitespace-pre-wrap">{c.body}</p>
+              <Markdown>{c.body}</Markdown>
             </div>
           ))
         )}

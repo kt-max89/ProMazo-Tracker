@@ -1,3 +1,4 @@
+import { Markdown } from "@/components/markdown";
 import { useState } from "react";
 import { LivePresence } from "@/lib/live";
 import { RemoteUpdateNotice, useRemoteUpdate } from "@/components/remote-update-notice";
@@ -527,7 +528,7 @@ function ProjectCard({
       {project.description && (
         <div className="flex gap-2 text-sm text-muted-foreground">
           <AlignLeft className="w-4 h-4 shrink-0 mt-0.5" />
-          <p className="leading-snug">{project.description}</p>
+          <Markdown className="leading-snug">{project.description}</Markdown>
         </div>
       )}
 

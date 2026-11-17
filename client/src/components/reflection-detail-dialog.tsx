@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Markdown } from "./markdown";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Loader2, Plus } from "lucide-react";
 import {
@@ -142,7 +143,7 @@ export function ReflectionDetailDialog({
                   {detail.wastes.map((waste, index) => (
                     <div key={`waste-${index}`} className="rounded-lg border p-3">
                       <span className="inline-flex rounded bg-muted px-2 py-0.5 text-xs font-medium">{CATEGORY_LABELS[waste.category]}</span>
-                      <p className="mt-2 whitespace-pre-wrap break-words">{waste.description}</p>
+                      <Markdown className="mt-2">{waste.description}</Markdown>
                     </div>
                   ))}
                   {(detail.additions ?? []).filter(addition => addition.field === "newWaste").map(addition => (
@@ -150,7 +151,7 @@ export function ReflectionDetailDialog({
                       <span className="inline-flex rounded bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
                         {CATEGORY_LABELS[addition.category as WasteCategory]}
                       </span>
-                      <p className="mt-2 whitespace-pre-wrap break-words">{addition.text}</p>
+                      <Markdown className="mt-2">{addition.text}</Markdown>
                       <p className="mt-1 text-xs text-muted-foreground">Added by {addition.authorName}</p>
                     </div>
                   ))}
@@ -277,7 +278,7 @@ function AdditionTrail({ additions }: { additions: ReflectionAddition[] }) {
                   {new Date(addition.createdAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
                 </time>
               </div>
-              <p className="mt-2 whitespace-pre-wrap break-words leading-6 text-foreground/90">{addition.text}</p>
+              <Markdown className="mt-2 text-foreground/90">{addition.text}</Markdown>
             </li>
           ))}
         </ol>
@@ -298,7 +299,7 @@ function DetailSection({ title, value, compact = false }: { title: string; value
   return (
     <section className={compact ? "rounded-lg border p-3" : ""}>
       <h3 className="font-semibold">{title}</h3>
-      <p className="mt-1 whitespace-pre-wrap break-words leading-6 text-foreground/90">{value}</p>
+      <Markdown className="mt-1 text-foreground/90">{value}</Markdown>
     </section>
   );
 }

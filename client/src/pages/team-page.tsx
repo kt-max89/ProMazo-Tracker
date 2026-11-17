@@ -3,7 +3,7 @@ import { LivePresence } from "@/lib/live";
 import { RemoteUpdateNotice, useRemoteUpdate } from "@/components/remote-update-notice";
 import { useRoute, useLocation, Link } from "wouter";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import ReactMarkdown from "react-markdown";
+import { Markdown as ReactMarkdown } from "@/components/markdown";
 import { ArrowLeft, FolderOpen, Loader2, Plus, Save, UsersRound, X } from "lucide-react";
 import type { Project, Team } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";

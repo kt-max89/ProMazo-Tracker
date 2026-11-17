@@ -1,4 +1,4 @@
-import ReactMarkdown from "react-markdown";
+import { Markdown as ReactMarkdown } from "./markdown";
 
 /**
  * Safe, shared Markdown presentation for project-authored content. Raw HTML is
