@@ -1,6 +1,6 @@
 import { asc, eq, inArray, and } from "drizzle-orm";
 import { db } from "./db";
-import { teamsTable, usersTable, projectsTable, projectTeamsTable } from "./schema";
+import { teamsTable, usersTable, userTeamsTable, projectsTable, projectTeamsTable } from "./schema";
 import type { Team } from "@shared/schema";
 
 function mapTeam(row: typeof teamsTable.$inferSelect): Team {
@@ -21,7 +21,7 @@ export async function createTeam(userId: number, name: string, projectIds: numbe
   const ids = Array.from(new Set(projectIds)).sort((a, b) => a - b);
   return db.transaction(async tx => {
     // Lock membership first, consistently across creation/switching.
-    const [user] = await tx.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.id, userId)).for("update");
+    const [user] = await tx.select().from(usersTable).where(eq(usersTable.id, userId)).for("update");
     if (!user) throw new Error("User not found");
     const [team] = await tx.insert(teamsTable).values({ name: name.trim() }).returning();
     if (ids.length) {
@@ -35,7 +35,9 @@ export async function createTeam(userId: number, name: string, projectIds: numbe
         if (project.teamId == null) await tx.update(projectsTable).set({ teamId: team.id, updatedAt: new Date() }).where(eq(projectsTable.id, project.id));
       }
     }
-    await tx.update(usersTable).set({ teamId: team.id }).where(eq(usersTable.id, userId));
+    if (user.teamId != null) await tx.insert(userTeamsTable).values({ userId, teamId: user.teamId }).onConflictDoNothing();
+    await tx.insert(userTeamsTable).values({ userId, teamId: team.id }).onConflictDoNothing();
+    await tx.update(usersTable).set({ teamId: user.teamId ?? team.id }).where(eq(usersTable.id, userId));
     return mapTeam(team);
   });
 }
@@ -63,8 +65,24 @@ export async function changeProjectLink(teamId: number, projectId: number, add: 
   });
 }
 
-export async function switchTeam(userId: number, teamId: number | null): Promise<void> {
-  if (teamId != null && !(await getTeam(teamId))) throw new Error("Team not found");
-  const rows = await db.update(usersTable).set({ teamId }).where(eq(usersTable.id, userId)).returning({ id: usersTable.id });
-  if (!rows.length) throw new Error("User not found");
+export async function switchTeam(userId: number, teamId: number | null, action: "join" | "leave" = "join"): Promise<void> {
+  await db.transaction(async tx => {
+    const [user] = await tx.select().from(usersTable).where(eq(usersTable.id, userId)).for("update");
+    if (!user) throw new Error("User not found");
+    if (teamId != null) {
+      const [team] = await tx.select().from(teamsTable).where(eq(teamsTable.id, teamId));
+      if (!team) throw new Error("Team not found");
+    }
+    if (user.teamId != null) await tx.insert(userTeamsTable).values({ userId, teamId: user.teamId }).onConflictDoNothing();
+    if (teamId == null) {
+      // Compatibility for an old client's explicit "leave all" request.
+      await tx.delete(userTeamsTable).where(eq(userTeamsTable.userId, userId));
+    } else if (action === "join") {
+      await tx.insert(userTeamsTable).values({ userId, teamId }).onConflictDoNothing();
+    } else {
+      await tx.delete(userTeamsTable).where(and(eq(userTeamsTable.userId, userId), eq(userTeamsTable.teamId, teamId)));
+    }
+    const links = await tx.select().from(userTeamsTable).where(eq(userTeamsTable.userId, userId)).orderBy(asc(userTeamsTable.teamId));
+    await tx.update(usersTable).set({ teamId: links[0]?.teamId ?? null }).where(eq(usersTable.id, userId));
+  });
 }

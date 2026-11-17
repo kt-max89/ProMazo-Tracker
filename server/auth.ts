@@ -18,6 +18,7 @@ declare global {
       displayName: string;
       passwordHash: string;
       teamId: number | null;
+      teamIds: number[];
       isActive: boolean;
       authVersion: number;
     }

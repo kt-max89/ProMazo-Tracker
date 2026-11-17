@@ -1,6 +1,6 @@
 import { asc, eq, sql } from "drizzle-orm";
 import { db } from "./db";
-import { trackerSettingsTable, usersTable } from "./schema";
+import { trackerSettingsTable, usersTable, userTeamsTable } from "./schema";
 import type { ManagedUser, UserAccessAction } from "@shared/schema";
 
 // Every role/status change and initial reconciliation share this lock.
@@ -22,8 +22,12 @@ export class UserAccessError extends Error {
 }
 
 export async function listManagedUsers(): Promise<ManagedUser[]> {
-  return await db.select(safeFields).from(usersTable)
-    .orderBy(asc(usersTable.displayName), asc(usersTable.id)) as ManagedUser[];
+  const users = await db.select(safeFields).from(usersTable)
+    .orderBy(asc(usersTable.displayName), asc(usersTable.id));
+  const links = await db.select().from(userTeamsTable);
+  return users.map(user => ({ ...user, role: user.role as ManagedUser["role"],
+    teamIds: Array.from(new Set([...links.filter(link => link.userId === user.id).map(link => link.teamId), ...(user.teamId == null ? [] : [user.teamId])])).sort((a,b) => a-b),
+  }));
 }
 
 export async function changeUserAccess(
@@ -62,7 +66,8 @@ export async function changeUserAccess(
            OR sess->'passport'->'user'->>'id' = ${String(targetId)}
       `);
     }
-    return updated as ManagedUser;
+    const links = await tx.select().from(userTeamsTable).where(eq(userTeamsTable.userId, targetId));
+    return { ...updated, teamIds: Array.from(new Set([...links.map(link => link.teamId), ...(updated.teamId == null ? [] : [updated.teamId])])).sort((a,b) => a-b) } as ManagedUser;
   });
 }
 

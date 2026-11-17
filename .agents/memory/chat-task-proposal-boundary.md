@@ -5,7 +5,7 @@ description: Protected behavior when improving the chat assistant's read and ans
 
 Treat task proposals as a protected subsystem when changing chat routing, retrieval, prompts, or read-only team support. Preserve the proposal JSON contract, validation and defaults, proposal event ordering, explicit approval step, and proposal review UI.
 
-Assignment review is an intentional exception: chat creation approvals may assign multiple active members of the reviewer's current team, and explicit reviewed selections (including no selections) take precedence over model name suggestions. This restriction is specific to creation approval, not ordinary chat edits, general task access, or historical assignments.
+Assignment review is an intentional exception: chat creation approvals may assign multiple active members sharing any of the reviewer's teams, and explicit reviewed selections (including no selections) take precedence over model name suggestions. This restriction is specific to creation approval, not ordinary chat edits, general task access, or historical assignments.
 
 **Why:** The user requested team-only multi-person chat assignment while explicitly excluding changes to other assignment controls, project/task visibility, and the model's single-name proposal format.
 

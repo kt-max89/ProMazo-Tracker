@@ -40,6 +40,14 @@ export const usersTable = pgTable("users", {
 });
 
 // Shared instruction policy, separate from the application's response contracts.
+export const userTeamsTable = pgTable("user_teams", {
+  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  teamId: integer("team_id").notNull().references(() => teamsTable.id, { onDelete: "cascade" }),
+}, table => [
+  primaryKey({ columns: [table.userId, table.teamId] }),
+  index("user_teams_team_idx").on(table.teamId),
+]);
+
 export const agentInstructionsTable = pgTable("agent_instructions", {
   id: integer("id").primaryKey(),
   instructions: text("instructions").notNull(),

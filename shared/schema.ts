@@ -9,11 +9,12 @@ export type User = {
   role: "admin" | "user";
   displayName: string;
   teamId: number | null;
+  teamIds: number[];
   isActive: boolean;
   authVersion: number;
 };
 
-export type InsertUser = Omit<User, "id" | "teamId" | "isActive" | "authVersion">;
+export type InsertUser = Omit<User, "id" | "teamId" | "teamIds" | "isActive" | "authVersion">;
 export type ManagedUser = Omit<User, "passwordHash" | "authVersion">;
 
 export const userAccessActionSchema = z.object({
@@ -34,7 +35,8 @@ export const insertTeamSchema = z.object({
 
 export const teamMembershipSchema = z.object({
   teamId: z.number().int().positive().nullable(),
-});
+  action: z.enum(["join", "leave"]).optional(),
+}).strict().refine(value => value.action == null || value.teamId != null, "A team is required");
 
 export type Document = {
   id: number;

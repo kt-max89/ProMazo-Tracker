@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 
 type SharedProject = Project & { teamIds?: number[]; teamId?: number | null };
-type Member = { id: number; displayName: string; teamId: number | null };
+type Member = { id: number; displayName: string; teamId: number | null; teamIds?: number[] };
 type TeamDetails = Team & { socialContract?: string };
 
 export default function TeamPage() {
@@ -78,7 +78,7 @@ export default function TeamPage() {
   const projects = projectsQuery.data ?? [];
   const linked = projects.filter(project => (project.teamIds ?? (project.teamId == null ? [] : [project.teamId])).includes(teamId));
   const available = projects.filter(project => !linked.some(item => item.id === project.id));
-  const members = (membersQuery.data ?? []).filter(member => member.teamId === teamId).sort((a, b) => a.displayName.localeCompare(b.displayName));
+  const members = (membersQuery.data ?? []).filter(member => (member.teamIds ?? (member.teamId == null ? [] : [member.teamId])).includes(teamId)).sort((a, b) => a.displayName.localeCompare(b.displayName));
 
   return <div className="min-h-[100dvh] bg-muted/20">
     <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur">

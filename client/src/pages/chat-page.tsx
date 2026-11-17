@@ -94,7 +94,7 @@ function ProposalModal({
   users?.forEach(member => labels.current.set(member.id, member.displayName));
   useEffect(() => {
     void directory.refetch();
-  }, [user?.teamId]);
+  }, [user?.teamIds?.join(",")]);
   useEffect(() => {
     if (!users || directory.isFetching || directory.isError) return;
     if (editedTasks.every(draft => draft.assigneeIds !== undefined)) return;
@@ -291,7 +291,7 @@ function ProposalModal({
               <div className="text-xs space-y-1" aria-live="polite">
                 {directory.isFetching && <p>Loading current team members…</p>}
                 {directory.isError && <p role="alert">Could not load team members. Your selections are preserved. <button type="button" className="underline" onClick={() => { void directory.refetch(); }}>Retry</button></p>}
-                {users && !directory.isFetching && reviewer?.teamId == null && <p>You are not on a team. Join a team to assign people, or leave this task unassigned.</p>}
+                {users && !directory.isFetching && !(reviewer?.teamIds ?? (reviewer?.teamId == null ? [] : [reviewer.teamId])).length && <p>You are not on a team. Join a team to assign people, or leave this task unassigned.</p>}
                 {assignmentWarnings[currentIndex] && <p>{assignmentWarnings[currentIndex]}</p>}
                 {(task.assigneeIds ?? []).some(id => !eligibleIds.has(id)) && !directory.isFetching && !directory.isError &&
                   <p role="alert">A selected person is no longer an active member of your team. Remove that selection or choose another team member.</p>}

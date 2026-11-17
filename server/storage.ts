@@ -2,6 +2,7 @@ import { eq, desc, inArray } from "drizzle-orm";
 import { db } from "./db";
 import {
   usersTable,
+  userTeamsTable,
   documentsTable,
   chunksTable,
   citationsTable,
@@ -59,7 +60,7 @@ export interface IStorage {
 // ─── Row → domain-type mappers ────────────────────────────────────────────────
 // Drizzle returns Date objects for timestamp columns; the domain types use ISO strings.
 
-function mapUser(row: typeof usersTable.$inferSelect): User {
+function mapUser(row: typeof usersTable.$inferSelect, teamIds: number[] = []): User {
   return {
     id: row.id,
     email: row.email,
@@ -67,6 +68,7 @@ function mapUser(row: typeof usersTable.$inferSelect): User {
     role: row.role as User["role"],
     displayName: row.displayName,
     teamId: row.teamId,
+    teamIds: Array.from(new Set([...teamIds, ...(row.teamId == null ? [] : [row.teamId])])).sort((a, b) => a - b),
     isActive: row.isActive,
     authVersion: row.authVersion,
   };
@@ -160,12 +162,14 @@ export class DatabaseStorage implements IStorage {
 
   async getUser(id: number): Promise<User | undefined> {
     const [row] = await db.select().from(usersTable).where(eq(usersTable.id, id));
-    return row ? mapUser(row) : undefined;
+    if (!row) return undefined;
+    const links = await db.select().from(userTeamsTable).where(eq(userTeamsTable.userId, id));
+    return mapUser(row, links.map(link => link.teamId));
   }
 
   async getUserByEmail(email: string): Promise<User | undefined> {
     const [row] = await db.select().from(usersTable).where(eq(usersTable.email, email));
-    return row ? mapUser(row) : undefined;
+    return row ? this.getUser(row.id) : undefined;
   }
 
   async createUser(user: InsertUser): Promise<User> {
@@ -183,7 +187,8 @@ export class DatabaseStorage implements IStorage {
 
   async getAllUsers(): Promise<User[]> {
     const rows = await db.select().from(usersTable);
-    return rows.map(mapUser);
+    const links = await db.select().from(userTeamsTable);
+    return rows.map(row => mapUser(row, links.filter(link => link.userId === row.id).map(link => link.teamId)));
   }
 
   // ── Documents ──────────────────────────────────────────────────────────────

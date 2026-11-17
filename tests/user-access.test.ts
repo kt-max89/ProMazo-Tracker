@@ -40,6 +40,11 @@ test("admin access, registration, session revocation, bootstrap, and concurrent 
         display_name text NOT NULL, role text NOT NULL DEFAULT 'user', team_id integer,
         is_active boolean NOT NULL DEFAULT true, auth_version integer NOT NULL DEFAULT 0
       );
+      CREATE TABLE "${schema}".user_teams (
+        user_id integer NOT NULL REFERENCES "${schema}".users(id) ON DELETE CASCADE,
+        team_id integer NOT NULL REFERENCES "${schema}".teams(id) ON DELETE CASCADE,
+        PRIMARY KEY(user_id, team_id)
+      );
       CREATE TABLE "${schema}".tracker_settings (
         id integer PRIMARY KEY, initial_admin_configured boolean NOT NULL DEFAULT false
       );

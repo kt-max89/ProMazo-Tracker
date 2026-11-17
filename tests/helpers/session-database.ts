@@ -17,6 +17,7 @@ export async function sessionDatabase() {
       display_name text NOT NULL, role text NOT NULL DEFAULT 'user', team_id integer,
       is_active boolean NOT NULL DEFAULT true, auth_version integer NOT NULL DEFAULT 0
     );
+    CREATE TABLE "${schema}".user_teams (user_id integer NOT NULL REFERENCES "${schema}".users(id) ON DELETE CASCADE, team_id integer NOT NULL, PRIMARY KEY(user_id, team_id));
     CREATE TABLE "${schema}".session (sid varchar PRIMARY KEY, sess json NOT NULL, expire timestamp NOT NULL);
     CREATE TABLE "${schema}".live_revisions (domain text PRIMARY KEY, revision bigint NOT NULL DEFAULT 0);
     CREATE TABLE "${schema}".presence_leases (

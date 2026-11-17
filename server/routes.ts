@@ -85,7 +85,7 @@ export async function registerRoutes(
     const parsed = teamMembershipSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ message: parsed.error.errors[0].message });
     try {
-      await switchTeam(req.user!.id, parsed.data.teamId);
+      await switchTeam(req.user!.id, parsed.data.teamId, parsed.data.action);
       const user = await storage.getUser(req.user!.id);
       const { passwordHash: _, authVersion: _version, ...safeUser } = user!;
       return res.json(safeUser);

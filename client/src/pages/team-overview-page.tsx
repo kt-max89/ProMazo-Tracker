@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { teamIdsFor } from "@shared/teamMembership";
 import { LivePresence } from "@/lib/live";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import ReactMarkdown from "react-markdown";
@@ -47,7 +48,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 type TeamProject = Project & { teamIds?: number[]; teamId?: number | null };
-type TeamMember = { id: number; displayName: string; teamId: number | null };
+type TeamMember = { id: number; displayName: string; teamId: number | null; teamIds?: number[] };
 
 function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleString(undefined, {
@@ -89,14 +90,14 @@ export default function TeamOverviewPage() {
   const sprintsQuery = useQuery<Sprint[]>({ queryKey: ["/api/sprints"] });
   const sprintSettingsQuery = useQuery<TrackerSettings>({ queryKey: ["/api/sprint-settings"] });
   const membershipMutation = useMutation({
-    mutationFn: (teamId: number | null) => apiRequest("PATCH", "/api/teams/membership", { teamId }).then(r => r.json()),
+    mutationFn: (membership: { teamId: number; action: "join" | "leave" }) => apiRequest("PATCH", "/api/teams/membership", membership).then(r => r.json()),
     onSuccess: (updated: any) => {
       queryClient.setQueryData(["/api/auth/me"], updated);
       queryClient.invalidateQueries({ queryKey: ["/api/teams"] });
       queryClient.invalidateQueries({ queryKey: ["/api/users"] });
       queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
       queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
-      toast({ title: updated.teamId == null ? "You left the team" : "Team membership updated" });
+      toast({ title: "Team membership updated" });
     },
     onError: (err: any) => toast({ title: "Could not update membership", description: err.message, variant: "destructive" }),
   });
@@ -292,7 +293,7 @@ export default function TeamOverviewPage() {
                 <div className="mt-5 divide-y rounded-lg border">
                   {teamsQuery.data?.map(team => {
                     const members = (membersQuery.data ?? [])
-                      .filter(member => member.teamId === team.id)
+                      .filter(member => teamIdsFor(member).includes(team.id))
                       .sort((a, b) => a.displayName.localeCompare(b.displayName) || a.id - b.id);
                     return (
                       <div key={team.id} className="flex flex-wrap items-start gap-3 px-4 py-3" data-testid={`team-row-${team.id}`}>
@@ -330,10 +331,13 @@ export default function TeamOverviewPage() {
                             )}
                           </div>
                         </div>
-                        {user?.teamId === team.id ? (
-                          <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">Your team</span>
+                        {teamIdsFor(user).includes(team.id) ? (
+                          <div className="flex items-center gap-2">
+                            <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">Your team</span>
+                            <Button size="sm" variant="ghost" aria-label={`Leave ${team.name}`} disabled={membershipMutation.isPending} onClick={() => membershipMutation.mutate({ teamId: team.id, action: "leave" })}>Leave team</Button>
+                          </div>
                         ) : (
-                          <Button size="sm" variant="outline" disabled={membershipMutation.isPending} onClick={() => membershipMutation.mutate(team.id)}>
+                          <Button size="sm" variant="outline" aria-label={`Join ${team.name}`} disabled={membershipMutation.isPending} onClick={() => membershipMutation.mutate({ teamId: team.id, action: "join" })}>
                             Join team
                           </Button>
                         )}
@@ -342,7 +346,7 @@ export default function TeamOverviewPage() {
                   })}
                 </div>
               )}
-              {user?.teamId != null && <div className="mt-4 flex flex-wrap items-center gap-3 border-t pt-4"><span className="text-sm text-muted-foreground">Current membership</span><span className="font-medium">{teamsQuery.data?.find(t=>t.id===user.teamId)?.name ?? "Your team"}</span><Button variant="ghost" size="sm" disabled={membershipMutation.isPending} onClick={()=>membershipMutation.mutate(null)}>Leave team</Button></div>}
+              {teamIdsFor(user).length > 0 && <div className="mt-4 flex flex-wrap items-center gap-3 border-t pt-4"><span className="text-sm text-muted-foreground">Your teams</span>{teamsQuery.data?.filter(team => teamIdsFor(user).includes(team.id)).map(team => <Link key={team.id} href={`/teams/${team.id}`} className="font-medium hover:underline">{team.name}</Link>)}</div>}
                {wizardStep > 0 && <div className="mt-5 rounded-xl border bg-muted/20 p-4 sm:p-5">
                  <p className="text-xs font-semibold uppercase tracking-[.14em] text-muted-foreground">Create team · {wizardStep === 1 ? "1 / 2" : "2 / 2"}</p>
                  {wizardStep === 1 ? <div className="mt-3 space-y-4">

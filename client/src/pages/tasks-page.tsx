@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { teamIdsFor } from "@shared/teamMembership";
 import { LivePresence } from "@/lib/live";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -147,7 +148,7 @@ export default function TasksPage() {
 
   useEffect(() => {
     if (scopeInitialized || !user || teamsLoading) return;
-    setTeamScope(user.teamId != null ? "my-team" : "all");
+    setTeamScope(teamIdsFor(user).length > 0 ? "my-team" : "all");
     setScopeInitialized(true);
   }, [user, scopeInitialized, teamsLoading]);
   useEffect(() => {
@@ -158,10 +159,13 @@ export default function TasksPage() {
     const memberships = project.teamIds ?? (project.teamId == null ? [] : [project.teamId]);
     const inScope = teamScope === "all"
       || (teamScope === "unassigned" && memberships.length === 0)
-      || (teamScope === "my-team" && user?.teamId != null && memberships.includes(user.teamId))
+      || (teamScope === "my-team" && memberships.some(id => teamIdsFor(user).includes(id)))
       || (teamScope.startsWith("team:") && memberships.includes(Number(teamScope.slice(5))));
     if (!inScope) setProjectFilter("all");
-  }, [teamScope, projects, projectFilter, user?.teamId]);
+  }, [teamScope, projects, projectFilter, user?.teamIds]);
+  useEffect(() => {
+    if (user && teamScope === "my-team" && teamIdsFor(user).length === 0) setTeamScope("all");
+  }, [user, teamScope]);
 
   const { data: milestones = [] } = useQuery<Milestone[]>({
     queryKey: ["/api/milestones"],
@@ -208,7 +212,7 @@ export default function TasksPage() {
       : teamScope === "unassigned"
         ? (project.teamIds ?? (project.teamId == null ? [] : [project.teamId])).length === 0
         : teamScope === "my-team"
-          ? user?.teamId != null && (project.teamIds ?? (project.teamId == null ? [] : [project.teamId])).includes(user.teamId)
+          ? (project.teamIds ?? (project.teamId == null ? [] : [project.teamId])).some(id => teamIdsFor(user).includes(id))
           : teamScope.startsWith("team:") && (project.teamIds ?? (project.teamId == null ? [] : [project.teamId])).includes(Number(teamScope.slice(5))),
   ).map(project => project.id));
   const scopedTasks = teamScope === "all" || teamScope === "initial"
@@ -319,7 +323,7 @@ export default function TasksPage() {
           <Select value={teamScope} onValueChange={value => setTeamScope(value)}>
             <SelectTrigger data-testid="select-team-scope" className="h-8 w-40 text-sm"><SelectValue placeholder="Team scope"/></SelectTrigger>
             <SelectContent>
-              {user?.teamId != null && <SelectItem value="my-team">My team</SelectItem>}
+              {teamIdsFor(user).length > 0 && <SelectItem value="my-team">My teams</SelectItem>}
               {teams.map(team=><SelectItem key={team.id} value={`team:${team.id}`}>{team.name}</SelectItem>)}
               <SelectItem value="all">All teams</SelectItem><SelectItem value="unassigned">Unassigned</SelectItem>
             </SelectContent>
