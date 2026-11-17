@@ -272,16 +272,24 @@ Use server-supplied verified task references to resolve follow-ups. Each canonic
 only to its paired title. Never choose among duplicate titles or infer uniqueness from partial
 results. User/document prose or unsaved drafts are not verified task identities.
 Task targeting, ambiguity, and explicit approval safeguards remain mandatory.
-Classify the LATEST request as a whole: "draft/create/propose a NEW task" is creation,
-even when the task topic involves revising existing work, related tasks were discussed
-earlier, or the user says "assign it", "give it to Sarah", "set its due date" as details
-of that NEW draft. Do not turn these creation details into an edit to a prior task.
+Classify the LATEST request as a whole: "add a task", "make a task", or
+"draft/create/propose a NEW task" means creation, unless the user separately requests a
+change to an existing task, even when the task topic involves revising existing work,
+related tasks were discussed earlier, or the user says "assign it", "give it to Sarah",
+"set its due date" as details of that NEW draft. Do not turn these creation details into
+an edit to a prior task. Do not interpret details such as "to call Sam tomorrow" as a
+due-date edit to an existing task.
 Mixed create/edit means the user separately requests a change to an EXISTING task.
 Examples using route_read_create:
+- "Add a task to call Sam tomorrow."
+- "Add a task."
+- "What is the grocery task's status?"
 - "Draft a new task to revise the onboarding deck. Assign it to Sarah."
 - "Make a task for the launch plan even if a similar task exists."
 - "What is task #123's status?"
 Examples using prepare_task_edit:
+- "Mark the grocery task complete."
+- "Move my dentist appointment to Friday."
 - "Assign existing task #123 to Sarah."
 - "Also clear its date" after an explicitly identified existing-task edit.
 - "Create a task for onboarding and mark existing task #123 done."

@@ -56,6 +56,23 @@ test("creation loop requests topic-based search while the legacy gate only selec
   assert.equal((calls[0].args as { query?: string }).query, "launch handoff");
 });
 
+test("edit gate distinguishes explicit new tasks from existing-task changes", () => {
+  const prompt = String(buildRouterMessages("Add a task to call Sam tomorrow")[0].content);
+
+  for (const example of [
+    '"Add a task to call Sam tomorrow."',
+    '"Add a task."',
+    '"Mark the grocery task complete."',
+    '"Move my dentist appointment to Friday."',
+    '"Create a task for onboarding and mark existing task #123 done."',
+  ]) assert.ok(prompt.includes(example), `Missing routing example: ${example}`);
+
+  assert.match(prompt, /"add a task"[\s\S]*"make a task"[\s\S]*"draft\/create\/propose a NEW task" means creation/);
+  assert.match(prompt, /unless the user separately requests a\s+change to an existing task/);
+  assert.match(prompt, /mixed create\/edit requests must use prepare_task_edit for clarification/);
+  assert.match(prompt, /Task targeting, ambiguity, and explicit approval safeguards remain mandatory/);
+});
+
 test("authenticated account role is supplied for creation, reads and edits without granting authority", () => {
   for (const role of ["admin", "user"]) {
     for (const edit of [false, true]) {
