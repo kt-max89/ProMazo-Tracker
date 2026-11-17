@@ -14,6 +14,7 @@ import { settleReadToolCalls } from "./readToolExecution";
 import { isFirstChatTurn, loadTeamSprintContext, runProjectKnowledgeTool } from "./projectKnowledgeTool";
 import { prepareTaskEdit, buildTaskEditProposal, type TaskEditContext } from "./taskEditService";
 import type { TaskEditProposal } from "@shared/taskEdits";
+import { mainChatModel } from "./mainChatModel";
 
 if (!process.env.OPENAI_API_KEY) {
   console.warn("OPENAI_API_KEY not set - AI features will not work");
@@ -171,8 +172,8 @@ export async function* handleChatMessage(
   tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
   const tomorrowDate = tomorrow.toISOString().slice(0, 10);
 
-  // Uses response_format: json_object so the model can include an optional
-  // structured proposal sidecar in a single call — no second LLM call needed.
+  // Sonnet structured output includes the existing optional proposal sidecar
+  // in a single call — no second LLM call needed.
   // Tools are intentionally omitted — the model structurally cannot call another tool.
   const messages = buildPrompt({
     message,
@@ -187,14 +188,7 @@ export async function* handleChatMessage(
     mainAgentInstructions,
   });
 
-  const response = await openai.chat.completions.create({
-    model: "gpt-4o-mini",
-    stream: false,
-    messages,
-    response_format: { type: "json_object" },
-  });
-
-  const rawContent = response.choices[0]?.message?.content ?? "";
+  const rawContent = await mainChatModel.complete(messages, toolCalls.some(call => call.intent === "PREPARE_TASK_EDIT"));
 
   // Parse the JSON response — graceful degradation on failure
   let answerText = rawContent;

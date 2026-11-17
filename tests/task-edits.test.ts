@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test, { mock } from "node:test";
 import { randomUUID } from "node:crypto";
 import { Completions } from "openai/resources/chat/completions";
+import { mainChatModel } from "../server/mainChatModel";
 import { reviewedTaskEditSchema, modelTaskEditSchema, effectiveTaskEditChanges } from "../shared/taskEdits";
 import { normalizeToolCalls, buildRouterMessages, buildEditRequestMessages, groundEditTarget } from "../server/toolIntentSelector";
 import { buildPrompt } from "../server/promptBuilder";
@@ -160,6 +161,10 @@ test("full edit approval, target resolution, invalid edits, no-op history, and m
     const llm = mock.method(Completions.prototype, "create", async (body: any) => body.tools
       ? { choices: [{ message: { tool_calls: [{ type: "function", function: { name: "prepare_task_edit", arguments: JSON.stringify({ taskId: target.id, fields: ["dueDate"] }) } }] } }] }
       : { choices: [{ message: { content: JSON.stringify({ answer: "Please review", editProposal: { type: "edit_task", taskId: target.id, changes: { dueDate: null } } }) } }] });
+    const mainLlm = mock.method(mainChatModel, "complete", async (_messages, editMode) => {
+      assert.equal(editMode, true);
+      return JSON.stringify({ answer: "Please review", editProposal: { type: "edit_task", taskId: target.id, changes: { dueDate: null } } });
+    });
     const events = [];
     for await (const event of handleChatMessage({ message: `Clear the due date on task #${target.id}`, user: actor, storage })) events.push(event);
     assert.ok(events.find(e => e.type === "task_edit_proposal"));
@@ -168,6 +173,7 @@ test("full edit approval, target resolution, invalid edits, no-op history, and m
     assert.deepEqual(await getTask(target.id), target);
     await assert.rejects(buildTaskEditProposal({ type: "edit_task", taskId: target.id, changes: { dueDate: null, status: "done" } }, { ...context, fields: ["dueDate"] }, storage), /outside your latest request/);
     llm.mock.restore();
+    mainLlm.mock.restore();
 
     const saved = await approveTaskEdit({ taskId: target.id, changes }, actor.id, storage);
     const unblock = await buildTaskEditProposal({ type: "edit_task", taskId: target.id, changes: { isBlocked: false } },
