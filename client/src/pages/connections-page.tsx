@@ -57,6 +57,8 @@ export default function ConnectionsPage() {
       <div className="mb-8 max-w-2xl">
         <p className="mb-2 text-xs font-semibold uppercase tracking-[.16em] text-primary">Your assistants. Your access.</p>
         <h1 className="text-3xl font-semibold tracking-tight">Personal connections</h1>
+        {connections.data && !connections.isError && <p className="mt-3 break-words text-sm" data-testid="mcp-current-user">Signed in as <strong>{connections.data.currentUser.displayName}</strong> · User ID {connections.data.currentUser.userId}</p>}
+        <p className="mt-3 text-sm text-muted-foreground">Each person must authorize their own connection. A connection acts as the account that authorized it, not the account logged into another browser tab. To use a different account, disconnect your assistant and authorize again while signed in as that account.</p>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Connect an external assistant to ProMazo with your own identity. Review its permissions, follow its activity, and revoke access whenever you need.</p>
       </div>
       <div className="mcp-layout">

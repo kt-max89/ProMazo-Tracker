@@ -96,6 +96,8 @@ export async function runOperation(connectionId: string, name: string, input: un
     await pool.query("UPDATE mcp_connections SET last_used_at=now() WHERE id=$1",[connectionId]);
     await pool.query(`UPDATE mcp_operations SET outcome='success',summary=$2,finished_at=now(),duration_ms=$3,target_id=COALESCE(target_id,$4) WHERE id=$1`,
       [operationId,replayed ? "Prior successful result returned; no duplicate write" : writeTools.has(name) ? changed ? "Change saved via MCP" : "No change needed" : "Read completed",Date.now()-start,result.taskId ?? null]);
+    // Identity has a deliberately minimal public shape; its trace stays server-side.
+    if (name === "get_current_user") return result;
     return { ...result, operationId, ...(replayed ? {replayed:true} : {}) };
   } catch (error) {
     const message = error instanceof Error ? error.message : "";

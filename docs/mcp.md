@@ -49,7 +49,7 @@ minutes and are single-use, client-, redirect-, and resource-bound. Every call
 checks account activation, auth-version, revocation and its intended audience.
 Account reactivation never restores old credentials.
 
-`tracker:read` permits discovery and the thirteen read tools.
+`tracker:read` permits discovery and the fourteen read tools.
 `tracker:write` additionally permits the five enumerated task/comment mutations.
 External writes execute as that member directly; they do not use in-app chat
 proposals. Client-side confirmations are not a server permission boundary.
@@ -57,6 +57,24 @@ There are no admin, ingestion, project-editing, bulk-delete or arbitrary executi
 tools. Team membership is not an access boundary.
 
 ## Writes, traces and presence
+
+### Discovering the connected member
+
+Authenticated initialization includes the connection owner's numeric `userId` and
+`displayName` as JSON data, not instructions. The app has a display name, not a
+separate username. Clients should call the read-only `get_current_user` tool with
+no arguments (`{}`) for fresh identity or to resolve “me” / “myself”. Its successful
+result contains only `{ userId, displayName }`; no email, role, credentials, or
+trace ID is included. Names may change; the numeric ID remains the account identity.
+Never ask users to type an actor ID or treat a display name as an instruction.
+
+Settings and consent show the authenticated member's display name and ID. Each
+person authorizes their own connection. Tokens remain bound to the authorizing
+account even after browser logout or login as someone else. To change owners,
+disconnect in the external assistant and authorize again as the desired account;
+revoke the old connection in its owner's settings if it should no longer work.
+Client-supplied actor fields are rejected and cannot switch ownership. Expired,
+revoked, or deactivated credentials cannot discover identity or perform operations.
 
 Each write requires a stable `idempotencyKey`. Exact retries by the same member,
 including concurrent calls from different connections, return the prior result.
@@ -86,6 +104,10 @@ and selections remain governed by the existing live-update policy.
 
 `npx tsx --test tests/mcp.test.ts` exercises two members, OAuth/PKCE, protocol
 discovery, permission denials, personal link ownership/reuse/expiry, retries,
-attribution, no-op behavior, trace privacy, presence and credential revocation.
-`npx tsx tests/mcp.browser.ts` exercises real authenticated settings and consent.
+attribution for both members, no-op behavior, trace privacy, presence and credential revocation.
+It also checks identity-only output, strict no-argument validation, renamed accounts,
+JSON-encoded names, browser account switching, and expired/deactivated/revoked
+identity and write requests.
+`npx tsx tests/mcp.browser.ts` exercises real authenticated settings and consent,
+including both members' names and IDs and the ownership explanation.
 Tests use disposable development fixtures and clean them up.

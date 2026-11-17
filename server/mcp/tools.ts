@@ -22,6 +22,7 @@ const id = z.number().int().positive().safe();
 const paging = { offset: z.number().int().min(0).max(100000).default(0), limit: id.max(50).default(20) };
 const writeKey = z.string().min(8).max(100).regex(/^[a-zA-Z0-9_-]+$/);
 export const extraSchemas = {
+  get_current_user: z.object({}).strict(),
   get_task: z.object({ taskId: id, contentOffset: z.number().int().min(0).default(0) }).strict(),
   list_archived_tasks: z.object(paging).strict(),
   list_task_comments: z.object({ taskId: id, ...paging }).strict(),
@@ -36,6 +37,7 @@ export const extraSchemas = {
 };
 export const writeTools = new Set(["create_task", "update_task", "add_task_comment", "archive_task", "restore_task"]);
 const descriptions: Record<string,string> = {
+  get_current_user: "Read the authenticated connection owner's current userId and displayName. Use for references to me or myself; takes no arguments.",
   get_task: "Read an existing task by its canonical ID. Long descriptions use contentOffset.",
   list_archived_tasks: "List archived tasks with canonical IDs. Use offset to continue.",
   list_task_comments: "Read task comments attributed to their authors.",
@@ -112,6 +114,7 @@ export function parseTool(name: string, input: unknown): any {
 }
 export async function executeTool(name: string, args: any, user: User): Promise<any> {
   switch (name) {
+    case "get_current_user": return { userId: user.id, displayName: user.displayName };
     case "see_tasks": {
       const result = await runSeeTasksTool(args);
       return { ...result, ...boundedText(result.content),

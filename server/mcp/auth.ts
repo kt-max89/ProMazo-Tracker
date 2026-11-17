@@ -122,7 +122,7 @@ export class TrackerOAuthProvider implements OAuthServerProvider {
     if (!data || data.resource !== this.resource) throw new InvalidTokenError("Invalid or expired access token.");
     const connection = await this.activeConnection(data.connectionId);
     return { token, clientId: connection.client_id, scopes: connection.scopes as string[],
-      resource: new URL(this.resource), extra: { userId: connection.user_id, connectionId: connection.id } };
+      resource: new URL(this.resource), extra: { userId: connection.user_id, displayName: connection.display_name, connectionId: connection.id } };
   }
   async revokeToken(client: OAuthClientInformationFull, request: { token: string }) {
     const data = await getState("access", request.token) ?? await getState("refresh", request.token);

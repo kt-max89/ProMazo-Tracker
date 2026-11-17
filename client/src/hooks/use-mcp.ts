@@ -10,7 +10,8 @@ export type McpConnection = {
   lastUsedAt: string | null;
   revokedAt: string | null;
 };
-export type McpConnections = { endpoint: string; connections: McpConnection[]; csrfToken: string };
+export type McpIdentity = { userId: number; displayName: string };
+export type McpConnections = { endpoint: string; connections: McpConnection[]; currentUser: McpIdentity; csrfToken: string };
 export type McpTrace = {
   id: string; actorName: string; clientName: string; tool: string;
   targetId: number | null; startedAt: string; finishedAt: string | null;
@@ -18,7 +19,7 @@ export type McpTrace = {
 };
 export type TraceFilters = { tool: string; outcome: string; userId: string; since: string; operation?:string };
 export type McpConsent = {
-  clientName: string; redirectUri: string; scopes: string[]; csrfToken: string; userName: string;
+  clientName: string; redirectUri: string; scopes: string[]; csrfToken: string; currentUser: McpIdentity;
 };
 
 async function read<T>(url: string): Promise<T> {
