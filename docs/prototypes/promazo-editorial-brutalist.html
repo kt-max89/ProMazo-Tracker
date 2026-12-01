@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProMazo | Internal Task Tracker — Editorial Brutalist</title>
+<meta name="description" content="A ProMazo internal task tracker concept with editorial brutalist design, local notes, personal todo management, and drag-and-drop workflow.">
+<meta property="og:title" content="ProMazo Task Tracker — Editorial Brutalist">
+<meta property="og:description" content="An interactive prototype of ProMazo's internal task tracker.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js" defer></script>
+<style>
+:root{--violet:#7914e8;--magenta:#c64acb;--coral:#f3a184;--mist:#f7f1fb;--plum:#21152e;--ink:#251833;--sub:#7c6b89;--bg:#f8f4fc;--glass:rgba(255,255,255,.63);--glass-strong:rgba(255,255,255,.78);--stroke:rgba(127,72,174,.17);--shadow:0 14px 44px rgba(70,24,104,.09);--display:"Space Grotesk",sans-serif;--body:"DM Sans",sans-serif;--ease:cubic-bezier(.19,1,.22,1)}
+body.night{--ink:#f7f1ff;--sub:#b7a8c9;--bg:#140d20;--glass:rgba(37,25,53,.65);--glass-strong:rgba(45,29,64,.84);--stroke:rgba(225,190,255,.16);--shadow:0 18px 60px rgba(0,0,0,.24)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 var(--body);min-width:320px;transition:background .4s,color .4s}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}button,a{transition:transform .45s var(--ease),background .3s,border-color .3s,box-shadow .3s,color .3s}button:hover:not(:disabled){transform:translateY(-2px)}button:active:not(:disabled){transform:scale(.98)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--violet);outline-offset:3px}a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.045em}button,select,input{color:var(--ink)}
+.ambient{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}.orb{position:absolute;border-radius:50%;filter:blur(15px);opacity:.7}.orb.a{width:46vw;height:46vw;max-width:700px;max-height:700px;right:-13%;top:-28%;background:radial-gradient(circle,rgba(193,93,255,.26),rgba(243,161,132,.08) 45%,transparent 72%)}.orb.b{width:550px;height:550px;left:-270px;bottom:-230px;background:radial-gradient(circle,rgba(77,177,235,.18),transparent 68%)}.orb.c{width:400px;height:400px;left:38%;top:34%;background:radial-gradient(circle,rgba(215,112,208,.10),transparent 70%)}
+.preloader{position:fixed;inset:0;background:#21152e;z-index:100;display:grid;place-items:center;color:white}.preloader-inner{text-align:center}.preloader-mark{display:grid;place-items:center;margin:auto auto 16px;width:68px;height:68px;border-radius:22px;background:linear-gradient(135deg,var(--violet),var(--magenta),var(--coral));box-shadow:0 0 80px rgba(198,74,203,.5);font:700 38px var(--display)}.preloader-title{font:700 23px var(--display);letter-spacing:-.05em}.preloader-caption{font-size:11px;letter-spacing:.23em;color:#d6c0e6;margin-top:8px;text-transform:uppercase}
+.glass{background:var(--glass);border:1px solid var(--stroke);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);box-shadow:var(--shadow)}
+.site-nav{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,4vw,72px);position:sticky;top:0;z-index:30;background:rgba(249,245,252,.65);border-bottom:1px solid var(--stroke);backdrop-filter:blur(24px);transition:height .3s,background .3s}.night .site-nav{background:rgba(20,13,32,.78)}.site-nav.scrolled{height:60px;box-shadow:0 12px 30px rgba(39,13,67,.08)}.logo{display:flex;align-items:center;gap:10px;font:700 22px var(--display);letter-spacing:-.055em}.logo-icon{width:34px;height:34px;display:grid;place-items:center;color:white;border-radius:12px;background:linear-gradient(145deg,var(--violet),var(--magenta) 70%,var(--coral));box-shadow:0 6px 18px rgba(121,20,232,.25);font-size:21px}.navlinks{display:flex;gap:28px;align-items:center;font-weight:700;color:var(--sub)}.navlinks a:hover{color:var(--violet)}.navright{display:flex;align-items:center;gap:10px}.tiny-pill{font-size:10px;letter-spacing:.08em;font-weight:800;border:1px solid var(--stroke);border-radius:99px;padding:8px 12px;color:var(--sub)}.iconbtn{width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--stroke);border-radius:12px;background:var(--glass);font-size:16px}.hamb{display:none}
+.hero{padding:clamp(42px,6vw,95px) clamp(18px,5vw,82px) 54px;max-width:1580px;margin:auto;display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center;min-height:430px}.kicker{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--violet)}.night .kicker{color:#d6a9ff}.kicker:before{content:'';width:7px;height:7px;border-radius:50%;background:var(--magenta);box-shadow:0 0 0 5px rgba(198,74,203,.12)}.hero h1{font-size:clamp(43px,5.6vw,86px);line-height:.99;margin:19px 0 22px;font-weight:700}.gradient{background:linear-gradient(100deg,#7914e8 10%,#c64acb 58%,#f3a184 98%);background-clip:text;-webkit-background-clip:text;color:transparent}.hero p{max-width:550px;font-size:15px;line-height:1.9;color:var(--sub);margin-bottom:26px}.hero-actions{display:flex;gap:11px;flex-wrap:wrap}.primary{border:0;border-radius:12px;padding:13px 18px;color:#fff;background:linear-gradient(115deg,var(--violet),var(--magenta));font-weight:800;box-shadow:0 10px 28px rgba(121,20,232,.23)}.secondary{border:1px solid var(--stroke);border-radius:12px;padding:12px 17px;background:var(--glass-strong);font-weight:800}.hero-art{min-height:310px;position:relative;display:grid;place-items:center}.hero-art:before{content:'';position:absolute;width:75%;aspect-ratio:1;border-radius:50%;background:conic-gradient(from 40deg,rgba(121,20,232,.25),rgba(198,74,203,.08),rgba(243,161,132,.24),rgba(121,20,232,.25));filter:blur(14px)}.hero-art .float-card{position:absolute;max-width:280px;width:70%;padding:20px;border-radius:22px;transform:rotate(-7deg);top:15%;left:6%}.hero-art .float-card.second{top:41%;left:27%;transform:rotate(8deg)}.hero-art .mini-head{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:13px}.hero-art .mini-line{height:8px;border-radius:20px;background:linear-gradient(90deg,rgba(121,20,232,.26),rgba(198,74,203,.06));margin-top:10px}.hero-art .mini-chip{display:inline-block;border-radius:8px;padding:5px 9px;background:rgba(121,20,232,.12);color:var(--violet);font-size:10px;font-weight:800}.hero-art .glow{position:absolute;width:100px;height:100px;right:12%;top:6%;border:1px solid rgba(255,255,255,.4);border-radius:26px;transform:rotate(18deg);background:linear-gradient(135deg,rgba(121,20,232,.48),rgba(243,161,132,.3));box-shadow:0 0 90px rgba(198,74,203,.2)}
+.section-wrap{max-width:1600px;margin:auto;padding:0 clamp(14px,3.4vw,55px)}.section-top{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:22px}.section-top h2{font-size:clamp(26px,3vw,40px);margin:7px 0 0}.section-top p{color:var(--sub);margin:0;max-width:340px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:23px}.stat{border-radius:17px;padding:19px 20px}.stat-label{font-size:11px;color:var(--sub);font-weight:700}.stat-number{font:700 31px var(--display);letter-spacing:-.06em;margin-top:9px}.stat-foot{font-size:10px;color:var(--sub);margin-top:5px}.stat .stat-number strong{color:var(--violet)}
+.tracker{border-radius:22px;overflow:hidden;margin-bottom:65px;background:var(--glass-strong);min-height:620px}.app{display:flex;min-height:620px}.sidebar{width:215px;flex:none;border-right:1px solid var(--stroke);background:rgba(255,255,255,.18);display:flex;flex-direction:column}.side-head{padding:17px 12px 13px;border-bottom:1px solid var(--stroke)}.side-link{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border:0;background:none;border-radius:10px;text-align:left;font-weight:700;font-size:12px}.side-link.active{color:var(--violet);background:rgba(121,20,232,.10)}.side-link:hover{background:rgba(121,20,232,.08)}.side-chat{width:100%;margin-top:10px;padding:11px;border:0;border-radius:10px;background:linear-gradient(105deg,var(--violet),var(--magenta));color:#fff;font-weight:800;text-align:left}.sessions{padding:19px 14px;color:var(--sub);font-size:11px}.session{padding:12px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.appmain{flex:1;min-width:0}.apphead{display:flex;align-items:center;justify-content:space-between;padding:13px 20px;border-bottom:1px solid var(--stroke);min-height:61px}.apphead h3{font-size:17px;margin:0}.apphead .right{display:flex;align-items:center;gap:10px;color:var(--sub);font-size:11px}.toolbar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--stroke);flex-wrap:wrap}.toolbar .primary{padding:9px 13px;font-size:12px}.seg{display:flex;border:1px solid var(--stroke);border-radius:9px;overflow:hidden}.seg button{border:0;background:transparent;padding:8px 12px;font-size:11px;font-weight:700}.seg button.selected{background:linear-gradient(115deg,var(--violet),var(--magenta));color:white}.toolbar select,.toolbar input{border:1px solid var(--stroke);background:var(--glass);border-radius:9px;padding:8px 10px;font-size:11px;max-width:155px}.toolbar input{margin-left:auto;min-width:130px}.board-area{display:flex;min-width:0;min-height:470px}.board-scroll{overflow-x:auto;flex:1;padding:16px}.board{display:grid;grid-template-columns:repeat(4,minmax(178px,1fr));gap:10px;min-width:740px;align-items:start}.column{min-height:355px;padding:10px;border:1px solid var(--stroke);border-radius:14px;background:rgba(121,20,232,.035);transition:background .2s,border-color .2s}.column.over{background:rgba(121,20,232,.13);border-color:var(--violet)}.colhead{display:flex;align-items:center;gap:7px;padding:6px 3px 13px;font-weight:800;font-size:11px}.colhead .count{margin-left:auto;padding:2px 7px;border-radius:20px;background:var(--glass-strong);color:var(--sub)}.task{background:var(--glass-strong);border:1px solid var(--stroke);border-radius:11px;padding:11px;margin-bottom:9px;box-shadow:0 7px 25px rgba(65,20,99,.06);cursor:grab;transition:transform .28s var(--ease),box-shadow .28s}.task:hover{transform:translateY(-3px);box-shadow:0 13px 28px rgba(121,20,232,.14)}.task:active{cursor:grabbing}.task.dragging{opacity:.4}.task.blocked{border:2px solid #eb6b7e}.task strong{font-size:11px;line-height:1.45;display:block}.taskid{font-size:10px;color:var(--sub);margin-top:5px}.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}.tag{font-size:9px;font-weight:800;border-radius:5px;padding:3px 5px;background:rgba(121,20,232,.11);color:var(--violet)}.tag.blue{background:rgba(77,143,224,.12);color:#4678c5}.tag.orange{background:rgba(243,161,132,.19);color:#bb7355}.tag.green{background:rgba(70,171,130,.13);color:#34976e}.taskfoot{font-size:10px;color:var(--sub);margin-top:10px;line-height:1.65}.empty{border:1px dashed var(--stroke);border-radius:10px;padding:22px 10px;text-align:center;color:var(--sub);font-size:11px}.details{width:300px;flex:none;border-left:1px solid var(--stroke);background:var(--glass-strong);padding:19px;display:none}.details.show{display:block}.details h3{font-size:21px}.field{padding:12px 0;border-bottom:1px solid var(--stroke)}.field small{display:block;color:var(--sub);font-size:10px;margin-bottom:4px}.close{float:right;border:1px solid var(--stroke);background:var(--glass);border-radius:9px;padding:6px 10px}.preview-note{color:var(--sub);font-size:10px;padding:12px 16px;border-top:1px solid var(--stroke)}
+.info{display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px;margin:25px 0 85px}.info-card{border-radius:20px;padding:24px;min-height:180px}.info-card h3{font-size:21px;margin:14px 0 9px}.info-card p{font-size:12px;line-height:1.8;color:var(--sub);margin:0}.info-icon{font-size:25px;color:var(--violet)}
+.contact{border-radius:28px;padding:clamp(26px,5vw,65px);display:flex;align-items:center;justify-content:space-between;gap:25px;margin-bottom:35px;position:relative;overflow:hidden}.contact:after{content:'';position:absolute;width:290px;height:290px;border-radius:50%;right:-100px;bottom:-180px;background:radial-gradient(circle,rgba(198,74,203,.25),transparent 70%);pointer-events:none}.contact h2{font-size:clamp(30px,4vw,50px);margin:12px 0}.contact p{color:var(--sub);max-width:520px;line-height:1.8}.footer{max-width:1600px;margin:auto;padding:25px clamp(18px,5vw,72px) 40px;display:flex;justify-content:space-between;gap:20px;color:var(--sub);font-size:11px;border-top:1px solid var(--stroke)}.footer strong{color:var(--ink)}
+.modal{position:fixed;inset:0;background:rgba(21,9,37,.55);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}.modal.show{display:flex}.dialog{background:var(--bg);border:1px solid var(--stroke);border-radius:22px;padding:25px;width:min(460px,100%);box-shadow:0 30px 100px rgba(0,0,0,.25)}.dialog h2{margin:0 0 7px;font-size:24px}.dialog p{color:var(--sub)}.dialog label{display:block;font-weight:700;font-size:11px;margin-top:13px}.dialog input,.dialog select{width:100%;margin-top:6px;padding:11px;border:1px solid var(--stroke);border-radius:10px;background:var(--glass)}.dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:22px}.toast{position:fixed;bottom:22px;right:22px;padding:13px 18px;border-radius:13px;background:var(--plum);color:#fff;z-index:70;display:none;box-shadow:0 10px 35px rgba(0,0,0,.2)}
+@media(max-width:1050px){.navlinks{gap:14px}.hero{grid-template-columns:1fr .8fr}.sidebar{width:175px}.details{width:255px}.toolbar input{margin-left:0}.board{grid-template-columns:repeat(4,185px)}}@media(max-width:760px){.navlinks{display:none;position:absolute;top:100%;left:0;right:0;background:var(--glass-strong);backdrop-filter:blur(30px);padding:18px;flex-direction:column;align-items:stretch;border-bottom:1px solid var(--stroke)}.navlinks.open{display:flex}.hamb{display:grid}.hero{grid-template-columns:1fr;padding-top:45px}.hero-art{min-height:245px}.hero-art .float-card{max-width:240px}.stats{grid-template-columns:repeat(2,1fr)}.section-top{align-items:start;flex-direction:column}.sidebar{width:155px}.info{grid-template-columns:1fr}.contact{flex-direction:column;align-items:start}}@media(max-width:540px){.tiny-pill{display:none}.sidebar{display:none;position:absolute;top:0;bottom:0;left:0;z-index:10;width:220px;background:var(--bg)}.sidebar.mobile-open{display:flex}.app{position:relative}.apphead{padding:10px}.apphead .right .username{display:none}.toolbar{padding:10px}.toolbar input{width:100%;max-width:none}.details{position:absolute;inset:0 0 0 auto;width:min(90vw,340px);z-index:9;overflow:auto}.hero-art{min-height:220px}.hero-art .float-card{padding:15px}.footer{flex-direction:column}.stat{padding:14px}.stat-number{font-size:27px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+
+<style>
+:root{--violet:#7914e8;--magenta:#c64acb;--coral:#f3a184;--mist:#f7f1fb;--plum:#21152e;--ink:#291d3a;--sub:#81718f;--bg:#f7f2fb;--glass:rgba(255,255,255,.59);--glass-strong:rgba(255,255,255,.75);--stroke:rgba(138,83,173,.17);--shadow:0 9px 34px rgba(83,35,118,.075)}
+body.night{--ink:#f7f1ff;--sub:#b9a8c9;--bg:#1a1128;--glass:rgba(48,30,66,.66);--glass-strong:rgba(51,33,70,.79);--stroke:rgba(220,180,255,.16);--shadow:0 10px 36px rgba(0,0,0,.19)}
+body{background:var(--bg)}
+.ambient .orb.a{opacity:.7;top:-36%;right:-19%;filter:blur(30px)}.ambient .orb.b{opacity:.48}.ambient .orb.c{opacity:.38}
+.site-nav{height:62px;padding:0 clamp(14px,3vw,45px);background:rgba(248,241,253,.63)}.night .site-nav{background:rgba(27,17,41,.7)}
+.logo{font-size:19px}.logo-icon{height:31px;width:31px;font-size:19px;border-radius:10px}
+.workspace-nav-divider{height:21px;width:1px;background:var(--stroke);margin:0 5px}
+.workspace-nav-title{font:600 12px var(--body);letter-spacing:0;color:var(--sub)}
+.workspace-internal{font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--sub);border:1px solid var(--stroke);border-radius:100px;padding:7px 11px;background:var(--glass)}
+.workspace-avatar{height:30px;width:30px;display:grid;place-items:center;border-radius:50%;font-size:10px;font-weight:800;color:#7442ad;background:linear-gradient(145deg,#e9d8fa,#f6d9e9)}
+.section-wrap{max-width:1600px;padding:0 clamp(14px,3vw,45px)}
+.workspace-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:31px 0 22px}
+.workspace-kicker{font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--violet);display:flex;align-items:center;gap:9px}.night .workspace-kicker{color:#d7b1ff}
+.workspace-dot{height:7px;width:7px;border-radius:50%;background:var(--magenta);box-shadow:0 0 0 4px rgba(198,74,203,.13)}
+.workspace-heading h1{font-size:clamp(29px,3vw,40px);line-height:1.15;margin:8px 0 7px;letter-spacing:-.055em}
+.heading-accent{color:var(--magenta)}
+.workspace-heading p{margin:0;color:var(--sub);font-size:12px}
+.workspace-heading-actions{display:flex;align-items:center;gap:13px}.workspace-date{font-size:10px;letter-spacing:.09em;font-weight:800;color:var(--sub)}
+.workspace-heading-actions .secondary{font-size:11px;padding:10px 13px}
+.stats{gap:13px;margin-bottom:18px}.stat{border-radius:16px;padding:16px 18px;background:var(--glass);backdrop-filter:blur(18px);box-shadow:var(--shadow)}
+.stat-number{font-size:27px;margin-top:5px}.stat-foot{margin-top:2px}
+.tracker{border-radius:19px;margin-bottom:40px;min-height:620px;background:var(--glass);box-shadow:0 18px 55px rgba(80,31,120,.09);backdrop-filter:blur(25px)}
+.sidebar{background:rgba(245,236,251,.30);backdrop-filter:blur(14px)}
+.night .sidebar{background:rgba(28,19,42,.25)}
+.apphead{background:rgba(255,255,255,.13)}.toolbar{background:rgba(255,255,255,.1)}
+.column{border-radius:13px;background:rgba(245,235,253,.27);border:1px solid rgba(139,87,178,.15)}
+.night .column{background:rgba(255,255,255,.025)}
+.task{border-radius:11px;background:var(--glass-strong);backdrop-filter:blur(18px);box-shadow:0 4px 16px rgba(87,39,115,.065)}
+.task:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(113,46,160,.12)}
+.side-link.active{background:linear-gradient(90deg,rgba(121,20,232,.13),rgba(198,74,203,.05))}
+.primary,.side-chat,.seg button.selected{background:linear-gradient(110deg,#7914e8,#c64acb);box-shadow:0 6px 17px rgba(121,20,232,.14)}
+.tag{background:rgba(121,20,232,.1)}.details{backdrop-filter:blur(22px)}
+@media(max-width:760px){.workspace-heading{padding:24px 0 18px}.workspace-date{display:none}.workspace-nav-title{display:none}.workspace-heading-actions .secondary{display:none}}
+@media(max-width:540px){.workspace-internal{display:none}.workspace-heading h1{font-size:29px}.workspace-heading p{max-width:260px}.site-nav{padding:0 13px}}
+</style><style>
+/* Midnight Glass — restrained ProMazo internal application styling */
+body.night{--bg:#120e1d;--ink:#f6f1fd;--sub:#b9a9cc;--glass:rgba(38,27,57,.70);--glass-strong:rgba(45,31,65,.86);--stroke:rgba(212,177,244,.16);--shadow:0 12px 38px rgba(4,1,12,.22);--violet:#b98bff;--magenta:#e18ad8}
+body.night .site-nav{background:rgba(24,16,37,.78)}body.night .logo-icon{background:linear-gradient(130deg,#7914e8,#c64acb,#f3a184)}
+body.night .workspace-heading h1{color:#faf6ff}body.night .workspace-kicker{color:#c6a1ff}
+body.night .sidebar{background:rgba(30,21,47,.56)}body.night .column{background:rgba(18,12,32,.34);border-color:rgba(205,160,255,.14)}
+body.night .task{background:rgba(53,38,73,.82);border-color:rgba(217,181,255,.15)}body.night .task:hover{border-color:rgba(206,146,255,.52);box-shadow:0 14px 30px rgba(0,0,0,.24),0 0 20px rgba(164,74,235,.09)}
+body.night .stat{background:linear-gradient(135deg,rgba(56,39,80,.75),rgba(37,25,56,.66))}
+body.night .tag{color:#dfbfff;background:rgba(163,96,235,.18)}body.night .tag.blue{color:#9fc4ff;background:rgba(71,137,240,.15)}body.night .tag.orange{color:#ffc49e;background:rgba(243,161,132,.14)}
+body.night .primary,body.night .side-chat,body.night .seg button.selected{background:linear-gradient(110deg,#7914e8,#bd48d2);color:white}
+body.night .toolbar select,body.night .toolbar input{background:rgba(27,18,42,.58);color:#f6f1fd}
+body.night .workspace-avatar{background:linear-gradient(135deg,#8e51d8,#d88fc4);color:white}
+body.night .ambient .orb.a{opacity:.85;filter:blur(35px)}body.night .ambient .orb.b{opacity:.35}
+.productivity-strip{border-radius:13px;padding:13px 17px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:14px}
+.productivity-left,.productivity-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.productivity-label{font-size:10px;letter-spacing:.1em;font-weight:800;color:var(--sub)}.health-track{width:125px;height:7px;border-radius:30px;overflow:hidden;background:rgba(160,129,187,.2)}.health-track>div{height:100%;width:0;background:linear-gradient(90deg,#7914e8,#c64acb,#f3a184);border-radius:30px;transition:width .5s cubic-bezier(.2,.8,.2,1)}.productivity-left strong{font-size:11px}.productivity-left>span:last-child{font-size:10px;color:var(--sub)}.utility-button{border:1px solid var(--stroke);border-radius:9px;padding:8px 11px;background:var(--glass-strong);font-size:11px;font-weight:700;color:var(--ink);white-space:nowrap}.utility-button:hover{background:rgba(160,96,218,.18);border-color:rgba(183,129,235,.5)}kbd{font:700 10px var(--body);border:1px solid var(--stroke);padding:2px 5px;border-radius:5px;background:rgba(128,98,155,.12);color:var(--sub)}
+body.focus-mode .sidebar{display:none}body.focus-mode .workspace-heading p{display:none}body.focus-mode .stat{display:none}body.focus-mode .stats{display:none}body.focus-mode .productivity-strip{border-color:rgba(191,126,250,.42)}body.focus-mode #focusMode{background:rgba(166,93,240,.23);border-color:var(--violet)}body.focus-mode .tracker{box-shadow:0 0 0 1px rgba(182,110,244,.24),0 18px 55px rgba(0,0,0,.15)}
+body.compact-view .board{display:flex;flex-direction:column;min-width:0;gap:9px}body.compact-view .column{width:100%;min-height:0}body.compact-view .tasklist{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}body.compact-view .task{margin-bottom:0}body.compact-view #listToggle{background:rgba(166,93,240,.23);border-color:var(--violet)}
+.shortcut-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--stroke);font-size:12px}.undo-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:75;display:none;align-items:center;gap:16px;background:#38264f;border:1px solid rgba(221,181,255,.24);box-shadow:0 14px 40px rgba(0,0,0,.3);border-radius:12px;padding:11px 15px;color:#fff;font-size:12px}.undo-toast button{background:rgba(194,139,255,.22);border:1px solid rgba(223,188,255,.28);border-radius:7px;color:#fff;font-weight:800;padding:6px 10px}
+@media(max-width:900px){.productivity-strip{align-items:flex-start;flex-direction:column}}@media(max-width:540px){.productivity-actions{width:100%}.productivity-actions .utility-button{flex:1}.health-track{width:80px}.productivity-strip{padding:12px}.toolbar #sortTasks{max-width:135px}.workspace-heading{padding-bottom:16px}}
+</style><style>
+/* Interactive bubbles — filter the actual task board rather than decorate it. */
+.stat-action{display:block;text-align:left;color:var(--ink);font:inherit;width:100%;cursor:pointer;position:relative;transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s}
+.stat-action:hover{transform:translateY(-4px);border-color:rgba(198,74,203,.55);box-shadow:0 16px 40px rgba(121,20,232,.18)}
+.stat-action[aria-pressed="true"]{border-color:var(--magenta);box-shadow:0 0 0 2px rgba(198,74,203,.23),0 12px 32px rgba(121,20,232,.15)}
+.stat-action:after{content:'↗';position:absolute;right:16px;top:15px;font-size:15px;color:var(--magenta);opacity:.65;transition:transform .25s}
+.stat-action:hover:after{transform:translate(2px,-2px)}
+.bubble-control{border:1px solid transparent;cursor:pointer;transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,background .25s,box-shadow .25s}
+.bubble-control:hover{transform:translateY(-2px);border-color:rgba(198,74,203,.6);box-shadow:0 3px 12px rgba(121,20,232,.15)}
+.bubble-control.bubble-selected{border-color:var(--magenta);box-shadow:0 0 0 2px rgba(198,74,203,.16)}
+.count.bubble-control{font-size:11px;font-weight:800;min-width:24px}
+.active-filter-bar{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:9px 16px;border-bottom:1px solid var(--stroke);background:rgba(121,20,232,.07);font-size:11px;font-weight:700;color:var(--ink)}
+.active-filter-bar[hidden]{display:none}
+.active-filter-bar button{border:1px solid var(--stroke);background:var(--glass-strong);border-radius:8px;padding:6px 10px;color:var(--ink);font-weight:700;font-size:11px}
+.active-filter-bar button:hover{border-color:var(--magenta)}
+.task .tags{align-items:center}
+.task .tags .tag{font-family:var(--body)}
+@media(prefers-reduced-motion:reduce){.stat-action,.bubble-control{transition:none!important}}
+</style><style>
+/* Pixel companions: restrained internal productivity gamification */
+.buddy-strip{display:flex;align-items:center;gap:20px;padding:17px 21px;border-radius:17px;margin-bottom:16px;position:relative;overflow:hidden;background:linear-gradient(105deg,rgba(121,20,232,.14),rgba(198,74,203,.09) 47%,rgba(243,161,132,.06));}
+.buddy-strip:before{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;border:1px solid rgba(204,145,255,.18)}
+.buddy-strip-copy{min-width:230px;flex:1}.buddy-overline{font-size:9px;letter-spacing:.15em;font-weight:800;color:#d7b2ff}.buddy-strip h3{margin:5px 0 3px;font-size:17px}.buddy-strip p{margin:0;color:var(--sub);font-size:11px}.buddy-roster{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+.buddy-chip{display:flex;align-items:center;gap:8px;background:rgba(35,19,53,.48);border:1px solid var(--stroke);border-radius:12px;padding:7px 10px;color:var(--ink);text-align:left}
+.buddy-chip:hover,.buddy-chip:focus-visible{border-color:rgba(213,144,255,.75);background:rgba(110,52,145,.23)}
+.buddy-chip .pixel-icon{width:34px;height:34px;flex:none;image-rendering:pixelated}
+.buddy-chip strong{display:block;font-size:10px}.buddy-chip small{display:block;color:var(--sub);font-size:9px}
+.buddy-more{flex:none;padding:10px 13px;border:1px solid var(--stroke);border-radius:10px;background:var(--glass);color:var(--ink);font-size:11px;font-weight:800}
+.buddy-side{padding:13px 12px;margin-top:auto;border-top:1px solid var(--stroke);background:rgba(198,74,203,.045)}
+.buddy-side-head{font-size:9px;letter-spacing:.1em;font-weight:800;color:#d5a8fa;margin-bottom:10px}
+.buddy-mini-inner{display:flex;align-items:center;gap:9px}.buddy-mini-inner .pixel-icon{width:45px;height:45px}.buddy-mini-inner strong{display:block;font-size:11px}.buddy-mini-inner small{color:var(--sub);font-size:10px}
+.buddy-side-action{border:1px solid var(--stroke);border-radius:9px;background:var(--glass);padding:7px 9px;width:100%;margin-top:10px;font-size:10px;font-weight:800}
+.pixel-icon{shape-rendering:crispEdges;image-rendering:pixelated;filter:drop-shadow(0 5px 8px rgba(0,0,0,.2))}
+.buddy-dialog{max-width:520px}.buddy-profile{display:flex;align-items:center;gap:22px;margin:23px 0}.buddy-large .pixel-icon{width:118px;height:118px;filter:drop-shadow(0 8px 16px rgba(198,74,203,.24));animation:bob 2.7s ease-in-out infinite}
+.buddy-person{display:block;width:100%;border:1px solid var(--stroke);background:var(--glass);padding:10px;border-radius:9px;margin-top:6px}.buddy-note{color:var(--sub);font-size:11px;line-height:1.6;margin:8px 0}.buddy-level-row{display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px;font-size:12px}.buddy-level-row span{color:var(--sub)}
+.buddy-progress{height:11px;border-radius:100px;overflow:hidden;background:rgba(179,128,215,.18)}.buddy-progress>div{height:100%;width:0;background:linear-gradient(90deg,#7914e8,#c64acb,#f3a184);border-radius:100px;transition:width .65s}
+.buddy-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:20px 0}.buddy-metrics>div{background:var(--glass);border:1px solid var(--stroke);border-radius:12px;padding:14px;text-align:center}.buddy-metrics strong{display:block;font:700 24px var(--display)}.buddy-metrics span{font-size:10px;color:var(--sub)}
+.session-heading{display:flex;align-items:center;justify-content:space-between;gap:5px;font-weight:800;letter-spacing:.07em;font-size:9px}.local-tag{font-size:8px;letter-spacing:0;padding:3px 5px;border-radius:4px;border:1px solid var(--stroke);color:var(--sub)}
+.session-entry{display:flex;align-items:center;gap:5px;margin-top:7px;border-radius:9px}.session-entry button{background:transparent;color:var(--sub);border:0}.session-open{min-width:0;flex:1;display:flex;gap:6px;align-items:center;text-align:left;padding:8px 4px;font-size:11px}.session-open span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.session-entry:hover{background:rgba(151,91,198,.11)}.session-delete{padding:5px 7px;font-size:13px}.session-empty{padding:18px 3px;color:var(--sub);font-size:11px;line-height:1.6}
+.chat-dialog{max-width:620px;display:flex;flex-direction:column;max-height:min(85vh,720px)}.chat-head{display:flex;justify-content:space-between;align-items:start;gap:10px}.chat-head h2{margin:4px 0}.chat-messages{flex:1;min-height:170px;overflow:auto;margin:20px 0;padding:10px;background:rgba(35,20,52,.17);border-radius:12px;border:1px solid var(--stroke)}
+.chat-message{padding:11px 13px;border:1px solid var(--stroke);border-radius:10px;background:var(--glass);margin-bottom:9px;white-space:pre-wrap;overflow-wrap:anywhere}.chat-message time{display:block;color:var(--sub);font-size:9px;margin-top:8px}.chat-empty{color:var(--sub);font-size:12px;padding:30px 10px;text-align:center}.chat-compose{display:flex;gap:9px;align-items:end}.chat-compose textarea{flex:1;resize:vertical;border:1px solid var(--stroke);border-radius:10px;background:var(--glass);color:var(--ink);padding:11px;min-width:0}.chat-compose button{flex:none}
+.win-pop{position:fixed;z-index:90;left:50%;top:22%;transform:translateX(-50%);pointer-events:none;background:linear-gradient(125deg,rgba(83,39,119,.96),rgba(124,48,151,.96));color:#fff;border:1px solid rgba(245,195,255,.4);padding:17px 23px;border-radius:16px;box-shadow:0 18px 70px rgba(0,0,0,.35);text-align:center;font-weight:800;animation:winAppear .5s cubic-bezier(.19,1,.22,1) both}
+.win-pop .pixel-icon{display:block;width:75px;height:75px;margin:auto auto 8px}
+@keyframes bob{50%{transform:translateY(-5px)}}@keyframes winAppear{from{opacity:0;transform:translate(-50%,-15px) scale(.8)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@media(max-width:1100px){.buddy-roster .buddy-chip:nth-child(n+4){display:none}}@media(max-width:820px){.buddy-strip{flex-wrap:wrap}.buddy-strip-copy{min-width:100%}.buddy-roster{justify-content:flex-start}.buddy-more{margin-left:auto}}@media(max-width:550px){.buddy-strip{padding:14px}.buddy-roster .buddy-chip:nth-child(n+3){display:none}.buddy-chip{padding:5px}.buddy-profile{gap:10px}.buddy-large .pixel-icon{width:90px;height:90px}.chat-compose{flex-direction:column;align-items:stretch}}
+@media(prefers-reduced-motion:reduce){.buddy-large .pixel-icon,.win-pop{animation:none!important}}
+</style><style>
+#taskForm button[type="submit"]{cursor:pointer;position:relative;z-index:2}
+#taskForm button[type="submit"]:focus-visible{outline:3px solid #e6a6ff;outline-offset:3px}
+#taskTitle:invalid{box-shadow:none}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Editorial industrial design: presentation only. */
+:root{--display:'Barlow Condensed','Arial Narrow',sans-serif;--body:'IBM Plex Sans',sans-serif;--ink:#17161c;--sub:#605b68;--bg:#efedf1;--glass:rgba(255,255,255,.86);--glass-strong:#ffffff;--stroke:#b4aebe;--shadow:none;--violet:#6d35c0;--magenta:#ac78d2;--accent:#0e0e12}
+body.night{--bg:#111117;--ink:#f4f1f7;--sub:#b3adbb;--glass:rgba(26,26,34,.94);--glass-strong:#17171e;--stroke:#4b4654;--shadow:none;--violet:#b48cff;--magenta:#d3a3df;--accent:#f4f1f7}
+body{font-family:var(--body);font-size:13px;background:var(--bg);background-image:linear-gradient(rgba(127,118,144,.08) 1px, transparent 1px),linear-gradient(90deg, rgba(127,118,144,.08) 1px, transparent 1px);background-size:30px 30px}.ambient{display:none!important}h1,h2,h3,.logo,.stat-number{font-family:var(--display);font-weight:700;letter-spacing:-.015em;text-transform:uppercase}.workspace-heading h1{font-size:clamp(42px,5vw,66px);line-height:.92;text-transform:uppercase;letter-spacing:-.02em}.heading-accent{color:var(--violet)}.workspace-kicker,.workspace-date,.stat-label,.taskid,.productivity-label,.buddy-overline,.colhead,.workspace-internal,kbd,.todo-label,.todo-meta,.todo-empty,.todo-item-meta,.top-card-kicker{font-family:'IBM Plex Mono',monospace;letter-spacing:.05em;text-transform:uppercase}.workspace-dot{box-shadow:none;border-radius:0}.site-nav,.night .site-nav{background:var(--glass);border-bottom:1px solid var(--stroke);backdrop-filter:blur(10px)}
+.stat,.tracker,.productivity-strip,.buddy-strip,.task,.column,.dialog,.details,.utility-button,.primary,.secondary,.side-chat,.seg,.seg button,.tag,.iconbtn,.toolbar input,.toolbar select,.workspace-internal,.logo-icon,.buddy-chip,.buddy-person,.session-entry,.bubble-control,.active-filter-bar,.toast,.undo-toast,.personal-todo,.todo-input,.todo-add,.todo-item,.todo-check,.todo-delete,.todo-pill{border-radius:2px!important;box-shadow:none!important}
+.stat,.night .stat,.task,.night .task,.column,.night .column,.tracker,.productivity-strip,.buddy-strip,.personal-todo{background:var(--glass);border:1px solid var(--stroke)}.task,.night .task{background:var(--glass-strong);border-left:3px solid var(--violet)}.task:hover,.night .task:hover{border-color:var(--violet);box-shadow:none!important;transform:translateY(-1px)}.stat-number{font-size:38px;line-height:1}.stat{padding:15px 18px}.sidebar,.night .sidebar,.apphead,.toolbar{background:transparent;backdrop-filter:none}.primary,.side-chat,.seg button.selected,.night .primary,.night .side-chat,.night .seg button.selected,.logo-icon,.night .logo-icon,.todo-add{background:#6d35c0!important;color:#fff!important;box-shadow:none!important}.secondary{background:var(--glass-strong)}.side-link.active{background:rgba(109,53,192,.10);border-left:3px solid var(--violet)}.side-link{border-radius:0!important}.health-track,.health-track>div,.buddy-progress,.buddy-progress>div{border-radius:0!important}.health-track>div{background:#6d35c0}.workspace-avatar{background:var(--glass-strong)!important;border:1px solid var(--stroke);color:var(--ink)!important}.tag{font-weight:600}.glass{backdrop-filter:blur(8px)}.stat:hover{box-shadow:none!important}.colhead{font-size:11px;text-transform:uppercase}.task h3,.task h4{font-family:var(--body);letter-spacing:0;font-weight:600}.workspace-heading{border-bottom:1px solid var(--stroke);margin-bottom:18px;padding-top:8px}.workspace-heading p,.section-top p,.buddy-strip p,.buddy-note,.preview-note,.todo-subcopy{color:var(--sub)}.pixel-icon{image-rendering:pixelated}.buddy-chip,.buddy-person{background:var(--glass-strong)}
+.workspace-heading-actions .secondary,.todo-add,.primary,.utility-button,.buddy-more,.buddy-side-action{font-weight:800;letter-spacing:.01em}.stats .stat-foot{font-size:10px;letter-spacing:.02em}.toolbar{border-top:1px solid var(--stroke)}
+.topline-grid{display:grid;grid-template-columns:minmax(320px,460px) 1fr;gap:12px;margin-bottom:12px}.topline-grid .productivity-strip{margin:0}.personal-todo{padding:16px 16px 12px;display:flex;flex-direction:column;gap:12px;min-height:138px}.todo-top{display:flex;justify-content:space-between;gap:12px;align-items:start}.todo-top h2{margin:5px 0 2px;font-size:28px;line-height:.95}.top-card-kicker{font-size:10px;color:var(--violet)}.todo-subcopy{margin:0;font-size:12px}.todo-meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.todo-pill{border:1px solid var(--stroke);padding:6px 8px;background:var(--glass-strong);font-size:10px;font-weight:700}.todo-form{display:grid;grid-template-columns:1fr auto;gap:8px}.todo-input{width:100%;padding:11px 12px;border:1px solid var(--stroke);background:var(--glass-strong);color:var(--ink)}.todo-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}.todo-item{display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:center;padding:9px 10px;background:var(--glass-strong);border:1px solid var(--stroke)}.todo-item.done .todo-text{text-decoration:line-through;opacity:.65}.todo-check,.todo-delete{border:1px solid var(--stroke);background:transparent;color:var(--ink);width:29px;height:29px;display:grid;place-items:center;font-weight:800}.todo-check[aria-pressed='true']{background:var(--violet);color:#fff;border-color:var(--violet)}.todo-text{font-size:12px;font-weight:600}.todo-item-meta{font-size:9px;color:var(--sub);margin-top:2px}.todo-empty{padding:16px 12px;border:1px dashed var(--stroke);color:var(--sub);font-size:11px;text-align:center}
+body.night .site-nav,body.night .tracker,body.night .personal-todo,body.night .productivity-strip,body.night .buddy-strip,body.night .stat,body.night .task,body.night .column,body.night .dialog,body.night .details{box-shadow:none}body.night .todo-pill,body.night .todo-item,body.night .todo-input,body.night .secondary,body.night .utility-button{background:var(--glass-strong)}
+@media(max-width:980px){.topline-grid{grid-template-columns:1fr}.todo-meta{justify-content:flex-start}}@media(max-width:540px){.todo-form{grid-template-columns:1fr}.todo-add{width:100%}.todo-top{flex-direction:column}}
+</style>
+</head><body class="night">
+<div class="ambient"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
+<nav class="site-nav" id="siteNav" aria-label="Internal workspace"><div class="logo"><span class="logo-icon">P</span><span>ProMazo</span><span class="workspace-nav-divider"></span><span class="workspace-nav-title">Team workspace</span></div><div class="navright"><span class="workspace-internal">● INTERNAL</span><button class="iconbtn" id="theme" title="Switch theme" aria-label="Switch theme">☀</button><span class="workspace-avatar">DU</span></div></nav><main id="top"><section class="section-wrap" id="workspace"><div class="workspace-heading reveal"><div><div class="workspace-kicker"><span class="workspace-dot"></span> PROMAZO / TEAM WORKSPACE</div><h1>TASK TRACKER<span class="heading-accent">.</span></h1><p>Internal board for assignments, due dates, review queues, and daily follow-up.</p></div><div class="workspace-heading-actions"><span class="workspace-date">SPRINT OVERVIEW</span><button class="secondary" onclick="document.getElementById('newTask').click()">＋ CREATE TASK</button></div></div><div class="topline-grid reveal"><section class="personal-todo" aria-labelledby="todoTitle"><div class="todo-top"><div><div class="top-card-kicker">PERSONAL LIST</div><h2 id="todoTitle">MY TO-DO</h2><p class="todo-subcopy">Local to this browser. Use it for quick follow-up items.</p></div><div class="todo-meta"><span class="todo-pill" id="todoOpenCount">0 OPEN</span><span class="todo-pill" id="todoDoneCount">0 DONE</span></div></div><form id="todoForm" class="todo-form"><input id="todoInput" class="todo-input" maxlength="90" placeholder="Add a personal task" aria-label="Add a personal task" required><button class="todo-add" type="submit">ADD</button></form><ul id="todoList" class="todo-list"></ul></section><div class="productivity-strip glass"><div class="productivity-left"><span class="productivity-label">SPRINT STATUS</span><div class="health-track"><div id="healthFill"></div></div><strong id="healthText">0% complete</strong><span id="healthRemaining">0 remaining</span></div><div class="productivity-actions"><button id="focusMode" class="utility-button" title="TOGGLE FOCUS MODE (F)">◎ FOCUS MODE <kbd>F</kbd></button><button id="quickAdd" class="utility-button" title="Create task (N)">＋ QUICK ADD <kbd>N</kbd></button><button id="shortcutsBtn" class="utility-button" title="Keyboard shortcuts (?)">⌘ SHORTCUTS</button></div></div></div><div class="stats"><button type="button" class="stat glass reveal stat-action" data-stat="all" aria-pressed="false" title="Show all tasks"><div class="stat-label">Open tasks</div><div class="stat-number" data-count="6">0</div><div class="stat-foot">Across active work</div></button><button type="button" class="stat glass reveal stat-action" data-stat="in_progress" aria-pressed="false" title="Show in progress tasks"><div class="stat-label">In progress</div><div class="stat-number" data-count="2">0</div><div class="stat-foot">Active right now</div></button><button type="button" class="stat glass reveal stat-action" data-stat="needs_review" aria-pressed="false" title="Show needs review tasks"><div class="stat-label">Needs review</div><div class="stat-number" data-count="1">0</div><div class="stat-foot">Pending review</div></button><button type="button" class="stat glass reveal stat-action" data-stat="done" aria-pressed="false" title="Show done tasks"><div class="stat-label">Completed</div><div class="stat-number" data-count="1">0</div><div class="stat-foot">Closed this sprint</div></button></div>
+<div class="buddy-strip glass reveal" id="buddyStrip"><div class="buddy-strip-copy"><div class="buddy-overline">TEAM TRACKERS</div><h3>TEAM PROGRESS</h3><p>Each teammate has a personal tracker tied to completed work.</p></div><div id="buddyRoster" class="buddy-roster"></div><button class="buddy-more" id="viewBuddies">OPEN TRACKERS ↗</button></div><div class="tracker glass reveal"><div class="app"><aside class="sidebar" id="sidebar"><div class="side-head"><button class="side-link" data-nav="My tasks">◉ &nbsp; My tasks</button><button class="side-link active" data-nav="All tasks">▤ &nbsp; All tasks</button><button class="side-link" data-nav="Team overview">♧ &nbsp; Team overview</button><button class="side-chat" id="newChat">＋ &nbsp; NEW NOTE</button></div><div class="sessions"><div class="session-heading"><span>RECENT NOTES</span><span class="local-tag">LOCAL DEMO</span></div><div id="conversationList" class="conversation-list"><div class="session-empty">No notes yet. Start one to save updates.</div></div></div><div class="buddy-side"><div class="buddy-side-head">✦ PERSONAL TRACKER</div><div id="buddyMini"></div><button id="openBuddy" class="buddy-side-action" type="button">OPEN MY TRACKER ↗</button></div></aside><div class="appmain"><div class="apphead"><h3><button class="iconbtn" id="mobileSide" style="width:28px;height:28px;margin-right:7px" title="Toggle sidebar">☰</button><span style="color:var(--violet)">ϟ</span> TASK TRACKER</h3><div class="right"><span class="username">Demo User</span><button class="iconbtn" id="appTheme" title="Toggle theme" style="width:28px;height:28px">☾</button><button class="iconbtn" title="History" style="width:28px;height:28px" data-toast="History is not connected in this demo">▤</button><button class="iconbtn" title="Settings" style="width:28px;height:28px" data-toast="Settings are not connected in this demo">⚙</button><span>● Online</span></div></div><div class="toolbar"><button class="primary" id="newTask">＋ NEW TASK</button><div class="seg"><button class="selected" id="openTab">Open</button><button id="archiveTab">Archived</button></div><select id="teamFilter" aria-label="Team scope"><option value="all">All teams</option><option value="mine">My team</option><option value="unassigned">Unassigned</option></select><select id="sprintFilter" aria-label="Sprint"><option value="all">All sprints</option><option value="4">Sprint 4</option><option value="3">Sprint 3</option></select><select id="projectFilter" aria-label="Project"><option value="all">All projects</option><option value="Operations">Operations</option><option value="Workflow">Workflow</option></select><input id="search" placeholder="SEARCH TASKS…" aria-label="SEARCH TASKS"><select id="sortTasks" aria-label="Sort tasks"><option value="default">Default order</option><option value="priority">Priority first</option><option value="due">Due date</option><option value="name">Task name</option></select><button id="listToggle" class="utility-button view-button" title="Toggle compact view">☷ Compact</button></div><div class="active-filter-bar" id="activeFilterBar" hidden><span id="activeFilterLabel"></span><button id="clearBubbleFilters" type="button">✕ Clear filters</button></div><div class="board-area"><div class="board-scroll"><div class="board" id="board"></div></div><aside class="details" id="details"><button class="close" id="closeDetail" aria-label="Close task detail">✕</button><div class="kicker">TASK DETAILS</div><h3 id="detailTitle"></h3><div class="field"><small>Task ID</small><strong id="detailId"></strong></div><div class="field"><small>Status</small><select id="detailStatus" style="width:100%;padding:9px;border:1px solid var(--stroke);background:var(--glass);border-radius:8px"></select></div><div class="field"><small>Project</small><strong id="detailProject"></strong></div><div class="field"><small>Assignee</small><strong id="detailAssignee"></strong></div><div class="field"><small>Milestone</small><strong id="detailMilestone"></strong></div><div class="field"><small>Sprint / Size</small><strong id="detailSprint"></strong></div><div class="field"><small>Due date</small><strong id="detailDue"></strong></div><p style="font-size:11px;color:var(--sub)">Changes here update the local demo only.</p></aside></div><div class="preview-note">Internal UI preview · Sample data · Tasks, personal to-dos, and notes save in this browser. Connected accounts and backend integrations are outside this standalone HTML demo.</div></div></div></div></section>
+</main>
+<div class="modal" id="shortcutsModal" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle"><div class="dialog"><button class="close" id="closeShortcuts" aria-label="Close shortcuts">✕</button><h2 id="shortcutsTitle">KEYBOARD SHORTCUTS</h2><p>Navigate the tracker without leaving the keyboard.</p><div class="shortcut-row"><span>CREATE A TASK</span><kbd>N</kbd></div><div class="shortcut-row"><span>SEARCH TASKS</span><kbd>/</kbd> <kbd>⌘ K</kbd></div><div class="shortcut-row"><span>TOGGLE FOCUS MODE</span><kbd>F</kbd></div><div class="shortcut-row"><span>SHOW SHORTCUTS</span><kbd>?</kbd></div><div class="shortcut-row"><span>CLOSE PANELS</span><kbd>Esc</kbd></div></div></div><div id="undoToast" class="undo-toast" role="status"><span id="undoText"></span><button id="undoButton">Undo</button></div><div class="modal" id="buddyModal" role="dialog" aria-modal="true" aria-labelledby="buddyTitle"><div class="dialog buddy-dialog"><button type="button" class="close" id="closeBuddy" aria-label="Close personal tracker">✕</button><div class="buddy-overline">YOUR PERSONAL TRACKER</div><h2 id="buddyTitle">PERSONAL TRACKER</h2><div class="buddy-profile"><div id="buddyLarge" class="buddy-large"></div><div><label for="buddyPerson">Team member</label><select id="buddyPerson" class="buddy-person"></select><div class="buddy-note">Tracker status updates when tasks are marked Done.</div></div></div><div class="buddy-level-row"><strong id="buddyLevel">Level 1</strong><span id="buddyPoints">0 / 3 stars</span></div><div class="buddy-progress"><div id="buddyProgressFill"></div></div><div class="buddy-metrics"><div><strong id="buddyCompleted">0</strong><span>Tasks completed</span></div><div><strong id="buddyAssigned">0</strong><span>Assigned tasks</span></div><div><strong id="buddyStreak">0</strong><span>Recent updates</span></div></div><p class="buddy-note">Tracker progress follows task status and is saved in this browser. Each person has their own tracker.</p></div></div>
+<div class="modal" id="chatModal" role="dialog" aria-modal="true" aria-labelledby="chatTitle"><div class="dialog chat-dialog"><div class="chat-head"><div><div class="buddy-overline">WORKSPACE NOTES</div><h2 id="chatTitle">NEW NOTE</h2><span class="buddy-note">Local notes in this HTML demo · Not connected to the live workspace</span></div><button class="close" id="closeChat" aria-label="Close conversation">✕</button></div><div class="chat-messages" id="chatMessages"></div><form id="chatForm" class="chat-compose"><textarea id="chatInput" rows="2" placeholder="Write a note, decision, or update…" required></textarea><button class="primary" type="submit">Save note ↗</button></form></div></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><form class="dialog" id="taskForm"><button class="close" type="button" id="closeModal">✕</button><h2 id="modalTitle">NEW TASK</h2><p>Create a sample task in this browser session.</p><label>Task title<input id="taskTitle" required maxlength="100" placeholder="Describe the task"></label><label>Project<select id="taskProject"><option>Operations</option><option>Workflow</option></select></label><label>Status<select id="taskStatus"></select></label><label>Assignee<input id="taskAssignee" placeholder="Team member" value="Demo User"></label><div class="dialog-actions"><button type="button" class="secondary" id="cancelModal">Cancel</button><button class="primary" type="submit">Create task</button></div></form></div><div class="toast" id="toast" role="status"></div>
+<script>
+const statuses=[{id:'not_started',name:'Not started',symbol:'◷',color:'#8491a8'},{id:'in_progress',name:'In progress',symbol:'◉',color:'#5685d5'},{id:'needs_review',name:'Needs review',symbol:'⚑',color:'#b66ed7'},{id:'done',name:'Done',symbol:'✓',color:'#4aaa87'}];
+let tasks=[
+{id:101,title:'Document onboarding workflow',status:'not_started',project:'Operations',milestone:'Discovery',sprint:4,size:'M',assignee:'Jordan M.',due:'Nov 23',team:'mine'},
+{id:102,title:'Map existing process',status:'not_started',project:'Workflow',milestone:'Mapping',sprint:4,size:'S',assignee:'Alex K.',due:'Nov 25',team:'mine'},
+{id:103,title:'Review task routing rules',status:'in_progress',project:'Operations',milestone:'Design',sprint:4,size:'L',assignee:'Sam R.',due:'Nov 20',team:'mine'},
+{id:104,title:'Draft internal handoff notes',status:'in_progress',project:'Operations',milestone:'Build',sprint:4,size:'M',assignee:'Alex K.',due:'Nov 26',team:'mine'},
+{id:105,title:'Validate workflow requirements',status:'needs_review',project:'Workflow',milestone:'Review',sprint:4,size:'S',assignee:'Jordan M.',due:'Nov 21',team:'mine'},
+{id:106,title:'Collect stakeholder feedback',status:'done',project:'Operations',milestone:'Discovery',sprint:3,size:'XS',assignee:'Sam R.',due:'Nov 18',team:'mine'},
+{id:107,title:'Archive prior sprint notes',status:'done',project:'Workflow',milestone:'Closeout',sprint:3,size:'XS',assignee:'Demo User',due:'Nov 14',team:'mine',archived:true}];
+let selectedId=null,archive=false,dragId=null;let bubbleFilter={type:null,value:null};
+const $=id=>document.getElementById(id);
+const escapeHTML=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TODO_KEY='promazo-personal-todo-v1';
+let todoItems=[];
+function loadTodo(){
+ try{const parsed=JSON.parse(localStorage.getItem(TODO_KEY)||'[]');
+  if(Array.isArray(parsed))todoItems=parsed.filter(item=>item&&typeof item.text==='string').map(item=>({id:Number(item.id)||Date.now(),text:item.text.slice(0,90),done:!!item.done,createdAt:item.createdAt||Date.now()}));
+ }catch(e){todoItems=[]}
+ if(!todoItems.length){todoItems=[
+  {id:1,text:'Send follow-up notes',done:false,createdAt:Date.now()-300000},
+  {id:2,text:'Review open tasks',done:false,createdAt:Date.now()-200000},
+  {id:3,text:'Archive finished items',done:true,createdAt:Date.now()-100000}
+ ]}
+}
+function saveTodo(){try{localStorage.setItem(TODO_KEY,JSON.stringify(todoItems))}catch(e){}}
+function renderTodo(){
+ const list=$('todoList'); if(!list) return;
+ const open=todoItems.filter(item=>!item.done).length; const done=todoItems.filter(item=>item.done).length;
+ $('todoOpenCount').textContent=`${open} OPEN`; $('todoDoneCount').textContent=`${done} DONE`;
+ if(!todoItems.length){list.innerHTML='<li class="todo-empty">No personal items yet.</li>';return}
+ list.innerHTML=todoItems.sort((a,b)=>Number(a.done)-Number(b.done)||a.id-b.id).map(item=>`<li class="todo-item ${item.done?'done':''}" data-id="${item.id}"><button type="button" class="todo-check" data-todo-toggle="${item.id}" aria-pressed="${item.done}">${item.done?'✓':'○'}</button><div><div class="todo-text">${escapeHTML(item.text)}</div><div class="todo-item-meta">${item.done?'COMPLETED':'OPEN ITEM'}</div></div><button type="button" class="todo-delete" data-todo-delete="${item.id}" aria-label="Delete ${escapeHTML(item.text)}">✕</button></li>`).join('');
+}
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$('toast').style.display='none',2800)}
+function filtered(){let q=$('search').value.toLowerCase().trim(),p=$('projectFilter').value,s=$('sprintFilter').value,t=$('teamFilter').value;return tasks.filter(x=>matchesBubble(x)&&!!x.archived===archive&&(!q||x.title.toLowerCase().includes(q))&&(p==='all'||x.project===p)&&(s==='all'||String(x.sprint)===s)&&(t==='all'||(t==='mine'&&x.team==='mine')||(t==='unassigned'&&x.team==='unassigned'))).sort((a,b)=>{let mode=$('sortTasks').value;if(mode==='name')return a.title.localeCompare(b.title);if(mode==='priority')return ['L','M','S','XS'].indexOf(a.size)-['L','M','S','XS'].indexOf(b.size);if(mode==='due'){let date=x=>x.due==='Not set'?Infinity:Date.parse(x.due+' 2026');return date(a)-date(b)}return a.id-b.id})}
+function render(){let shown=filtered();$('board').innerHTML=statuses.map(s=>{let items=shown.filter(t=>t.status===s.id);return `<section class="column" data-status="${s.id}" aria-label="${s.name} tasks"><div class="colhead" style="color:${s.color}">${s.symbol} ${s.name}<button type="button" class="count bubble-control" data-status-filter="${s.id}" aria-label="Filter ${s.name} tasks">${items.length}</button></div><div class="tasklist">${items.length?items.map(t=>`<article class="task ${t.blocked?'blocked':''}" draggable="true" tabindex="0" role="button" data-id="${t.id}" aria-label="Open task ${escapeHTML(t.title)}"><strong>${escapeHTML(t.title)}</strong><div class="taskid">Task #${t.id}</div><div class="tags"><button type="button" class="tag blue bubble-control" data-bubble-type="project" data-bubble-value="${escapeHTML(t.project)}" title="Filter by project">▣ ${escapeHTML(t.project)}</button><button type="button" class="tag bubble-control" data-bubble-type="milestone" data-bubble-value="${escapeHTML(t.milestone)}" title="Filter by milestone">⚑ ${escapeHTML(t.milestone)}</button><button type="button" class="tag bubble-control" data-bubble-type="sprint" data-bubble-value="${t.sprint}" title="Filter by sprint">Sprint ${t.sprint}</button><button type="button" class="tag orange bubble-control" data-bubble-type="size" data-bubble-value="${escapeHTML(t.size)}" title="Filter by task size">${escapeHTML(t.size)}</button><button type="button" class="tag bubble-control" data-bubble-type="assignee" data-bubble-value="${escapeHTML(t.assignee)}" title="Filter by assignee">◉ ${escapeHTML(t.assignee)}</button></div><div class="taskfoot">◉ ${escapeHTML(t.assignee)}<br>◷ Due ${escapeHTML(t.due)}</div></article>`).join(''):'<div class="empty">Drop here</div>'}</div></section>`}).join('');$('board').querySelectorAll('.task').forEach(el=>{el.addEventListener('click',()=>openDetail(+el.dataset.id));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openDetail(+el.dataset.id)}});el.addEventListener('dragstart',e=>{dragId=+el.dataset.id;e.dataTransfer.setData('text/plain',String(dragId));e.dataTransfer.effectAllowed='move';el.classList.add('dragging')});el.addEventListener('dragend',()=>{dragId=null;el.classList.remove('dragging')})});$('board').querySelectorAll('.column').forEach(el=>{el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('over')});el.addEventListener('dragleave',e=>{if(!el.contains(e.relatedTarget))el.classList.remove('over')});el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('over');let id=+(e.dataTransfer.getData('text/plain')||dragId);let task=tasks.find(t=>t.id===id);if(task){task.status=el.dataset.status;render();toast('Task moved to '+statuses.find(s=>s.id===task.status).name);if(selectedId===id)openDetail(id)}})});updateStats()}
+function updateStats(){let active=tasks.filter(t=>!t.archived);document.querySelectorAll('[data-count]').forEach((el,i)=>{let value=[active.length,active.filter(t=>t.status==='in_progress').length,active.filter(t=>t.status==='needs_review').length,active.filter(t=>t.status==='done').length][i];el.dataset.target=value;if(!el.dataset.animated)el.textContent=value;else el.textContent=value})}
+function openDetail(id){let t=tasks.find(t=>t.id===id);if(!t)return;selectedId=id;$('details').classList.add('show');$('detailTitle').textContent=t.title;$('detailId').textContent='#'+t.id;$('detailProject').textContent=t.project;$('detailAssignee').textContent=t.assignee;$('detailMilestone').textContent=t.milestone;$('detailSprint').textContent=`Sprint ${t.sprint} · ${t.size}`;$('detailDue').textContent=t.due;$('detailStatus').value=t.status}
+
+function matchesBubble(t){if(!bubbleFilter.type)return true;let {type,value}=bubbleFilter;if(type==='status')return value==='all'||t.status===value;if(type==='size'||type==='milestone'||type==='project'||type==='assignee')return String(t[type])===String(value);if(type==='sprint')return String(t.sprint)===String(value);return true}
+function applyBubbleFilter(type,value){if(bubbleFilter.type===type&&bubbleFilter.value===value){bubbleFilter={type:null,value:null}}else{bubbleFilter={type,value}};render();const label=type==='status'?(value==='all'?'All tasks':statuses.find(s=>s.id===value)?.name):`${type[0].toUpperCase()+type.slice(1)}: ${value}`;if(bubbleFilter.type)toast(`Showing ${label} · click again to clear`);document.getElementById('workspace').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'})}
+$('board').addEventListener('click',e=>{let chip=e.target.closest('[data-bubble-type]');if(chip){e.preventDefault();e.stopPropagation();applyBubbleFilter(chip.dataset.bubbleType,chip.dataset.bubbleValue);return}let count=e.target.closest('[data-status-filter]');if(count){e.preventDefault();e.stopPropagation();applyBubbleFilter('status',count.dataset.statusFilter)}});
+document.querySelectorAll('[data-stat]').forEach(b=>b.addEventListener('click',()=>applyBubbleFilter('status',b.dataset.stat)));
+$('clearBubbleFilters').addEventListener('click',()=>{bubbleFilter={type:null,value:null};$('search').value='';$('teamFilter').value='all';$('projectFilter').value='all';$('sprintFilter').value='all';render()});
+function refreshBubbleUI(){const bar=$('activeFilterBar');bar.hidden=!bubbleFilter.type;if(bubbleFilter.type){let label=bubbleFilter.type==='status'?(bubbleFilter.value==='all'?'All tasks':statuses.find(s=>s.id===bubbleFilter.value)?.name):`${bubbleFilter.type}: ${bubbleFilter.value}`;$('activeFilterLabel').textContent=`Active filter · ${label}`};document.querySelectorAll('[data-stat]').forEach(b=>b.setAttribute('aria-pressed',String(bubbleFilter.type==='status'&&b.dataset.stat===bubbleFilter.value)));document.querySelectorAll('[data-bubble-type]').forEach(b=>b.classList.toggle('bubble-selected',b.dataset.bubbleType===bubbleFilter.type&&b.dataset.bubbleValue===bubbleFilter.value));document.querySelectorAll('[data-status-filter]').forEach(b=>b.classList.toggle('bubble-selected',bubbleFilter.type==='status'&&b.dataset.statusFilter===bubbleFilter.value))}
+$('detailStatus').innerHTML=statuses.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');$('taskStatus').innerHTML=$('detailStatus').innerHTML;
+$('detailStatus').addEventListener('change',e=>{let t=tasks.find(t=>t.id===selectedId);if(t){t.status=e.target.value;render();toast('Task status updated in demo')}});
+$('closeDetail').onclick=()=>{$('details').classList.remove('show');selectedId=null};
+['search','teamFilter','sprintFilter','projectFilter','sortTasks'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));
+function setArchive(value){archive=value;$('openTab').classList.toggle('selected',!value);$('archiveTab').classList.toggle('selected',value);$('details').classList.remove('show');render()}
+$('openTab').onclick=()=>setArchive(false);$('archiveTab').onclick=()=>setArchive(true);
+$('newTask').onclick=()=>{$('modal').classList.add('show');$('taskTitle').focus()};function closeModal(){$('modal').classList.remove('show');$('taskForm').reset()}$('closeModal').onclick=closeModal;$('cancelModal').onclick=closeModal;$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();$('details').classList.remove('show')}});
+$('taskForm').addEventListener('submit',function(e){
+ e.preventDefault();
+ const title=$('taskTitle').value.trim();
+ if(!title){$('taskTitle').focus();toast('Please enter a task title');return}
+ const status=$('taskStatus').value||'not_started';
+ const project=$('taskProject').value||'Operations';
+ const assignee=$('taskAssignee').value.trim()||'Unassigned';
+ const task={id:Math.max(0,...tasks.map(x=>Number(x.id)||0))+1,title,status,project,milestone:'General',sprint:4,size:'M',assignee,due:'Not set',team:'mine',archived:false};
+ try{
+   tasks.push(task);
+   bubbleFilter={type:null,value:null};
+   $('search').value='';$('teamFilter').value='all';$('projectFilter').value='all';$('sprintFilter').value='all';
+   archive=false;
+   $('openTab').classList.add('selected');$('archiveTab').classList.remove('selected');
+   $('modal').classList.remove('show');
+   $('taskForm').reset();
+   render();
+   localStorage.setItem('promazo-midnight-demo-v1',JSON.stringify(tasks));
+   openDetail(task.id);
+   toast('Task created successfully');
+ }catch(err){
+   console.error('Create task failed:',err);
+   toast('Unable to save task. Check browser storage permissions.');
+ }
+});
+function theme(){document.body.classList.toggle('night');let dark=document.body.classList.contains('night');$('theme').textContent=dark?'☀':'☾';$('appTheme').textContent=dark?'☀':'☾'}$('theme').onclick=theme;$('appTheme').onclick=theme;
+
+$('mobileSide').onclick=()=>$('sidebar').classList.toggle('mobile-open');document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>toast(`${b.dataset.nav}: this panel is not connected in the standalone demo`));$('newChat').onclick=()=>openChat();document.querySelectorAll('[data-toast]').forEach(b=>b.onclick=()=>toast(b.dataset.toast));
+// Productivity additions: local demo state, focus, shortcuts, and reversible moves.
+try{const saved=localStorage.getItem('promazo-midnight-demo-v1');if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed)&&parsed.every(x=>typeof x.id==='number'&&typeof x.title==='string'))tasks=parsed}}catch(e){}
+const baseRender=render;render=function(){baseRender();try{localStorage.setItem('promazo-midnight-demo-v1',JSON.stringify(tasks))}catch(e){}const active=tasks.filter(t=>!t.archived);const done=active.filter(t=>t.status==='done').length;const pct=active.length?Math.round(done/active.length*100):0;$('healthFill').style.width=pct+'%';$('healthText').textContent=pct+'% complete';$('healthRemaining').textContent=(active.length-done)+' remaining'};
+$('focusMode').onclick=()=>{document.body.classList.toggle('focus-mode');$('focusMode').innerHTML=document.body.classList.contains('focus-mode')?'◎ Exit focus <kbd>F</kbd>':'◎ Focus mode <kbd>F</kbd>'};
+$('quickAdd').onclick=()=>$('newTask').click();$('listToggle').onclick=()=>{document.body.classList.toggle('compact-view');$('listToggle').textContent=document.body.classList.contains('compact-view')?'▦ Board':'☷ Compact'};
+$('shortcutsBtn').onclick=()=>$('shortcutsModal').classList.add('show');$('closeShortcuts').onclick=()=>$('shortcutsModal').classList.remove('show');$('shortcutsModal').onclick=e=>{if(e.target===$('shortcutsModal'))$('shortcutsModal').classList.remove('show')};
+document.addEventListener('keydown',e=>{const typing=['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName);if(e.key==='Escape')$('shortcutsModal').classList.remove('show');if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('search').focus();$('search').select();return}if(typing||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key.toLowerCase()==='n'){$('newTask').click();e.preventDefault()}else if(e.key.toLowerCase()==='f'){$('focusMode').click();e.preventDefault()}else if(e.key==='/' ){$('search').focus();e.preventDefault()}else if(e.key==='?'){$('shortcutsModal').classList.add('show');e.preventDefault()}});
+let lastMove=null,undoTimer=null;const originalRender=render;render=function(){originalRender();refreshBubbleUI();$('board').querySelectorAll('.column').forEach(col=>{col.addEventListener('drop',()=>{if(window.__lastDragBefore){const old=window.__lastDragBefore;const task=tasks.find(t=>t.id===old.id);if(task&&task.status!==old.status){lastMove={id:old.id,status:old.status};$('undoText').textContent='Task moved to '+statuses.find(s=>s.id===task.status).name;$('undoToast').style.display='flex';clearTimeout(undoTimer);undoTimer=setTimeout(()=>$('undoToast').style.display='none',5500)}window.__lastDragBefore=null}})});$('board').querySelectorAll('.task').forEach(card=>card.addEventListener('dragstart',()=>{let t=tasks.find(x=>x.id===+card.dataset.id);if(t)window.__lastDragBefore={id:t.id,status:t.status}}))};
+$('undoButton').onclick=()=>{if(lastMove){let t=tasks.find(x=>x.id===lastMove.id);if(t)t.status=lastMove.status;lastMove=null;render();$('undoToast').style.display='none';toast('Move undone')}};
+
+// Personal companions and real, locally saved conversation records for the standalone preview.
+// The production app uses /api/chat-sessions; a file:// preview cannot access authenticated sessions.
+const buddyKey='promazo-buddy-events-v2',conversationKey='promazo-local-conversations-v2';
+loadTodo();
+const safeLoad=(key,fallback)=>{try{const value=JSON.parse(localStorage.getItem(key));return value??fallback}catch{return fallback}};
+let buddyEvents=safeLoad(buddyKey,[]);
+if(!Array.isArray(buddyEvents))buddyEvents=[];
+let conversations=safeLoad(conversationKey,[]);
+if(!Array.isArray(conversations))conversations=[];
+let activeConversationId=null, buddyPerson='Demo User';
+let statusSnapshot=new Map(tasks.map(t=>[t.id,t.status]));
+const people=()=>[...new Set(['Demo User',...tasks.map(t=>t.assignee).filter(Boolean)])].sort((a,b)=>a==='Demo User'?-1:b==='Demo User'?1:a.localeCompare(b));
+const palette=[['#ba92ff','#6633a7','#f5b1ce'],['#7de0d6','#267b94','#f8d9a5'],['#f5b46c','#b56a8e','#fff0bb'],['#92baff','#5163bb','#f3c5ed'],['#e5a7f0','#8856b4','#f8e1a4']];
+function iconFor(name,level=1){
+ const idx=Math.abs([...name].reduce((a,c)=>a*31+c.charCodeAt(0),7))%palette.length;
+ const [body,shade,accent]=palette[idx];
+ const pixels=[
+ '................','.....BBBBBB.....','....BBBBBBBB....','...BBBBBBBBBB...','..BBBBBBBBBBBB..','..BBBBBBBBBBBB..','..BBWWBBBBWWBB..','..BBEEBBBBEEBB..','..BBBBPPPPBBBB..','...BBBBBBBBBB...','....BBBBBBBB....','.....BBBBBB.....','....BB....BB....','...BBB....BBB...','..BBB......BBB..','................'
+ ];
+ const colors={B:body,W:'#fff8fe',E:'#30233d',P:accent};
+ let blocks='';
+ for(let y=0;y<pixels.length;y++)for(let x=0;x<pixels[y].length;x++){let c=pixels[y][x];if(c!=='.')blocks+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${colors[c]||shade}"/>`}
+ if(level>=2)blocks+='<rect x="2" y="2" width="2" height="2" fill="#ffe178"/><rect x="12" y="1" width="2" height="2" fill="#ffe178"/>';
+ if(level>=3)blocks+='<rect x="5" y="1" width="6" height="2" fill="#ffe178"/>';
+ return `<svg class="pixel-icon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pixel companion for ${escapeHTML(name)}">${blocks}</svg>`;
+}
+function buddyData(name){
+ const assigned=tasks.filter(t=>t.assignee===name&&!t.archived);
+ const completed=assigned.filter(t=>t.status==='done').length;
+ const level=Math.floor(completed/3)+1;
+ const progress=completed%3;
+ const recent=buddyEvents.filter(e=>e.person===name).length;
+ return {name,assigned:assigned.length,completed,level,progress,recent};
+}
+function renderBuddies(){
+ const names=people();
+ $('buddyRoster').innerHTML=names.slice(0,5).map(name=>{let d=buddyData(name);return `<button type="button" class="buddy-chip" data-person="${escapeHTML(name)}" title="Open ${escapeHTML(name)}'s personal tracker">${iconFor(name,d.level)}<span><strong>${escapeHTML(name)}</strong><small>Lv ${d.level} · ${d.completed} done</small></span></button>`}).join('');
+ $('buddyMini').innerHTML=(()=>{let d=buddyData('Demo User');return `<div class="buddy-mini-inner">${iconFor(d.name,d.level)}<span><strong>My pixel pal · Lv ${d.level}</strong><small>${d.completed} tasks complete</small></span></div>`})();
+ if(!names.includes(buddyPerson))buddyPerson=names[0];
+ $('buddyPerson').innerHTML=names.map(name=>`<option value="${escapeHTML(name)}">${escapeHTML(name)}</option>`).join('');
+ $('buddyPerson').value=buddyPerson;
+ updateBuddyDetail();
+}
+function updateBuddyDetail(){
+ let d=buddyData(buddyPerson);
+ $('buddyTitle').textContent=buddyPerson==='Demo User'?'PERSONAL TRACKER':`${buddyPerson.toUpperCase()} / TRACKER`;
+ $('buddyLarge').innerHTML=iconFor(d.name,d.level);
+ $('buddyLevel').textContent=`Level ${d.level} · ${d.completed} completed`;
+ $('buddyPoints').textContent=`${d.progress} / 3 stars to next level`;
+ $('buddyProgressFill').style.width=(d.progress/3*100)+'%';
+ $('buddyCompleted').textContent=d.completed;
+ $('buddyAssigned').textContent=d.assigned;
+ $('buddyStreak').textContent=d.recent;
+}
+function showBuddy(name){buddyPerson=name;$('buddyModal').classList.add('show');renderBuddies()}
+$('buddyRoster').addEventListener('click',e=>{let b=e.target.closest('[data-person]');if(b)showBuddy(b.dataset.person)});
+$('viewBuddies').onclick=()=>showBuddy('Demo User');
+$('openBuddy').onclick=()=>showBuddy('Demo User');
+$('buddyPerson').onchange=e=>{buddyPerson=e.target.value;updateBuddyDetail()};
+$('closeBuddy').onclick=()=>$('buddyModal').classList.remove('show');
+$('buddyModal').onclick=e=>{if(e.target===$('buddyModal'))$('buddyModal').classList.remove('show')};
+function celebrate(t){
+ const d=buddyData(t.assignee);
+ buddyEvents.push({person:t.assignee,taskId:t.id,time:Date.now()});
+ try{localStorage.setItem(buddyKey,JSON.stringify(buddyEvents))}catch{}
+ const el=document.createElement('div');el.className='win-pop';
+ el.innerHTML=`${iconFor(t.assignee,d.level)}<div>✦ ${escapeHTML(t.assignee)} finished a task!</div><div style="font-size:11px;font-weight:500;margin-top:5px">+1 star for your pixel pal</div>`;
+ document.body.appendChild(el);
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.gsap)gsap.from(el,{scale:.7,y:-20,duration:.5,ease:'back.out(1.8)'});
+ setTimeout(()=>el.remove(),2400);
+}
+const renderWithBuddies=render;
+render=function(){
+ const old=statusSnapshot;
+ renderWithBuddies();
+ const next=new Map(tasks.map(t=>[t.id,t.status]));
+ for(const t of tasks){if(old.has(t.id)&&old.get(t.id)!=='done'&&t.status==='done')celebrate(t)}
+ statusSnapshot=next;
+ renderBuddies();
+};
+function saveConversations(){try{localStorage.setItem(conversationKey,JSON.stringify(conversations))}catch{toast('Browser storage unavailable — conversation may not persist')}}
+function renderConversations(){
+ const list=$('conversationList');
+ if(!conversations.length){list.innerHTML='<div class="session-empty">No conversations yet. Start one to save notes.</div>';return}
+ list.innerHTML=[...conversations].sort((a,b)=>b.updated-a.updated).map(c=>`<div class="session-entry"><button type="button" class="session-open" data-chat-open="${c.id}" title="${escapeHTML(c.title)}">◌ <span>${escapeHTML(c.title)}</span></button><button type="button" class="session-delete" data-chat-delete="${c.id}" aria-label="Delete ${escapeHTML(c.title)}">×</button></div>`).join('')
+}
+function openChat(id=null){
+ if(id===null){const now=Date.now();const c={id:now,title:'New conversation',created:now,updated:now,messages:[]};conversations.push(c);activeConversationId=c.id;saveConversations()}
+ else activeConversationId=id;
+ const c=conversations.find(c=>c.id===activeConversationId);if(!c)return;
+ $('chatTitle').textContent=c.title;
+ $('chatMessages').innerHTML=c.messages.length?c.messages.map(m=>`<div class="chat-message">${escapeHTML(m.text)}<time>${new Date(m.at).toLocaleString()}</time></div>`).join(''):'<div class="chat-empty">Write your first note to start this thread.<br>Notes are stored locally in this preview.</div>';
+ $('chatModal').classList.add('show');
+ $('chatMessages').scrollTop=$('chatMessages').scrollHeight;
+ renderConversations();
+ $('chatInput').focus()
+}
+$('newChat').onclick=()=>openChat();
+$('conversationList').addEventListener('click',e=>{
+ const del=e.target.closest('[data-chat-delete]');
+ if(del){let id=+del.dataset.chatDelete;let c=conversations.find(x=>x.id===id);if(c&&confirm(`Delete "${c.title}" from this browser?`)){conversations=conversations.filter(x=>x.id!==id);if(activeConversationId===id)$('chatModal').classList.remove('show');saveConversations();renderConversations()}return}
+ const op=e.target.closest('[data-chat-open]');if(op)openChat(+op.dataset.chatOpen);
+});
+$('chatForm').addEventListener('submit',e=>{
+ e.preventDefault();let text=$('chatInput').value.trim();if(!text)return;
+ let c=conversations.find(c=>c.id===activeConversationId);if(!c)return;
+ c.messages.push({text,at:Date.now()});if(c.messages.length===1)c.title=text.length>38?text.slice(0,38)+'…':text;
+ c.updated=Date.now();saveConversations();$('chatInput').value='';openChat(c.id)
+});
+$('closeChat').onclick=()=>$('chatModal').classList.remove('show');
+$('chatModal').onclick=e=>{if(e.target===$('chatModal'))$('chatModal').classList.remove('show')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('buddyModal').classList.remove('show');$('chatModal').classList.remove('show')}});
+const todoForm=$('todoForm');
+if(todoForm){
+ todoForm.addEventListener('submit',e=>{
+  e.preventDefault();
+  const input=$('todoInput');
+  const value=input.value.trim();
+  if(!value){input.focus();return}
+  todoItems.push({id:Date.now(),text:value.slice(0,90),done:false,createdAt:Date.now()});
+  input.value='';
+  saveTodo();
+  renderTodo();
+  toast('Personal item added');
+  input.focus();
+ });
+ $('todoList').addEventListener('click',e=>{
+  const toggle=e.target.closest('[data-todo-toggle]');
+  const del=e.target.closest('[data-todo-delete]');
+  if(toggle){
+   const id=+toggle.dataset.todoToggle;
+   const item=todoItems.find(x=>x.id===id);
+   if(item){item.done=!item.done; saveTodo(); renderTodo(); toast(item.done?'Personal item completed':'Personal item reopened');}
+   return;
+  }
+  if(del){
+   const id=+del.dataset.todoDelete;
+   todoItems=todoItems.filter(x=>x.id!==id); saveTodo(); renderTodo(); toast('Personal item removed');
+  }
+ });
+}
+renderTodo();
+
+renderConversations();
+
+render();
+window.addEventListener('load',()=>{if(!window.gsap||matchMedia('(prefers-reduced-motion: reduce)').matches)return;gsap.from('.workspace-heading',{opacity:0,y:15,duration:.55,ease:'power2.out'});gsap.from('.stat',{opacity:0,y:12,stagger:.07,duration:.55,delay:.08,ease:'power2.out'});gsap.from('.tracker',{opacity:0,y:14,duration:.6,delay:.2,ease:'power2.out'});if(window.ScrollTrigger){gsap.registerPlugin(ScrollTrigger)}});
+</script></body></html>
