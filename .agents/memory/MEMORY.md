@@ -18,3 +18,4 @@
 - [Session hosting](session-hosting.md) — preview can rewrite SameSite; distinguish origin policy from edge cookies and await response bodies before checking store renewal.
 - [Personal MCP boundary](mcp-boundary.md) — direct consented writes stay separate from chat proposals; retry receipts commit atomically; MCP activity is not human presence.
 - [Chat model transport](chat-model-transport.md) — preserve omitted fields versus explicit clears; verify full edit prompts as well as small provider probes.
+- [Prioritization review boundary](prioritization-review-boundary.md) — ordering policy is a proposal requiring human review; Atlas behavior remains unverified without approved references.

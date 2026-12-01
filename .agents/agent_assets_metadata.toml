@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "EzSTRjwUNqpWn5V9kEEhG"
+uri = "file://docs/task-prioritization.md"
+type = "text"
+title = "ProMazo Task Prioritization — Decision Proposal"
+description = "Proposed rules, current-app findings, worked examples, acceptance criteria, human review gates, and a copy-ready implementation prompt. Atlas behavior is explicitly unverified."
+logical_id = "1aff6f9e-8ab3-4def-a1b2-ba8fe3891285"
+content_hash = "sha256:bed08ceebe7f4abe0a60cc291a70c9154472d13c46d7cc6f9a906d0f4f9b1fde"
+size = 37157
+mtime_ms = 1795544257275
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:aa7ee9c9-5367-4eb7-bd34-e6a6d5970365/1aff6f9e-8ab3-4def-a1b2-ba8fe3891285/d1b638c7-ed48-449c-ac02-eca36915c2f3"
+storage_version_token = "1795544285230888"
+content_type = "text/markdown"
