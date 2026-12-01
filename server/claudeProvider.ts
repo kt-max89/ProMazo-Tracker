@@ -1,5 +1,6 @@
 // Server-only Anthropic Messages API. No credentials or provider response bodies
 // are logged or exposed to clients. No fallback provider is permitted.
+import { clarifyingQuestionsOutputSchema } from "../shared/clarifyingQuestion";
 export const CHAT_MODEL = "claude-sonnet-4-6";
 export type ClaudeBlock =
   | { type: "text"; text: string }
@@ -23,6 +24,7 @@ export const CHAT_OUTPUT_SCHEMA = {
   type: "object", additionalProperties: false, required: ["answer"],
   properties: {
     answer: { type: "string" },
+    questions: clarifyingQuestionsOutputSchema,
     proposal: {
       type: "object", additionalProperties: false, required: ["type", "tasks"],
       properties: {

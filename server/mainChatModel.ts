@@ -1,6 +1,7 @@
 import type OpenAI from "openai";
 import { taskStatuses } from "@shared/schema";
 import { selectedProvider, type ChatModel } from "./selectedChatProvider";
+import { clarifyingQuestionsOutputSchema } from "../shared/clarifyingQuestion";
 
 export const MAIN_CHAT_MODEL = "claude-sonnet-4-6";
 const text = { type: "string" };
@@ -58,7 +59,7 @@ export function responseSchema(editMode: boolean) {
   };
   return {
     type: "object",
-    properties: { answer: text, [editMode ? "editProposal" : "proposal"]: proposal },
+    properties: { answer: text, [editMode ? "editProposal" : "proposal"]: proposal, questions: clarifyingQuestionsOutputSchema },
     required: ["answer"],
     additionalProperties: false,
   };

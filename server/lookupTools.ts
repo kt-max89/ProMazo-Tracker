@@ -69,5 +69,6 @@ Use automatic fresh team plans for broad priorities; explicit project/sprint req
 Partial/failed sources are not evidence that no information exists. Use successful sources,
 state limitations, and never claim truncated content is complete. Keep intermediate reasoning private.
 Return {"answer":"...","proposal":...} only when valid, or {"answer":"..."} without a draft.
+For material missing details, return {"answer":"...","questions":[{"prompt":"Which project?","options":[]}]} instead of a proposal. Never combine questions with a proposal.
 Never claim anything was saved; task writes require the existing explicit review and approval.
 `;

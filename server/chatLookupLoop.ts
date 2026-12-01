@@ -5,22 +5,25 @@ import type { DocChunk } from "./documentRetrievalService";
 import type { ToolResult } from "./promptBuilder";
 import { boundReferences, serializeTaskEntries } from "./taskReferences";
 import type { TaskReferenceContext } from "../shared/schema";
+import { parseQuestionSet, type ClarifyingQuestion } from "../shared/clarifyingQuestion";
 
 export const LOOP_LIMITS = { rounds: 5, callsPerRound: 3, calls: 15, resultChars: 6000, roundChars: 12000 };
 export const SAFE_CHAT_ANSWER = "I couldn't produce a validated response. Please try again or clarify your request. No task changes were saved.";
 type ReadResult = { toolResult: ToolResult; docChunks: DocChunk[] };
 export type LookupYield =
   | { type: "route"; data: string }
-  | { type: "result"; data: { answer: string; proposal: ValidatedProposal | null; docChunks: DocChunk[]; taskReferences?: TaskReferenceContext } };
+  | { type: "result"; data: { answer: string; proposal: ValidatedProposal | null; questions?: ClarifyingQuestion[]; docChunks: DocChunk[]; taskReferences?: TaskReferenceContext } };
 
 export function parseLookupFinal(raw: string, boardSearched: boolean) {
   const value = JSON.parse(raw);
   if (!value || typeof value !== "object" || Array.isArray(value) ||
       typeof value.answer !== "string" || !value.answer.trim() || value.answer.length > 24000 ||
-      Object.keys(value).some(key => !["answer", "proposal"].includes(key))) throw new Error("Invalid final answer");
+      Object.keys(value).some(key => !["answer", "proposal", "questions", "question"].includes(key))) throw new Error("Invalid final answer");
+  const questions = parseQuestionSet(value, "validation")?.questions;
+  if ((value.questions !== undefined || value.question !== undefined) && (!questions || value.proposal !== undefined)) throw new Error("Invalid clarifying response");
   const proposal = value.proposal === undefined ? null : validateProposal(value.proposal);
   if (value.proposal !== undefined && (!proposal || !boardSearched)) throw new Error("Unvalidated draft");
-  return { answer: value.answer.trim() as string, proposal };
+  return { answer: value.answer.trim() as string, proposal, ...(questions ? { questions } : {}) };
 }
 
 export async function* runLookupLoop(input: {

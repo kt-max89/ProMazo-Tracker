@@ -59,6 +59,20 @@ test("assistant inspects native results and retries same lookup; progress includ
   assert.equal(output.proposal.tasks[0].title, draft.tasks[0].title);
 });
 
+test("clarifying questions survive the read loop without authorizing proposals", async () => {
+  const {output} = await run([final("A quick question.", undefined)]);
+  assert.equal(output.proposal,null);
+  const responses: ClaudeResponse[] = [{stop_reason:"end_turn",content:[{type:"text",text:JSON.stringify({
+    answer:"A quick question.",questions:[{prompt:"Which project?",options:["Alpha","Beta"],recommendedIndex:1}],
+  })}]}];
+  const question = (await run(responses)).output;
+  assert.equal(question.proposal,null);
+  assert.equal(question.questions[0].prompt,"Which project?");
+  assert.equal(question.questions[0].recommendedIndex,1);
+  assert.throws(()=>parseLookupFinal(JSON.stringify({answer:"Both",questions:[{prompt:"Which?",options:[]}],
+    proposal:{type:"create_task",tasks:[{title:"New task"}]}}),true));
+});
+
 test("draft without lookup is corrected before release; failed/summary/unfiltered reads never qualify", async () => {
   const corrected = await run([final("Review", draft), tool("a"), final("Review", draft)]);
   assert.equal(corrected.reads.length, 1);

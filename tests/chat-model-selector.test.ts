@@ -15,7 +15,7 @@ test("discovery intersects vetted definitions and reports sanitized provider fai
 });
 test("strict schemas preserve explicit null clears independently of omitted edits", () => {
   const schema = strictSchema(responseSchema(true));
-  assert.deepEqual(schema.required, ["answer", "editProposal"]);
+  assert.deepEqual(schema.required, ["answer", "editProposal", "questions"]);
   assert.deepEqual(decodeOmissions({ answer: "review", editProposal: { changes: {
     title: "__OMITTED__", dueDate: null, assigneeIds: [],
   } } }), { answer: "review", editProposal: { changes: { dueDate: null, assigneeIds: [] } } });

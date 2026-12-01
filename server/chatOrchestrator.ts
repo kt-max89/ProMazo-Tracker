@@ -23,6 +23,8 @@ import { listProjects } from "./projectService";
 import { listMilestones } from "./milestoneService";
 import { boundTaskHistory, boundReferences, referenceAnswer } from "./taskReferences";
 import type { TaskReferenceContext } from "../shared/schema";
+import { parseQuestionSet, questionSetAsMarkdown, type QuestionSet } from "@shared/clarifyingQuestion";
+import { randomUUID } from "crypto";
 
 if (!process.env.OPENAI_API_KEY) {
   console.warn("OPENAI_API_KEY not set - AI features will not work");
@@ -42,6 +44,10 @@ export type OrchestratorInput = {
   storage: IStorage;
   sessionId?: number | null;
   model?: ChatModel;
+  /** Prompts the user skipped when answering the agent's clarifying questions. */
+  skippedQuestions?: string[];
+  /** True when the user pressed "Skip all"; the agent must not ask again. */
+  skippedAllQuestions?: boolean;
 };
 
 export type OrchestratorYield =
@@ -50,13 +56,14 @@ export type OrchestratorYield =
   | { type: "token"; data: string }
   | { type: "task_proposal"; data: ValidatedProposal }
   | { type: "task_edit_proposal"; data: TaskEditProposal }
+  | { type: "questions"; data: QuestionSet }
   | { type: "done" }
   | { type: "error"; data: string };
 
 export async function* handleChatMessage(
   input: OrchestratorInput
 ): AsyncGenerator<OrchestratorYield> {
-  const { message, user, storage, sessionId } = input;
+  const { message, user, storage, sessionId, skippedQuestions, skippedAllQuestions } = input;
 
   // Step 0: load recent session history (if any) and bound it to a sane
   // context budget. Messages beyond the budget are collapsed into a short
@@ -172,6 +179,7 @@ export async function* handleChatMessage(
     currentUserRole: user.role,
     tomorrowDate,
     mainAgentInstructions,
+    skippedQuestions,
   });
 
   let rawContent: string;
@@ -191,7 +199,7 @@ export async function* handleChatMessage(
     })) {
       if (event.type === "route") yield event;
       else {
-        const { answer, proposal, docChunks: retrieved } = event.data;
+        const { answer, proposal, questions, docChunks: retrieved } = event.data;
         taskReferences = event.data.taskReferences ?? taskReferences;
         docChunks = retrieved;
         if (proposal) {
@@ -207,7 +215,7 @@ export async function* handleChatMessage(
           } catch {
             rawContent = JSON.stringify({ answer: "I couldn't verify the task's references. Please try again. No task changes were saved." });
           }
-        } else rawContent = JSON.stringify({ answer });
+        } else rawContent = JSON.stringify({ answer, ...(questions ? { questions } : {}) });
       }
     }
   }
@@ -224,6 +232,7 @@ export async function* handleChatMessage(
   let answerText = rawContent;
   let proposal: ValidatedProposal | null = null;
   let editProposal: TaskEditProposal | null = null;
+  let questionSet: QuestionSet | null = null;
 
   try {
     const parsed = JSON.parse(rawContent);
@@ -243,6 +252,11 @@ export async function* handleChatMessage(
       } else if (parsed.proposal !== undefined && parsed.editProposal === undefined) {
         proposal = validateProposal(parsed.proposal);
       }
+      // Clarifying questions never accompany a proposal, and after "Skip all"
+      // the agent must act on conservative guesses instead of asking again.
+      if (parsed.proposal === undefined && parsed.editProposal === undefined && !skippedAllQuestions) {
+        questionSet = parseQuestionSet(parsed, randomUUID());
+      }
     }
     // If answer key is missing/invalid, fall through to use rawContent as-is
   } catch {
@@ -260,12 +274,16 @@ export async function* handleChatMessage(
 
   // Emit the full answer as a single token (equivalent to streaming for MVP)
   yield { type: "token", data: answerText };
+  // Sent before "done" so the client attaches it to this assistant message.
+  if (questionSet) yield { type: "questions", data: questionSet };
 
   if (sessionId) {
+    // Persist the questions as markdown so the next turn's history shows the
+    // model what it asked and reloaded sessions still display them.
     await storage.addChatMessage({
       sessionId,
       role: "assistant",
-      content: answerText,
+      content: questionSet ? `${answerText}\n\n${questionSetAsMarkdown(questionSet)}` : answerText,
       taskReferences: boundReferences(taskReferences.tasks, undefined, taskReferences.partial),
     });
 

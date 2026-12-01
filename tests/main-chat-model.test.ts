@@ -30,8 +30,8 @@ test("structured creation and edit outputs preserve separate optional proposal c
   const edit = buildMainChatRequest([{ role: "user", content: "Edit task" }], true);
   assert.equal(creation.output_config.format.type, "json_schema");
   assert.deepEqual(creation.output_config.format.schema.required, ["answer"]);
-  assert.deepEqual(Object.keys(creation.output_config.format.schema.properties), ["answer", "proposal"]);
-  assert.deepEqual(Object.keys(edit.output_config.format.schema.properties), ["answer", "editProposal"]);
+  assert.deepEqual(Object.keys(creation.output_config.format.schema.properties), ["answer", "proposal", "questions"]);
+  assert.deepEqual(Object.keys(edit.output_config.format.schema.properties), ["answer", "editProposal", "questions"]);
   assert.equal(creation.output_config.format.schema.additionalProperties, false);
   const size = (edit.output_config.format.schema.properties as any).editProposal.properties.changes.properties.size;
   assert.deepEqual(size, {
