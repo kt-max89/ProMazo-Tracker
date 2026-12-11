@@ -30,53 +30,75 @@ export default function HistoryPage() {
   const entries = grouped ? Object.values(grouped) : [];
 
   return (
-    <div className="min-h-screen bg-background" data-testid="history-page">
-      <header className="border-b px-6 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-3">
+    <div className="min-h-screen bg-transparent" data-testid="history-page">
+      <header className="bg-card/95 border-b border-border px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3 min-w-0">
           <Link href="/">
-            <button data-testid="link-back" className="p-2 rounded-lg hover:bg-muted transition-colors">
+            <button data-testid="link-back" className="p-2 rounded-[2px] border border-border bg-card hover:bg-muted transition-colors">
               <ArrowLeft className="w-4 h-4" />
             </button>
           </Link>
-          <BookOpen className="w-5 h-5 text-primary" />
-          <h1 className="font-semibold text-lg">Citation History</h1>
+          <BookOpen className="w-4 h-4 text-brand shrink-0" />
+          <div className="min-w-0">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-brand leading-none mb-0.5">
+              ProMazo / Knowledge Log
+            </p>
+            <h1 className="font-display text-xl sm:text-2xl font-bold uppercase tracking-tight leading-none">
+              Citation History<span className="text-brand">.</span>
+            </h1>
+          </div>
         </div>
-        <button
-          data-testid="button-toggle-theme"
-          onClick={toggleTheme}
-          className="p-2 rounded-lg hover:bg-muted transition-colors"
-          title={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
-        >
-          {theme === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-        </button>
-        <LivePresence />
+        <div className="flex items-center gap-2">
+          <button
+            data-testid="button-toggle-theme"
+            aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
+            onClick={toggleTheme}
+            className="p-2 rounded-[2px] border border-border bg-card hover:bg-muted transition-colors"
+            title={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
+          >
+            {theme === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+          </button>
+          <LivePresence />
+        </div>
       </header>
 
-      <div className="max-w-3xl mx-auto p-6">
+      <div className="max-w-3xl mx-auto p-4 sm:p-6">
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+            <Loader2 className="w-5 h-5 animate-spin text-brand" />
           </div>
         ) : entries.length === 0 ? (
-          <div className="text-center py-12 text-muted-foreground">
-            <BookOpen className="w-8 h-8 mx-auto mb-2 opacity-30" />
-            <p>No queries yet. Start asking questions!</p>
+          <div className="rounded-[2px] border border-dashed border-border bg-card/85 text-center py-12 px-6 text-muted-foreground">
+            <BookOpen className="w-7 h-7 mx-auto mb-2.5 text-brand/60" />
+            <p className="font-mono text-xs uppercase tracking-[0.08em]">No queries yet. Start asking questions!</p>
           </div>
         ) : (
           <div className="space-y-3">
             {entries.map((entry, i) => (
-              <div key={i} className="border rounded-lg bg-card px-4 py-3" data-testid={`card-citation-${i}`}>
-                <p className="text-sm font-medium mb-1" data-testid={`text-query-${i}`}>{entry.query}</p>
-                <div className="flex flex-wrap gap-1.5 mb-2">
-                  {[...new Set(entry.docs)].map((doc, di) => (
-                    <span key={di} className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] bg-muted text-muted-foreground">
-                      <FileText className="w-3 h-3" /> {doc}
+              <div
+                key={i}
+                className="rounded-[2px] border border-border border-l-[3px] border-l-brand bg-card px-4 py-3.5"
+                data-testid={`card-citation-${i}`}
+              >
+                <div className="flex items-center justify-between gap-3 mb-1.5">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-brand">
+                    Query #{entries.length - i}
+                  </span>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground tabular-nums">
+                    {new Date(entry.createdAt).toLocaleString()}
+                  </p>
+                </div>
+                <p className="text-sm font-medium mb-2.5 text-foreground" data-testid={`text-query-${i}`}>{entry.query}</p>
+                <div className="flex flex-wrap gap-1.5 pt-2 border-t border-border/60">
+                  {Array.from(new Set(entry.docs)).map((doc, di) => (
+                    <span
+                      key={di}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] border border-border bg-muted/50 font-mono text-[10px] font-bold uppercase tracking-[0.04em] text-muted-foreground"
+                    >
+                      <FileText className="w-3 h-3 text-brand shrink-0" /> {doc}
                     </span>
                   ))}
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  {new Date(entry.createdAt).toLocaleString()}
-                </p>
               </div>
             ))}
           </div>

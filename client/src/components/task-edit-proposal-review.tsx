@@ -16,8 +16,8 @@ const STATUSES = [
   { value: "done", label: "Done" },
 ] as const;
 const SIZES = ["XXS", "XS", "S", "M", "L", "XL", "XXL"] as const;
-const controlClass = "w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50";
-const labelClass = "text-xs font-medium text-muted-foreground";
+const controlClass = "w-full rounded-[2px] border border-input bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50";
+const labelClass = "font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground";
 
 function dateValue(value: string | null | undefined) {
   if (!value) return "";
@@ -132,42 +132,42 @@ export function TaskEditProposalReview({
   const pending = mutation.isPending;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-5"
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-5"
       data-testid="task-edit-proposal-review">
-      <section className="flex max-h-[94dvh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border bg-background shadow-2xl">
-        <header className="flex items-start justify-between gap-4 border-b px-5 py-4 sm:px-6">
+      <section className="flex max-h-[94dvh] w-full max-w-3xl flex-col overflow-hidden rounded-[2px] border border-border bg-card">
+        <header className="flex items-start justify-between gap-4 border-b border-border px-5 py-4 sm:px-6">
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wide text-primary">Task edit proposal · #{proposal.taskId}</p>
-            <h2 className="mt-1 truncate text-lg font-semibold" title={currentTask.title}>{currentTask.title}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Review each proposed value. Only adjusted fields will be sent.</p>
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-brand">Task edit proposal · #{proposal.taskId}</p>
+            <h2 className="mt-1 truncate font-display text-xl font-bold uppercase tracking-tight" title={currentTask.title}>{currentTask.title}</h2>
+            <p className="mt-1 text-xs text-muted-foreground">Review each proposed value. Only adjusted fields will be sent.</p>
           </div>
           <button type="button" onClick={onClose} disabled={pending} aria-label="Close edit review"
-            className="rounded-md p-2 text-muted-foreground hover:bg-muted disabled:opacity-50">
+            className="rounded-[2px] border border-border p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50">
             <X className="h-4 w-4" />
           </button>
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 sm:px-6">
           {remote.changed && (
-            <div role="status" className="my-3 rounded-md border border-amber-400/40 bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">
+            <div role="status" className="my-3 rounded-[2px] border border-primary/40 border-l-[3px] border-l-brand bg-primary/5 p-3 text-sm text-foreground">
               <p>This task changed elsewhere. Your proposal is unchanged; compare it with the latest snapshot before applying.</p>
-              <button type="button" className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-current/20 px-2.5 py-1.5 text-xs font-medium hover:bg-amber-100 dark:hover:bg-amber-900/40"
+              <button type="button" className="mt-2 inline-flex items-center gap-1.5 rounded-[2px] border border-border bg-card px-2.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.08em] hover:bg-muted"
                 onClick={reloadSnapshot}>
                 <RotateCw className="h-3.5 w-3.5" /> Reload current snapshot · keep my changes
               </button>
             </div>
           )}
           {taskQuery.isError && (
-            <div role="alert" className="mb-4 flex items-center justify-between gap-3 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm">
+            <div role="alert" className="mb-4 flex items-center justify-between gap-3 rounded-[2px] border border-[#eb6b7e] bg-[#eb6b7e]/10 p-3 text-sm text-foreground">
               <span>Could not refresh the task. Your proposal remains available.</span>
-              <button type="button" className="inline-flex shrink-0 items-center gap-1 underline"
+              <button type="button" className="inline-flex shrink-0 items-center gap-1 font-mono text-xs font-bold uppercase underline"
                 onClick={() => void taskQuery.refetch()}><RotateCw className="h-3.5 w-3.5" /> Retry</button>
             </div>
           )}
 
-          <div className="mb-4 flex items-center justify-between rounded-lg bg-muted/50 px-3 py-2 text-xs">
-            <span className="text-muted-foreground">Task ID <strong className="font-mono text-foreground">#{proposal.taskId}</strong></span>
-            <span className="text-muted-foreground">{changedFieldCount} field{changedFieldCount === 1 ? "" : "s"} included in approval</span>
+          <div className="mb-4 flex items-center justify-between rounded-[2px] border border-border bg-muted/40 px-3 py-2 font-mono text-[11px]">
+            <span className="text-muted-foreground uppercase tracking-[0.06em]">Task ID <strong className="text-foreground">#{proposal.taskId}</strong></span>
+            <span className="text-muted-foreground uppercase tracking-[0.06em]">{changedFieldCount} field{changedFieldCount === 1 ? "" : "s"} included</span>
           </div>
 
           <div className="space-y-4">
@@ -192,7 +192,7 @@ export function TaskEditProposalReview({
                 </select>
               </ReviewField>
               <ReviewField label="Blocked" current={currentTask.isBlocked ? "Yes" : "No"} proposed={proposed.isBlocked ? "Yes" : "No"}>
-                <label className="flex min-h-10 items-center gap-2 rounded-md border px-3 text-sm">
+                <label className={`flex min-h-10 items-center gap-2 rounded-[2px] border px-3 text-sm ${proposed.isBlocked ? "border-[#eb6b7e] bg-[#eb6b7e]/10" : "border-input bg-background"}`}>
                   <input aria-label="Proposed blocked state" data-testid="edit-proposal-blocked" type="checkbox"
                     checked={proposed.isBlocked} disabled={pending}
                     onChange={event => setChanges(previous => ({
@@ -261,15 +261,15 @@ export function TaskEditProposalReview({
             <ReviewField label="Assignees"
               current={currentTask.assigneeIds.map(id => users.find(user => user.id === id)?.displayName ?? `User #${id}`).join(", ") || "Unassigned"}
               proposed={selectedAssignees.map(id => users.find(user => user.id === id)?.displayName ?? `User #${id}`).join(", ") || "Unassigned"}>
-              <div className="max-h-44 overflow-y-auto rounded-md border p-2">
+              <div className="max-h-44 overflow-y-auto rounded-[2px] border border-input bg-background p-2">
                 {displayedUsers.map(user => (
-                  <label key={user.id} className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-muted">
+                  <label key={user.id} className="flex cursor-pointer items-center gap-2 rounded-[2px] px-2 py-1.5 text-sm hover:bg-muted">
                     <input aria-label={`Assign ${user.displayName} (${user.email || `#${user.id}`})`}
                       data-testid={`edit-proposal-assignee-${user.id}`} type="checkbox"
                       checked={selectedAssignees.includes(user.id)} disabled={pending}
                       onChange={event => toggleAssignee(user.id, event.target.checked)} />
                     <span>{user.displayName}</span>
-                    {!user.isActive && <span className="text-xs text-muted-foreground">Inactive · retained only if selected</span>}
+                    {!user.isActive && <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">Inactive · retained only if selected</span>}
                   </label>
                 ))}
                 {!users.length && <p className="px-2 py-1 text-sm text-muted-foreground">No users are available.</p>}
@@ -279,22 +279,22 @@ export function TaskEditProposalReview({
           </div>
 
           {error && (
-            <div role="alert" className="mt-4 flex gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+            <div role="alert" className="mt-4 flex gap-2 rounded-[2px] border border-[#eb6b7e] bg-[#eb6b7e]/10 p-3 text-sm text-destructive">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-              <div><p className="font-medium">Approval failed</p><p className="mt-1">{error}</p><p className="mt-1 text-xs">Your edits are still here. Review the fields and try again.</p></div>
+              <div><p className="font-mono text-[11px] font-bold uppercase tracking-[0.06em]">Approval failed</p><p className="mt-1">{error}</p><p className="mt-1 text-xs">Your edits are still here. Review the fields and try again.</p></div>
             </div>
           )}
         </div>
 
-        <footer className="flex flex-col-reverse gap-2 border-t px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p className="text-xs text-muted-foreground">Current task values are shown above each proposed value.</p>
+        <footer className="flex flex-col-reverse gap-2 border-t border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">Current values shown above proposed values.</p>
           <div className="flex justify-end gap-2">
             <button type="button" onClick={onClose} disabled={pending}
-              className="rounded-md border px-4 py-2 text-sm hover:bg-muted disabled:opacity-50">Not now</button>
+              className="rounded-[2px] border border-border bg-card px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.08em] hover:bg-muted disabled:opacity-50">Not now</button>
             <button type="button" data-testid="button-approve-task-edit" onClick={() => { setError(""); mutation.mutate(); }}
               disabled={pending || taskQuery.isError}
-              className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50">
-              {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+              className="inline-flex items-center gap-2 rounded-[2px] bg-primary px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-primary-foreground hover:opacity-90 disabled:opacity-50">
+              {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
               Apply task changes
             </button>
           </div>

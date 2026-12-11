@@ -32,11 +32,11 @@ export function Markdown({ children, className = "", variant = "default" }: { ch
   // retain word-sized intrinsic columns instead of shrinking to single letters.
   const assistant = variant === "assistant";
   return (
-    <div className={`min-w-0 max-w-full ${assistant ? "w-full" : ""} prose prose-sm dark:prose-invert prose-headings:mt-3 prose-headings:mb-2 prose-p:my-2 prose-ul:my-2 prose-ol:my-2 prose-pre:max-w-full prose-pre:overflow-x-auto [&_a]:break-all [&_img]:max-w-full [overflow-wrap:anywhere] ${className}`}>
+    <div className={`min-w-0 max-w-full ${assistant ? "w-full" : ""} prose prose-sm dark:prose-invert prose-headings:font-display prose-headings:uppercase prose-headings:tracking-tight prose-headings:mt-3 prose-headings:mb-2 prose-p:my-2 prose-ul:my-2 prose-ol:my-2 prose-code:font-mono prose-code:text-[12px] prose-pre:max-w-full prose-pre:overflow-x-auto prose-pre:rounded-[2px] prose-pre:border prose-pre:border-border prose-pre:bg-card prose-pre:text-foreground prose-a:text-brand prose-a:underline-offset-2 [&_a]:break-all [&_img]:max-w-full [overflow-wrap:anywhere] ${className}`}>
       <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]} skipHtml components={{
-        table: ({ node, ...props }) => <div className="max-w-full overflow-x-auto" tabIndex={0} role="region" aria-label="Markdown table"><table {...props} className={`w-full border-collapse text-sm ${assistant ? "table-auto [overflow-wrap:normal] [word-break:normal] [&_td_a]:break-normal [&_th_a]:break-normal [&_th]:whitespace-nowrap" : ""}`} /></div>,
-        th: ({ node, ...props }) => <th {...props} className="border border-border bg-muted/50 px-3 py-2 text-left font-semibold" />,
-        td: ({ node, ...props }) => <td {...props} className="border border-border px-3 py-2 align-top" />,
+        table: ({ node, ...props }) => <div className="max-w-full overflow-x-auto rounded-[2px] border border-border" tabIndex={0} role="region" aria-label="Markdown table"><table {...props} className={`w-full border-collapse text-sm my-0 ${assistant ? "table-auto [overflow-wrap:normal] [word-break:normal] [&_td_a]:break-normal [&_th_a]:break-normal [&_th]:whitespace-nowrap" : ""}`} /></div>,
+        th: ({ node, ...props }) => <th {...props} className="border-b border-r last:border-r-0 border-border bg-muted/60 px-3 py-2 text-left font-mono text-[10px] font-bold uppercase tracking-[0.06em] text-muted-foreground" />,
+        td: ({ node, ...props }) => <td {...props} className="border-b border-r last:border-r-0 border-border px-3 py-2 align-top" />,
         a: ({ node, ...props }) => <a {...props} rel="noopener noreferrer" />,
       }}>{normalizeMarkdownTables(children)}</ReactMarkdown>
     </div>

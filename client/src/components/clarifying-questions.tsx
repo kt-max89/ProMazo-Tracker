@@ -36,7 +36,7 @@ function useStreamedText(text: string, animate: boolean): { shown: string; done:
   return { shown: text.slice(0, count), done: count >= text.length };
 }
 
-const bubbleClass = "bg-card border rounded-2xl rounded-bl-md px-4 py-3";
+const bubbleClass = "bg-card border border-border border-l-[3px] border-l-brand rounded-[2px] px-4 py-3.5";
 
 /**
  * The agent's clarifying questions, shown one at a time inside the chat as an
@@ -135,17 +135,18 @@ export function ClarifyingQuestions({
   // Once answered (or bypassed by a typed message) the bubble becomes a recap.
   if (submitted || !active) {
     return (
-      <div className={`${bubbleClass} space-y-2`} data-testid={`${testIdPrefix}-questions-summary`}>
+      <div className={`${bubbleClass} space-y-2.5`} data-testid={`${testIdPrefix}-questions-summary`}>
+        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-brand">Clarifying responses</p>
         {questions.map((q, i) => {
           const answer = answers[i];
           return (
-            <div key={i} className="text-sm">
-              <p className="text-muted-foreground">{q.prompt}</p>
-              <p className="font-medium flex items-center gap-1.5">
+            <div key={i} className="text-sm border-t border-border/60 pt-2 first:border-t-0 first:pt-0">
+              <p className="text-xs text-muted-foreground">{q.prompt}</p>
+              <p className="font-medium flex items-center gap-1.5 mt-0.5">
                 {typeof answer === "string" ? (
-                  <><Check className="w-3.5 h-3.5 text-primary shrink-0" />{answer}</>
+                  <><Check className="w-3.5 h-3.5 text-brand shrink-0" />{answer}</>
                 ) : (
-                  <span className="text-muted-foreground font-normal italic">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground font-normal">
                     {submitted ? "Skipped" : "Not answered"}
                   </span>
                 )}
@@ -172,7 +173,7 @@ export function ClarifyingQuestions({
       <div className="flex items-start justify-between gap-3">
         <div className="text-sm font-medium min-w-0">
           {question.header && (
-            <span className="mr-2 inline-block px-2 py-0.5 rounded-full bg-muted text-muted-foreground text-[11px] font-normal align-middle">
+            <span className="mr-2 inline-block px-1.5 py-0.5 rounded-[2px] border border-primary/30 bg-primary/10 text-brand font-mono text-[10px] font-bold uppercase tracking-[0.08em] align-middle">
               {question.header}
             </span>
           )}
@@ -181,7 +182,7 @@ export function ClarifyingQuestions({
           <span className="sr-only">{question.prompt}</span>
         </div>
         <span
-          className="shrink-0 text-xs text-muted-foreground tabular-nums pt-0.5"
+          className="shrink-0 rounded-[2px] border border-border bg-muted/50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-muted-foreground tabular-nums"
           data-testid={`${testIdPrefix}-question-counter`}
         >
           {index + 1}/{total}
@@ -204,18 +205,18 @@ export function ClarifyingQuestions({
                 aria-checked={selected}
                 data-testid={`${testIdPrefix}-question-option-${oi}`}
                 onClick={() => pick(oi)}
-                className={`w-full flex items-center gap-3 text-left text-sm text-foreground rounded-lg border px-3 py-2 transition-colors ${
-                  selected ? "border-primary bg-primary/10" : "hover:bg-muted"
+                className={`w-full flex items-center gap-3 text-left text-sm text-foreground rounded-[2px] border px-3 py-2 transition-colors ${
+                  selected ? "border-primary bg-primary/10" : "border-border bg-background/60 hover:bg-muted/60"
                 }`}
               >
-                <span className={`shrink-0 w-5 h-5 rounded text-[11px] flex items-center justify-center tabular-nums ${
-                  selected ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+                <span className={`shrink-0 w-5 h-5 rounded-[2px] font-mono text-[10px] font-bold flex items-center justify-center tabular-nums ${
+                  selected ? "bg-primary text-primary-foreground" : "border border-border bg-muted text-muted-foreground"
                 }`}>
                   {oi + 1}
                 </span>
                 <span className="min-w-0 flex-1 break-words">{option}</span>
                 {oi === question.recommendedIndex && (
-                  <span className="shrink-0 text-[11px] text-primary font-medium">Suggested</span>
+                  <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.06em] text-brand font-bold">Suggested</span>
                 )}
               </button>
             </li>
@@ -223,15 +224,15 @@ export function ClarifyingQuestions({
         })}
         <li>
           <form
-            className="flex items-center gap-3 rounded-lg border px-3 py-1.5 focus-within:ring-1 focus-within:ring-ring"
+            className="flex items-center gap-3 rounded-[2px] border border-input bg-background px-3 py-1.5 focus-within:ring-1 focus-within:ring-ring"
             onSubmit={e => {
               e.preventDefault();
               if (custom.trim()) record(custom.trim());
             }}
           >
-            <span className="shrink-0 w-5 h-5 rounded bg-muted text-muted-foreground flex items-center justify-center">
+            <span className="shrink-0 w-5 h-5 rounded-[2px] border border-border bg-muted text-muted-foreground flex items-center justify-center">
               {question.options.length > 0
-                ? <span className="text-[11px] tabular-nums">{nextNumber}</span>
+                ? <span className="font-mono text-[10px] font-bold tabular-nums">{nextNumber}</span>
                 : <Pencil className="w-3 h-3" />}
             </span>
             <input
@@ -248,7 +249,7 @@ export function ClarifyingQuestions({
               disabled={!custom.trim()}
               data-testid={`${testIdPrefix}-question-custom-submit`}
               aria-label="Send this answer"
-              className="shrink-0 p-1 rounded text-muted-foreground hover:bg-muted disabled:opacity-30"
+              className="shrink-0 p-1 rounded-[2px] border border-transparent text-muted-foreground hover:border-border hover:bg-muted disabled:opacity-30"
             >
               <CornerDownLeft className="w-3.5 h-3.5" />
             </button>
@@ -256,13 +257,13 @@ export function ClarifyingQuestions({
         </li>
       </ol>
 
-      <div className={`mt-3 flex items-center gap-2 text-xs transition-opacity duration-200 ${done ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+      <div className={`mt-3 pt-2.5 border-t border-border/60 flex items-center gap-2 text-xs transition-opacity duration-200 ${done ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
         {index > 0 && (
           <button
             type="button"
             data-testid={`${testIdPrefix}-question-back`}
             onClick={() => setIndex(index - 1)}
-            className="flex items-center gap-1 px-2 py-1 rounded text-muted-foreground hover:bg-muted"
+            className="flex items-center gap-1 px-2 py-1 rounded-[2px] font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground hover:text-foreground hover:bg-muted"
           >
             <ArrowLeft className="w-3 h-3" /> Back
           </button>
@@ -272,7 +273,7 @@ export function ClarifyingQuestions({
             type="button"
             data-testid={`${testIdPrefix}-question-skip`}
             onClick={() => record(null)}
-            className="px-2 py-1 rounded text-muted-foreground hover:bg-muted"
+            className="px-2 py-1 rounded-[2px] font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground hover:text-foreground hover:bg-muted"
           >
             Skip
           </button>
@@ -281,7 +282,7 @@ export function ClarifyingQuestions({
               type="button"
               data-testid={`${testIdPrefix}-skip-all`}
               onClick={() => finish(answers, true)}
-              className="px-2 py-1 rounded text-muted-foreground hover:bg-muted"
+              className="px-2 py-1 rounded-[2px] font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground hover:text-foreground hover:bg-muted"
             >
               Skip all
             </button>
