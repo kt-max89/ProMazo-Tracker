@@ -125,7 +125,7 @@ export function SearchBar({
         }}
         onFocus={() => setOpen(true)}
         onKeyDown={handleKeyDown}
-        className="h-8 w-full pl-8 pr-7 text-sm rounded-md border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+        className="h-8 w-full pl-8 pr-7 text-sm rounded-[2px] border border-input bg-card text-foreground placeholder:font-mono placeholder:text-[11px] placeholder:uppercase placeholder:tracking-[0.04em] placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring focus:border-brand"
       />
 
       {/* Clear button */}
@@ -147,7 +147,7 @@ export function SearchBar({
 
       {/* Suggestion dropdown */}
       {showDropdown && (
-        <div className="absolute top-full left-0 right-0 mt-1 bg-popover border rounded-lg shadow-lg z-50 overflow-hidden py-1">
+        <div className="absolute top-full left-0 right-0 mt-1 bg-popover border border-border rounded-[2px] shadow-none z-50 overflow-hidden py-1">
           {matches.map((s, i) => (
             <button
               key={s}

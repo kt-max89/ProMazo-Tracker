@@ -17,7 +17,7 @@ export function useRemoteUpdate<T>(value: T, editing: boolean) {
 
 export function RemoteUpdateNotice({ changed, reload }: { changed: boolean; reload: () => void }) {
   if (!changed) return null;
-  return <div role="status" className="my-3 rounded-md border border-amber-400/40 bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">
+  return <div role="status" className="my-3 rounded-[2px] border border-amber-500/60 bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950/40 dark:text-amber-100">
     <p>Updated by someone else. Your draft is unchanged. Saving may overwrite their changes.</p>
     <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => {
       if (window.confirm("Discard your draft and reload the latest saved version?")) reload();

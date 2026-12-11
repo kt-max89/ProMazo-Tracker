@@ -1,14 +1,14 @@
 .mcp-panel {
   border: 1px solid hsl(var(--border));
-  border-radius: .75rem;
+  border-radius: 2px;
   background: hsl(var(--card));
 }
 .mcp-field {
   width: 100%;
   min-width: 0;
   border: 1px solid hsl(var(--input));
-  border-radius: .5rem;
-  background: hsl(var(--background));
+  border-radius: 2px;
+  background: hsl(var(--card));
   padding: .5rem .75rem;
   font-size: .875rem;
 }
@@ -17,9 +17,9 @@
   outline-offset: 2px;
 }
 .mcp-notice {
-  border: 1px solid hsl(var(--primary) / .2);
-  border-radius: .75rem;
-  background: hsl(var(--primary) / .05);
+  border: 1px solid hsl(var(--brand-accent) / .35);
+  border-radius: 2px;
+  background: hsl(var(--primary) / .08);
 }
 .mcp-layout {
   display: grid;

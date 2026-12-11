@@ -73,7 +73,7 @@ function Avatar({
     <span
       aria-hidden="true"
       className={cn(
-        "relative inline-flex shrink-0 items-center justify-center rounded-full font-semibold ring-2 ring-background",
+        "relative inline-flex shrink-0 items-center justify-center rounded-[2px] border border-border font-mono font-semibold",
         compact ? "h-7 w-7 text-[10px]" : "h-8 w-8 text-[11px]",
         getAvatarColor(user.id),
       )}
@@ -81,7 +81,7 @@ function Avatar({
       {getInitials(user.displayName)}
       <span
         className={cn(
-          "absolute bottom-0 right-0 rounded-full border-2 border-background",
+          "absolute -bottom-0.5 -right-0.5 rounded-none border border-background",
           compact ? "h-2 w-2" : "h-2.5 w-2.5",
           user.mcp && !hasBrowserPage(user) ? "bg-sky-500" : user.state === "active" ? "bg-emerald-500" : "bg-amber-400",
         )}
@@ -145,13 +145,13 @@ export function OnlinePresence({ users, status }: OnlinePresenceProps) {
         aria-label={`Teammate browser and assistant activity: ${sortedUsers.length} members, connection ${connection.label.toLowerCase()}`}
         data-testid="online-presence"
       >
-        <span className="flex items-center -space-x-2">
+        <span className="flex items-center gap-1">
           {visibleUsers.map(user => (
             <Tooltip key={user.id}>
               <TooltipTrigger asChild>
                 <button
                   type="button"
-                  className="rounded-full outline-none transition-transform hover:z-10 hover:-translate-y-0.5 focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  className="rounded-[2px] outline-none transition-transform hover:z-10 hover:-translate-y-0.5 focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
                   aria-label={`${user.displayName || "Unknown teammate"}, ${presenceLabel(user)}`}
                   data-testid={`online-user-${user.id}`}
                 >
@@ -168,7 +168,7 @@ export function OnlinePresence({ users, status }: OnlinePresenceProps) {
               <PopoverTrigger asChild>
                 <button
                   type="button"
-                  className="relative inline-flex h-8 min-w-8 shrink-0 items-center justify-center rounded-full bg-muted px-2 text-[11px] font-semibold text-muted-foreground ring-2 ring-background outline-none transition-colors hover:bg-muted/80 focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  className="relative inline-flex h-8 min-w-8 shrink-0 items-center justify-center rounded-[2px] border border-border bg-card px-2 font-mono text-[11px] font-semibold text-muted-foreground outline-none transition-colors hover:border-brand hover:text-foreground focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
                   aria-label={`Show ${overflowUsers.length} more ${overflowUsers.length === 1 ? "teammate" : "teammates"}`}
                   data-testid="online-presence-overflow"
                 >
@@ -181,14 +181,14 @@ export function OnlinePresence({ users, status }: OnlinePresenceProps) {
                 className="w-[min(18rem,calc(100vw-2rem))] p-2"
                 aria-label="Other teammate browser and assistant activity"
               >
-                <div className="mb-1 px-2 py-1.5 text-xs font-semibold text-muted-foreground">
+                <div className="mb-1 px-2 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
                   Also here <span className="tabular-nums">({overflowUsers.length})</span>
                 </div>
                 <ul className="max-h-64 space-y-1 overflow-y-auto">
                   {overflowUsers.map(user => (
                     <li
                       key={user.id}
-                      className="flex min-w-0 items-center gap-2.5 rounded-md px-2 py-2"
+                      className="flex min-w-0 items-center gap-2.5 rounded-[2px] px-2 py-2"
                       data-testid={`online-user-list-${user.id}`}
                     >
                       <Avatar user={user} compact />
@@ -204,13 +204,13 @@ export function OnlinePresence({ users, status }: OnlinePresenceProps) {
         </span>
 
         <span
-          className="inline-flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground"
+          className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.05em] text-muted-foreground"
           role="status"
           aria-live="polite"
           data-testid="online-presence-status"
           title={`Presence connection: ${connection.label}`}
         >
-          <span className={cn("h-1.5 w-1.5 rounded-full", connection.className)} />
+          <span className={cn("h-1.5 w-1.5 rounded-none", connection.className)} />
           <span className="hidden sm:inline">{connection.label}</span>
           <span className="sr-only sm:hidden">{connection.label}</span>
         </span>
