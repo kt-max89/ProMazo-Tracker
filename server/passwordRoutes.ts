@@ -2,8 +2,10 @@ import type { Express } from "express";
 import bcrypt from "bcrypt";
 import { rateLimit } from "express-rate-limit";
 import { pool } from "./db";
-import { requireAuth } from "./auth";
+import { requireAdmin, requireAuth } from "./auth";
 import { storage } from "./storage";
+import { adminResetUserPassword, UserAccessError } from "./userAccessService";
+import { liveCoordinator } from "./live";
 
 export function registerPasswordRoutes(app: Express) {
   const limiter = rateLimit({
@@ -13,6 +15,15 @@ export function registerPasswordRoutes(app: Express) {
     standardHeaders: true,
     legacyHeaders: false,
     message: { message: "Too many password attempts. Please try again in 15 minutes." },
+  });
+
+  const adminResetLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 20,
+    keyGenerator: req => `admin-reset:${req.user!.id}`,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { message: "Too many password resets. Please try again in 15 minutes." },
   });
 
   app.post("/api/auth/password", requireAuth, limiter, async (req, res) => {
@@ -60,6 +71,52 @@ export function registerPasswordRoutes(app: Express) {
       });
     } catch {
       return res.status(500).json({ message: "Could not update your password. Please try again." });
+    }
+  });
+
+  app.post("/api/admin/users/:id/reset-password", requireAdmin, adminResetLimiter, async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    if (req.get("X-Admin-Password-Reset") !== "1" || !req.is("application/json") ||
+        req.get("sec-fetch-site") === "cross-site") {
+      return res.status(403).json({ message: "Please reset passwords from User Management." });
+    }
+    const targetId = Number(req.params.id);
+    if (!Number.isSafeInteger(targetId) || targetId <= 0) {
+      return res.status(400).json({ message: "A valid user is required." });
+    }
+    try {
+      const isSelf = targetId === req.user!.id;
+      const result = await adminResetUserPassword(
+        req.user!.id,
+        targetId,
+        isSelf ? req.sessionID : undefined,
+      );
+      await liveCoordinator.publish("presence");
+
+      if (isSelf) {
+        const updated = await storage.getUser(targetId);
+        if (updated?.isActive && updated.authVersion === result.authVersion) {
+          await new Promise<void>((resolve, reject) => {
+            req.login(updated, loginErr => {
+              if (loginErr) return reject(loginErr);
+              req.session.save(saveErr => (saveErr ? reject(saveErr) : resolve()));
+            });
+          });
+        }
+      }
+
+      return res.json({
+        user: result.user,
+        temporaryPassword: result.temporaryPassword,
+        message: isSelf
+          ? "Temporary password generated. Your other sessions and assistant authorizations have been invalidated."
+          : "Temporary password generated. Active sessions and assistant authorizations have been invalidated.",
+      });
+    } catch (error) {
+      if (error instanceof UserAccessError) {
+        return res.status(error.status).json({ message: error.message });
+      }
+      return res.status(500).json({ message: "Could not reset this password. Please try again." });
     }
   });
 }
