@@ -190,7 +190,10 @@ export function TaskFormDialog({
   return (
     <Dialog open={open} onOpenChange={v => !v && onClose()}>
       <DialogContent className="max-w-md max-h-[90dvh] overflow-y-auto" data-testid="dialog-task-form">
-        <DialogHeader>
+        <DialogHeader className="border-b border-border pb-3">
+          <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-brand">
+            Task Workspace
+          </div>
           <DialogTitle>{isEdit ? "Edit task" : "New task"}</DialogTitle>
           <DialogDescription className="sr-only">
             {isEdit ? "Edit the task details below." : "Fill in the details to create a new task."}
@@ -213,7 +216,7 @@ export function TaskFormDialog({
               name="title"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Title</FormLabel>
+                  <FormLabel className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">Title</FormLabel>
                   <FormControl>
                     <Input data-testid="input-task-title" placeholder="Task title" {...field} />
                   </FormControl>
@@ -228,7 +231,7 @@ export function TaskFormDialog({
               name="projectId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Project <span className="text-destructive">*</span></FormLabel>
+                  <FormLabel className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">Project <span className="text-destructive">*</span></FormLabel>
                   <Select
                     onValueChange={v => {
                       field.onChange(v === "none" ? null : parseInt(v));
@@ -260,7 +263,7 @@ export function TaskFormDialog({
                 name="milestoneId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Milestone <span className="text-destructive">*</span></FormLabel>
+                    <FormLabel className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">Milestone <span className="text-destructive">*</span></FormLabel>
                     <Select
                       onValueChange={v => field.onChange(v === "none" ? null : parseInt(v))}
                       value={field.value != null ? String(field.value) : "none"}
@@ -292,7 +295,7 @@ export function TaskFormDialog({
               name="sprintId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Sprint <span className="text-muted-foreground text-xs font-normal">(optional)</span></FormLabel>
+                  <FormLabel className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">Sprint <span className="font-normal opacity-75">(optional)</span></FormLabel>
                   <Select
                     onValueChange={v => field.onChange(v === "backlog" ? null : parseInt(v))}
                     value={field.value != null ? String(field.value) : "backlog"}
@@ -321,7 +324,7 @@ export function TaskFormDialog({
               name="status"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Status</FormLabel>
+                  <FormLabel className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">Status</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger data-testid="select-task-status">
@@ -344,13 +347,13 @@ export function TaskFormDialog({
               name="isBlocked"
               render={({ field }) => (
                 <FormItem
-                  className={`flex items-center justify-between rounded-lg border px-3 py-2 ${
-                    field.value ? "border-red-500 bg-red-50 dark:bg-red-950/20" : ""
+                  className={`flex items-center justify-between rounded-[2px] border px-3 py-2.5 ${
+                    field.value ? "border-[#eb6b7e] bg-[#eb6b7e]/10" : "border-border bg-background/40"
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    {field.value && <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-500" />}
-                    <FormLabel className="!mt-0">Blocked</FormLabel>
+                    {field.value && <AlertTriangle className="w-4 h-4 text-[#eb6b7e]" />}
+                    <FormLabel className="!mt-0 font-mono text-[11px] font-semibold uppercase tracking-[0.05em]">Blocked</FormLabel>
                   </div>
                   <FormControl>
                     <Switch
@@ -369,7 +372,7 @@ export function TaskFormDialog({
                 name="blockedReason"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Blocked reason</FormLabel>
+                    <FormLabel className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">Blocked reason</FormLabel>
                     <FormControl>
                       <Input data-testid="input-blocked-reason" placeholder="Why is this blocked?" {...field} />
                     </FormControl>
@@ -384,7 +387,7 @@ export function TaskFormDialog({
               name="assigneeIds"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Assigned to</FormLabel>
+                  <FormLabel className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">Assigned to</FormLabel>
                   <FormControl>
                     <MultiUserSelect
                       users={users}
@@ -403,12 +406,12 @@ export function TaskFormDialog({
               name="dueDate"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Due date <span className="text-muted-foreground text-xs font-normal">(optional)</span></FormLabel>
+                  <FormLabel className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">Due date <span className="font-normal opacity-75">(optional)</span></FormLabel>
                   <FormControl>
                     <input
                       type="date"
                       data-testid="input-due-date"
-                      className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                      className="flex h-9 w-full rounded-[2px] border border-input bg-card px-3 py-1 text-sm shadow-none transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:border-brand"
                       value={field.value ?? ""}
                       onChange={e => field.onChange(e.target.value || null)}
                     />
@@ -423,7 +426,7 @@ export function TaskFormDialog({
               name="size"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Size <span className="text-muted-foreground text-xs font-normal">(optional)</span></FormLabel>
+                  <FormLabel className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">Size <span className="font-normal opacity-75">(optional)</span></FormLabel>
                   <Select
                     onValueChange={v => field.onChange(v === "none" ? null : (v as SizeValue))}
                     value={field.value ?? "none"}
@@ -450,7 +453,7 @@ export function TaskFormDialog({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">Description</FormLabel>
                   <FormControl>
                     {descEditing ? (
                       <Textarea
@@ -458,14 +461,17 @@ export function TaskFormDialog({
                         placeholder="Optional description (supports markdown)"
                         rows={6}
                         autoFocus
-                        onBlur={() => { if (field.value?.trim()) setDescEditing(false); }}
                         {...field}
+                        onBlur={() => {
+                          field.onBlur();
+                          if (field.value?.trim()) setDescEditing(false);
+                        }}
                       />
                     ) : (
                       <div
                         data-testid="input-task-description"
                         onClick={() => setDescEditing(true)}
-                        className="min-h-[9rem] cursor-text rounded-md border border-input bg-transparent px-3 py-2 text-sm prose prose-sm max-w-none dark:prose-invert prose-headings:mt-2 prose-headings:mb-1 prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0.5 prose-strong:text-foreground"
+                        className="min-h-[9rem] cursor-text rounded-[2px] border border-input bg-background/40 px-3 py-2 text-sm prose prose-sm max-w-none dark:prose-invert prose-headings:mt-2 prose-headings:mb-1 prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0.5 prose-strong:text-foreground"
                       >
                         <ReactMarkdown>{field.value || ""}</ReactMarkdown>
                       </div>
@@ -476,7 +482,7 @@ export function TaskFormDialog({
               )}
             />
 
-            <DialogFooter className="gap-2 sm:gap-0">
+            <DialogFooter className="gap-2 sm:gap-2 border-t border-border pt-4">
               {isEdit && (
                 <Button
                   type="button"

@@ -51,7 +51,7 @@ export function MultiUserSelect({
           role="combobox"
           aria-expanded={open}
           data-testid={testId}
-          className="w-full justify-between font-normal h-auto min-h-9 py-1.5"
+          className="w-full justify-between font-normal h-auto min-h-9 py-1.5 bg-card"
         >
           <div className="flex flex-wrap gap-1 flex-1">
             {selectedUsers.length === 0 ? (
@@ -61,7 +61,7 @@ export function MultiUserSelect({
                 <Badge
                   key={u.id}
                   variant="secondary"
-                  className="gap-1 font-normal"
+                  className="gap-1 font-sans text-xs normal-case tracking-normal font-medium"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {u.displayName}
@@ -69,7 +69,7 @@ export function MultiUserSelect({
                     role="button"
                     tabIndex={-1}
                     onClick={(e) => { e.stopPropagation(); toggle(u.id); }}
-                    className="rounded-full hover:bg-muted-foreground/20"
+                    className="rounded-[2px] hover:bg-muted-foreground/20"
                   >
                     <X className="w-3 h-3" />
                   </span>

@@ -91,14 +91,14 @@ function getDueDateBucket(task: Task): DateBucket {
 // ── Bucket header styles ─────────────────────────────────────────────────────
 
 const BUCKET_STYLES: Record<DateBucket, string> = {
-  "Overdue":         "text-red-600 dark:text-red-400",
-  "This week":       "text-blue-600 dark:text-blue-400",
-  "This month":      "text-muted-foreground",
-  "Next month":      "text-muted-foreground",
-  "Later this year": "text-muted-foreground",
-  "Next year":       "text-muted-foreground",
-  "Further out":     "text-muted-foreground",
-  "No due date":     "text-muted-foreground/60",
+  "Overdue":         "text-[#d63f56] dark:text-[#eb6b7e] border-[#eb6b7e]/50",
+  "This week":       "text-blue-600 dark:text-blue-400 border-blue-400/50",
+  "This month":      "text-muted-foreground border-border/70",
+  "Next month":      "text-muted-foreground border-border/70",
+  "Later this year": "text-muted-foreground border-border/70",
+  "Next year":       "text-muted-foreground border-border/70",
+  "Further out":     "text-muted-foreground border-border/70",
+  "No due date":     "text-muted-foreground/70 border-border/60",
 };
 
 // ── Component ────────────────────────────────────────────────────────────────
@@ -183,44 +183,51 @@ export default function MyTasksPage() {
 
       <div className="flex-1 flex flex-col min-w-0">
         {/* ── Header ── */}
-        <header data-testid="page-header" className="border-b px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 shrink-0 min-w-0">
+        <header data-testid="page-header" className="editorial-header px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 shrink-0 min-w-0">
           <div data-testid="header-title-group" className="flex min-w-0 flex-1 items-center gap-3">
             {!sidebarOpen && (
               <button
                 data-testid="button-open-sidebar"
                 onClick={() => setSidebarOpen(true)}
-                className="p-2 rounded-lg hover:bg-muted transition-colors"
+                className="p-2 rounded-[2px] border border-border bg-card hover:border-brand transition-colors shrink-0"
                 title="Open sidebar"
               >
                 <PanelLeft className="w-4 h-4" />
               </button>
             )}
-            <UserCheck className="w-5 h-5 text-primary" />
-            <h1 className="min-w-0 break-words font-semibold text-lg">{viewLabel}</h1>
+            <UserCheck className="w-5 h-5 text-brand shrink-0" />
+            <div className="min-w-0">
+              <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-brand leading-none mb-0.5">
+                ProMazo / Personal Queue
+              </div>
+              <h1 className="min-w-0 break-words font-display font-bold uppercase tracking-[-0.015em] text-2xl sm:text-3xl leading-none">
+                {viewLabel}<span className="text-brand">.</span>
+              </h1>
+            </div>
           </div>
-          <div data-testid="header-account-group" className="ml-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-1 sm:gap-2">
-            <span className="hidden sm:inline min-w-0 max-w-40 break-words text-right text-sm text-muted-foreground mr-1">{user?.displayName}</span>
-            <button aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"} onClick={toggleTheme} className="shrink-0 p-2 rounded-lg hover:bg-muted transition-colors">
+          <div data-testid="header-account-group" className="ml-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+            <span className="hidden sm:inline min-w-0 max-w-40 break-words text-right font-mono text-xs uppercase tracking-[0.04em] text-muted-foreground mr-1">{user?.displayName}</span>
+            <button aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"} onClick={toggleTheme} className="shrink-0 p-2 rounded-[2px] border border-border bg-card hover:border-brand transition-colors">
               {theme === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
             </button>
             <Link href="/history">
-              <button className="p-2 rounded-lg hover:bg-muted transition-colors" title="Chat history">
+              <button className="p-2 rounded-[2px] border border-border bg-card hover:border-brand transition-colors" title="Chat history">
                 <BookOpen className="w-4 h-4" />
               </button>
             </Link>
-              <Link href="/settings">
-                <button className="p-2 rounded-lg hover:bg-muted transition-colors" title="Settings">
-                  <Settings className="w-4 h-4" />
-                </button>
-              </Link>
+            <Link href="/settings">
+              <button className="p-2 rounded-[2px] border border-border bg-card hover:border-brand transition-colors" title="Settings">
+                <Settings className="w-4 h-4" />
+              </button>
+            </Link>
             <Link href="/">
-              <button className="p-2 rounded-lg hover:bg-muted transition-colors" title="AI Assistant">
+              <button className="p-2 rounded-[2px] border border-border bg-card hover:border-brand transition-colors" title="AI Assistant">
                 <Zap className="w-4 h-4" />
               </button>
             </Link>
             <button
               onClick={async () => { await logout(); setLocation("/auth"); }}
-              className="p-2 rounded-lg hover:bg-muted transition-colors"
+              className="p-2 rounded-[2px] border border-border bg-card hover:border-brand transition-colors"
               title="Logout"
             >
               <LogOut className="w-4 h-4" />
@@ -230,8 +237,10 @@ export default function MyTasksPage() {
         </header>
 
         {/* ── Toolbar ── */}
-        <div className="px-6 py-3 border-b flex items-center gap-3 shrink-0 flex-wrap">
-          <span className="text-sm font-medium text-muted-foreground shrink-0">Filter by person</span>
+        <div className="px-4 sm:px-6 py-2.5 border-b border-border bg-card/70 flex items-center gap-2.5 shrink-0 flex-wrap">
+          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground shrink-0">
+            Filter by person
+          </span>
           <Select value={filterUserId} onValueChange={setFilterUserId}>
             <SelectTrigger className="h-8 text-sm w-52" data-testid="select-person-filter">
               <SelectValue />
@@ -278,7 +287,7 @@ export default function MyTasksPage() {
           />
 
           {!isLoading && (
-            <span className="text-sm text-muted-foreground shrink-0">
+            <span className="rounded-[2px] border border-border bg-card px-2 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.04em] text-muted-foreground shrink-0">
               {viewTasks.length} task{viewTasks.length !== 1 ? "s" : ""}
             </span>
           )}
@@ -287,13 +296,13 @@ export default function MyTasksPage() {
         {/* ── Board + detail panel ── */}
         <div className="flex-1 flex overflow-hidden">
           {/* Kanban board */}
-          <div className="flex-1 overflow-auto p-6">
+          <div className="flex-1 overflow-auto p-4 sm:p-6">
             {isLoading ? (
               <div className="flex items-center justify-center h-40">
                 <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
               </div>
             ) : (
-              <div className="flex gap-4 min-w-[600px] items-start h-full">
+              <div className="flex gap-3.5 min-w-[600px] items-start h-full">
                 {STATUSES.map(status => {
                   const Icon = status.icon;
                   const isOver = dragOverColumn === status.value;
@@ -304,8 +313,8 @@ export default function MyTasksPage() {
                     <div
                       key={status.value}
                       data-testid={`column-${status.value}`}
-                      className={`flex-1 min-w-0 flex flex-col rounded-xl border-2 transition-colors ${status.columnBg} ${
-                        isOver ? "border-primary/60 shadow-md" : status.columnBorder
+                      className={`flex-1 min-w-0 flex flex-col rounded-[2px] border transition-colors ${status.columnBg} ${
+                        isOver ? "border-brand bg-primary/10" : status.columnBorder
                       }`}
                       onDragOver={e => { e.preventDefault(); setDragOverColumn(status.value); }}
                       onDragLeave={e => {
@@ -321,31 +330,31 @@ export default function MyTasksPage() {
                       }}
                     >
                       {/* Column header */}
-                      <div className="px-4 pt-4 pb-3 flex items-center gap-2 shrink-0">
-                        <Icon className={`w-4 h-4 ${status.headerColor}`} />
-                        <span className={`text-sm font-semibold ${status.headerColor}`}>{status.label}</span>
-                        <span className="ml-auto text-xs text-muted-foreground bg-white/60 dark:bg-black/20 rounded-full px-2 py-0.5 font-medium">
+                      <div className="px-3 py-2.5 border-b border-border/60 flex items-center gap-2 shrink-0">
+                        <Icon className={`w-3.5 h-3.5 shrink-0 ${status.headerColor}`} />
+                        <span className={`font-mono text-[11px] font-semibold uppercase tracking-[0.05em] ${status.headerColor}`}>
+                          {status.label}
+                        </span>
+                        <span className="ml-auto rounded-[2px] border border-border bg-card px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-muted-foreground">
                           {totalCount}
                         </span>
                       </div>
 
                       {/* Grouped cards */}
-                      <div className="flex flex-col px-3 pb-4 min-h-[120px] gap-0 overflow-y-auto">
+                      <div className="flex flex-col p-2.5 min-h-[140px] gap-2 overflow-y-auto">
                         {groups.length === 0 ? (
-                          <div className={`border-2 border-dashed rounded-lg p-4 text-center text-xs text-muted-foreground/60 transition-colors ${
-                            isOver ? "border-primary/40 bg-primary/5" : "border-transparent"
+                          <div className={`border border-dashed rounded-[2px] p-5 text-center font-mono text-[11px] uppercase tracking-[0.05em] text-muted-foreground/70 transition-colors ${
+                            isOver ? "border-brand bg-primary/10 text-brand" : "border-border/70"
                           }`}>
                             {isMe ? "No tasks" : `No tasks for ${filterUser?.displayName ?? "this person"}`}
                           </div>
                         ) : (
                           groups.map(({ bucket, tasks: bucketTasks }) => (
-                            <div key={bucket} className="mb-1">
+                            <div key={bucket} className="rounded-[2px] border border-border/60 bg-background/40 p-2">
                               {/* Bucket label */}
-                              <div className={`text-[10px] font-semibold uppercase tracking-wide px-1 pt-3 pb-1 first:pt-0 ${BUCKET_STYLES[bucket]}`}>
-                                {bucket}
-                                <span className="ml-1.5 font-normal normal-case tracking-normal opacity-70">
-                                  · {bucketTasks.length}
-                                </span>
+                              <div className={`flex items-center justify-between font-mono text-[10px] font-semibold uppercase tracking-[0.06em] border-b pb-1.5 mb-2 ${BUCKET_STYLES[bucket]}`}>
+                                <span>{bucket}</span>
+                                <span className="tabular-nums opacity-80">{bucketTasks.length}</span>
                               </div>
                               {/* Cards */}
                               <div className="flex flex-col gap-2">
@@ -356,7 +365,7 @@ export default function MyTasksPage() {
                                     users={users}
                                     milestones={milestones}
                                     projects={projects}
-                                     sprints={sprints}
+                                    sprints={sprints}
                                     onClick={() => setEditTask(task)}
                                     onDragStart={e => {
                                       e.dataTransfer.setData("taskId", String(task.id));

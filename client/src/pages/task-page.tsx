@@ -227,12 +227,12 @@ export default function TaskPage() {
   const sprint = sprints.find(item => item.id === form.watch("sprintId"));
 
   return (
-    <div className="min-h-screen bg-muted/20" data-testid="task-page">
-      <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur">
+    <div className="min-h-screen bg-background" data-testid="task-page">
+      <header className="sticky top-0 z-20 editorial-header">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
           <button
             onClick={() => setLocation(getReturnPath())}
-            className="inline-flex min-w-0 items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+            className="inline-flex min-w-0 items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground hover:text-brand transition-colors"
             data-testid="button-close-task-page"
           >
             <ArrowLeft className="w-4 h-4 shrink-0" />
@@ -240,7 +240,7 @@ export default function TaskPage() {
           </button>
           <div className="flex items-center gap-2">
             {task.isArchived && (
-              <span className="text-xs rounded-full bg-muted px-2.5 py-1 text-muted-foreground">
+              <span className="rounded-[2px] border border-border bg-secondary px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.04em] text-muted-foreground">
                 Archived
               </span>
             )}
@@ -279,12 +279,12 @@ export default function TaskPage() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
         <Form {...form}>
           <form id="task-page-form" onSubmit={form.handleSubmit(values => updateMutation.mutate(values))}>
-            <div className="max-w-4xl">
+            <div className="max-w-4xl border-b border-border pb-6">
               <p
-                className="mb-2 text-sm font-semibold text-muted-foreground"
+                className="mb-2 font-mono text-xs font-semibold uppercase tracking-[0.08em] text-brand"
                 data-testid="text-task-page-id"
               >
                 Task #{task.id}
@@ -299,7 +299,7 @@ export default function TaskPage() {
                       <Input
                         {...field}
                         aria-label="Task title"
-                        className="h-auto border-0 bg-transparent px-0 py-1 text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight shadow-none focus-visible:ring-0 break-words"
+                        className="h-auto border-0 bg-transparent px-0 py-1 font-display text-4xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-[-0.015em] leading-[0.95] shadow-none focus-visible:ring-0 break-words"
                         data-testid="input-task-page-title"
                       />
                     </FormControl>
@@ -318,7 +318,7 @@ export default function TaskPage() {
                       onValueChange={value => { if (value) field.onChange(value === "backlog" ? null : Number(value)); }}
                     >
                       <FormControl>
-                        <SelectTrigger className="h-8 w-auto min-w-32 border-0 bg-transparent px-0 text-base font-medium text-fuchsia-700 shadow-none focus:ring-0 dark:text-fuchsia-300">
+                        <SelectTrigger className="h-8 w-auto min-w-32 border-0 bg-transparent px-0 font-mono text-xs font-semibold uppercase tracking-[0.06em] text-brand shadow-none focus:ring-0">
                           <SelectValue>{sprint ? `Sprint ${sprint.number}` : "Backlog"}</SelectValue>
                         </SelectTrigger>
                       </FormControl>
@@ -334,14 +334,14 @@ export default function TaskPage() {
               />
             </div>
 
-            <section className="mt-8 rounded-xl border bg-card p-4 sm:p-5">
+            <section className="mt-6 rounded-[2px] border border-border bg-card p-4 sm:p-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <FormField
                   control={form.control}
                   name="status"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Status</FormLabel>
+                      <FormLabel className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">Status</FormLabel>
                       <Select value={field.value} onValueChange={field.onChange}>
                         <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
                         <SelectContent>
@@ -358,7 +358,7 @@ export default function TaskPage() {
                   name="projectId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Project</FormLabel>
+                      <FormLabel className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">Project</FormLabel>
                       <Select
                         value={field.value == null ? "none" : String(field.value)}
                         onValueChange={value => {
@@ -385,7 +385,7 @@ export default function TaskPage() {
                   name="milestoneId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Milestone</FormLabel>
+                      <FormLabel className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">Milestone</FormLabel>
                       <Select
                         disabled={watchProjectId == null}
                         value={field.value == null ? "none" : String(field.value)}
@@ -408,7 +408,7 @@ export default function TaskPage() {
                   name="assigneeIds"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Assignees</FormLabel>
+                      <FormLabel className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">Assignees</FormLabel>
                       <FormControl>
                         <MultiUserSelect users={users} value={field.value ?? []} onChange={field.onChange} />
                       </FormControl>
@@ -420,7 +420,7 @@ export default function TaskPage() {
                   name="dueDate"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Due date</FormLabel>
+                      <FormLabel className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">Due date</FormLabel>
                       <FormControl>
                         <div className="relative">
                           <CalendarDays className="absolute left-3 top-2.5 w-4 h-4 text-muted-foreground pointer-events-none" />
@@ -440,7 +440,7 @@ export default function TaskPage() {
                   name="size"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Size</FormLabel>
+                      <FormLabel className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">Size</FormLabel>
                       <Select
                         value={field.value ?? "none"}
                         onValueChange={value => field.onChange(value === "none" ? null : value)}
@@ -456,15 +456,15 @@ export default function TaskPage() {
                 />
               </div>
 
-              <div className="mt-4 pt-4 border-t space-y-3">
+              <div className="mt-4 pt-4 border-t border-border space-y-3">
                 <FormField
                   control={form.control}
                   name="isBlocked"
                   render={({ field }) => (
-                    <FormItem className="flex items-center justify-between gap-4">
+                    <FormItem className={`flex items-center justify-between gap-4 rounded-[2px] border px-3 py-2.5 ${field.value ? "border-[#eb6b7e] bg-[#eb6b7e]/10" : "border-border bg-background/40"}`}>
                       <div className="flex items-center gap-2">
-                        <AlertTriangle className={`w-4 h-4 ${field.value ? "text-red-500" : "text-muted-foreground"}`} />
-                        <FormLabel className="!mt-0">Blocked</FormLabel>
+                        <AlertTriangle className={`w-4 h-4 ${field.value ? "text-[#eb6b7e]" : "text-muted-foreground"}`} />
+                        <FormLabel className="!mt-0 font-mono text-[11px] font-semibold uppercase tracking-[0.05em]">Blocked</FormLabel>
                       </div>
                       <FormControl>
                         <Switch checked={field.value ?? false} onCheckedChange={field.onChange} />
@@ -478,7 +478,7 @@ export default function TaskPage() {
                     name="blockedReason"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Blocked reason</FormLabel>
+                        <FormLabel className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">Blocked reason</FormLabel>
                         <FormControl><Input {...field} placeholder="What is blocking this task?" /></FormControl>
                         <FormMessage />
                       </FormItem>
@@ -490,7 +490,7 @@ export default function TaskPage() {
 
             <section className="mt-8">
               <div className="flex items-center justify-between gap-3 mb-3">
-                <h2 className="text-lg font-semibold">Description</h2>
+                <h2 className="font-display text-2xl font-bold uppercase tracking-[-0.015em]">Description</h2>
                 {!editingDescription ? (
                   <Button type="button" variant="ghost" size="sm" onClick={() => setEditingDescription(true)}>
                     <Pencil className="w-4 h-4 mr-1.5" />
@@ -520,7 +520,7 @@ export default function TaskPage() {
                     {editingDescription ? (
                       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                         <div>
-                          <p className="text-xs font-medium text-muted-foreground mb-2">Markdown</p>
+                          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground mb-2">Markdown</p>
                           <FormControl>
                             <Textarea
                               {...field}
@@ -532,7 +532,7 @@ export default function TaskPage() {
                           </FormControl>
                         </div>
                         <div className="min-w-0">
-                          <p className="text-xs font-medium text-muted-foreground mb-2">Live preview</p>
+                          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground mb-2">Live preview</p>
                           <MarkdownDocument value={watchedDescription} emptyLabel="Your preview will appear here." />
                         </div>
                       </div>
@@ -566,7 +566,7 @@ export default function TaskPage() {
 function MarkdownDocument({ value, emptyLabel }: { value: string; emptyLabel: string }) {
   return (
     <article
-      className="min-h-48 rounded-xl border bg-card px-5 py-5 sm:px-8 sm:py-7 overflow-hidden
+      className="min-h-48 rounded-[2px] border border-border bg-card px-5 py-5 sm:px-8 sm:py-7 overflow-hidden
         prose prose-slate dark:prose-invert max-w-none
         prose-headings:scroll-mt-20 prose-headings:break-words
         prose-p:leading-7 prose-p:break-words
