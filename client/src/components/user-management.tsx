@@ -165,24 +165,24 @@ export default function UserManagement() {
   }
 
   return (
-    <section className="border rounded-lg bg-card overflow-hidden" aria-labelledby="user-management-title">
-      <div className="px-5 py-4 border-b bg-muted/20 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <section className="border border-border rounded-[2px] bg-card overflow-hidden" aria-labelledby="user-management-title">
+      <div className="px-5 py-4 border-b border-border bg-muted/20 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
-          <div className="mt-0.5 rounded-md bg-primary/10 p-2 text-primary">
+          <div className="mt-0.5 rounded-[2px] border border-primary/30 bg-primary/10 p-2 text-brand">
             <Shield className="w-4 h-4" aria-hidden="true" />
           </div>
           <div>
-            <h2 id="user-management-title" className="font-semibold">User management</h2>
+            <h2 id="user-management-title" className="font-display text-lg font-bold uppercase tracking-tight">User management</h2>
             <p className="text-sm text-muted-foreground mt-0.5">Manage workspace access and administrator privileges.</p>
           </div>
         </div>
-        <span className="text-xs font-medium text-muted-foreground">
+        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
           {users ? `${users.length} ${users.length === 1 ? "member" : "members"}` : "Workspace members"}
         </span>
       </div>
 
       {actionMutation.isError && (
-        <div role="alert" className="mx-5 mt-4 flex gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+        <div role="alert" className="mx-5 mt-4 flex gap-2 rounded-[2px] border border-[#eb6b7e] bg-[#eb6b7e]/10 p-3 text-sm text-destructive">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
           <span>{actionMutation.error instanceof Error ? actionMutation.error.message : "The user update failed. Please try again."}</span>
         </div>
@@ -190,8 +190,8 @@ export default function UserManagement() {
 
       {isLoading ? (
         <div className="p-5 space-y-3" aria-label="Loading users" role="status">
-          <div className="h-14 rounded-md bg-muted/60 animate-pulse" />
-          <div className="h-14 rounded-md bg-muted/60 animate-pulse" />
+          <div className="h-14 rounded-[2px] bg-muted/60 animate-pulse" />
+          <div className="h-14 rounded-[2px] bg-muted/60 animate-pulse" />
           <div className="sr-only">Loading workspace members</div>
         </div>
       ) : isError ? (
@@ -203,9 +203,9 @@ export default function UserManagement() {
             type="button"
             onClick={() => refetch()}
             disabled={isFetching}
-            className="mt-4 inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm hover:bg-muted disabled:opacity-50"
+            className="mt-4 inline-flex items-center gap-2 rounded-[2px] border border-border px-3 py-2 font-mono text-xs font-bold uppercase tracking-[0.06em] hover:bg-muted disabled:opacity-50"
           >
-            <RefreshCw className={`w-4 h-4 ${isFetching ? "animate-spin" : ""}`} aria-hidden="true" />
+            <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? "animate-spin" : ""}`} aria-hidden="true" />
             Retry
           </button>
         </div>
@@ -216,7 +216,7 @@ export default function UserManagement() {
           <p className="text-sm text-muted-foreground mt-1">Workspace users will appear here.</p>
         </div>
       ) : (
-        <div className="divide-y">
+        <div className="divide-y divide-border">
           {users?.map((managedUser) => {
             const isSelf = managedUser.id === currentUser?.id;
             const lastActiveAdmin = managedUser.isActive && managedUser.role === "admin" && activeAdminCount <= 1;
@@ -228,38 +228,38 @@ export default function UserManagement() {
                 className="px-5 py-4 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className={`h-10 w-10 rounded-full flex items-center justify-center shrink-0 ${managedUser.isActive ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>
-                    <span className="text-sm font-semibold" aria-hidden="true">
+                  <div className={`h-9 w-9 rounded-[2px] border flex items-center justify-center shrink-0 font-mono text-xs font-bold ${managedUser.isActive ? "border-primary/30 bg-primary/10 text-brand" : "border-border bg-muted text-muted-foreground"}`}>
+                    <span aria-hidden="true">
                       {(managedUser.displayName || managedUser.email).slice(0, 1).toUpperCase()}
                     </span>
                   </div>
                   <div className="min-w-0">
                     <p className="font-medium text-sm truncate">
                       {managedUser.displayName}
-                      {isSelf && <span className="ml-2 text-xs font-normal text-muted-foreground">(you)</span>}
+                      {isSelf && <span className="ml-2 font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">(you)</span>}
                     </p>
-                    <p className="text-sm text-muted-foreground truncate">{managedUser.email}</p>
+                    <p className="font-mono text-xs text-muted-foreground truncate">{managedUser.email}</p>
                   </div>
                 </div>
 
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:justify-end">
                   <div className="flex items-center gap-2">
                     {managedUser.role === "admin" ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
-                        <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" /> Admin
+                      <span className="inline-flex items-center gap-1 rounded-[2px] border border-primary/30 bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.06em] text-brand">
+                        <ShieldCheck className="w-3 h-3" aria-hidden="true" /> Admin
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                        <UserRound className="w-3.5 h-3.5" aria-hidden="true" /> User
+                      <span className="inline-flex items-center gap-1 rounded-[2px] border border-border bg-muted px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
+                        <UserRound className="w-3 h-3" aria-hidden="true" /> User
                       </span>
                     )}
-                    <span className={`inline-flex items-center gap-1 text-xs font-medium ${managedUser.isActive ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}`}>
-                      <span className={`h-1.5 w-1.5 rounded-full ${managedUser.isActive ? "bg-emerald-600 dark:bg-emerald-400" : "bg-muted-foreground/50"}`} />
+                    <span className={`inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-[0.06em] ${managedUser.isActive ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}`}>
+                      <span className={`h-1.5 w-1.5 rounded-[1px] ${managedUser.isActive ? "bg-emerald-600 dark:bg-emerald-400" : "bg-muted-foreground/50"}`} />
                       {managedUser.isActive ? "Active" : "Inactive"}
                     </span>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
                       data-testid={`button-reset-password-${managedUser.id}`}
@@ -268,9 +268,9 @@ export default function UserManagement() {
                       aria-describedby={!managedUser.isActive ? `inactive-reset-${managedUser.id}` : undefined}
                       onClick={() => openResetConfirmation(managedUser)}
                       disabled={!managedUser.isActive || actionMutation.isPending || resetPasswordMutation.isPending}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-xs font-medium hover:bg-muted disabled:opacity-50"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-[2px] border border-border px-2.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.06em] hover:bg-muted disabled:opacity-50"
                     >
-                      <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
+                      <KeyRound className="w-3 h-3" aria-hidden="true" />
                       Reset password
                     </button>
                     {managedUser.role === "user" ? (
@@ -280,9 +280,9 @@ export default function UserManagement() {
                         aria-label={`Promote ${managedUser.displayName} to admin`}
                         onClick={() => runAction(managedUser, "promote")}
                         disabled={!managedUser.isActive || actionMutation.isPending || resetPasswordMutation.isPending}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-xs font-medium hover:bg-muted disabled:opacity-50"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-[2px] border border-border px-2.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.06em] hover:bg-muted disabled:opacity-50"
                       >
-                        {rowBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />}
+                        {rowBusy ? <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" /> : <ShieldCheck className="w-3 h-3" aria-hidden="true" />}
                         Promote
                       </button>
                     ) : (
@@ -294,9 +294,9 @@ export default function UserManagement() {
                         aria-describedby={lastActiveAdmin ? `last-admin-${managedUser.id}` : undefined}
                         onClick={() => runAction(managedUser, "demote")}
                         disabled={lastActiveAdmin || actionMutation.isPending || resetPasswordMutation.isPending}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-xs font-medium hover:bg-muted disabled:opacity-50"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-[2px] border border-border px-2.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.06em] hover:bg-muted disabled:opacity-50"
                       >
-                        {rowBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <UserRoundX className="w-3.5 h-3.5" aria-hidden="true" />}
+                        {rowBusy ? <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" /> : <UserRoundX className="w-3 h-3" aria-hidden="true" />}
                         Demote
                       </button>
                     )}
@@ -309,9 +309,9 @@ export default function UserManagement() {
                         aria-describedby={lastActiveAdmin ? `last-admin-${managedUser.id}` : undefined}
                         onClick={() => runAction(managedUser, "deactivate")}
                         disabled={lastActiveAdmin || actionMutation.isPending || resetPasswordMutation.isPending}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-md border border-destructive/30 px-3 py-2 text-xs font-medium text-destructive hover:bg-destructive/5 disabled:opacity-50"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-[2px] border border-[#eb6b7e]/40 px-2.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.06em] text-destructive hover:bg-[#eb6b7e]/10 disabled:opacity-50"
                       >
-                        {rowBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <UserRoundX className="w-3.5 h-3.5" aria-hidden="true" />}
+                        {rowBusy ? <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" /> : <UserRoundX className="w-3 h-3" aria-hidden="true" />}
                         Deactivate
                       </button>
                     ) : (
@@ -321,9 +321,9 @@ export default function UserManagement() {
                         aria-label={`Reactivate ${managedUser.displayName}`}
                         onClick={() => runAction(managedUser, "reactivate")}
                         disabled={actionMutation.isPending || resetPasswordMutation.isPending}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-xs font-medium hover:bg-muted disabled:opacity-50"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-[2px] border border-border px-2.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.06em] hover:bg-muted disabled:opacity-50"
                       >
-                        {rowBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" aria-hidden="true" />}
+                        {rowBusy ? <Loader2 className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" aria-hidden="true" />}
                         Reactivate
                       </button>
                     )}
@@ -366,7 +366,7 @@ export default function UserManagement() {
             </p>
           </div>
           {resetPasswordMutation.isError && (
-            <div role="alert" className="flex gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+            <div role="alert" className="flex gap-2 rounded-[2px] border border-[#eb6b7e] bg-[#eb6b7e]/10 p-3 text-sm text-destructive">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
               <span>
                 {resetPasswordMutation.error instanceof Error
@@ -426,7 +426,7 @@ export default function UserManagement() {
                 aria-label="Temporary password"
                 data-testid="input-temporary-password"
                 onFocus={(event) => event.target.select()}
-                className="flex-1 rounded-md border border-input bg-muted/40 px-3 py-2 font-mono text-sm tracking-wide text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                className="flex-1 rounded-[2px] border border-input bg-muted/40 px-3 py-2 font-mono text-sm tracking-wide text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               />
               <Button
                 type="button"

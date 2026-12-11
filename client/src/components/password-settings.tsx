@@ -86,16 +86,16 @@ export function PasswordSettings() {
 
   return (
     <section aria-labelledby={`${id}-heading`} className="mt-8">
-      <h2 id={`${id}-heading`} className="mb-3 text-sm font-medium">
+      <h2 id={`${id}-heading`} className="mb-3 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
         Password
       </h2>
-      <div className="rounded-lg border bg-card p-5 text-card-foreground sm:p-6">
+      <div className="rounded-[2px] border border-border bg-card p-5 text-card-foreground sm:p-6">
         <div className="flex items-start gap-4">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] border border-primary/30 bg-primary/10 text-brand">
             <LockKeyhole className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className="font-semibold">Account security</h3>
+            <h3 className="font-display text-lg font-bold uppercase tracking-tight">Account security</h3>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
               Change your password to keep your personal account secure.
             </p>
@@ -118,7 +118,7 @@ export function PasswordSettings() {
         {expanded && (
           <form
             id={`${id}-form`}
-            className="mt-5 space-y-4 border-t pt-5"
+            className="mt-5 space-y-4 border-t border-border pt-5"
             onSubmit={handleSubmit}
             noValidate
             aria-busy={pending}

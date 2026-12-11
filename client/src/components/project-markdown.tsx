@@ -6,7 +6,7 @@ import { Markdown as ReactMarkdown } from "./markdown";
  */
 export function ProjectMarkdown({ children, className = "" }: { children: string; className?: string }) {
   return (
-    <article className={`project-markdown prose prose-slate max-w-none break-words dark:prose-invert [&_a]:break-all [&_code]:break-words [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto ${className}`}>
+    <article className={`project-markdown prose prose-sm max-w-none break-words dark:prose-invert prose-headings:font-display prose-headings:uppercase prose-headings:tracking-tight [&_a]:break-all [&_code]:break-words [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto ${className}`}>
       <ReactMarkdown>{children}</ReactMarkdown>
     </article>
   );

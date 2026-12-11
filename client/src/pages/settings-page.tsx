@@ -11,7 +11,7 @@ export default function SettingsPage() {
   const { user } = useAuth();
 
   return (
-    <div className="flex min-h-[100dvh] bg-background">
+    <div className="flex min-h-[100dvh] bg-transparent">
       {open && (
         <button
           type="button"
@@ -30,7 +30,7 @@ export default function SettingsPage() {
         <AppSidebar open={open} onToggle={setOpen} activePage="settings" />
       </div>
       <div className="min-w-0 flex-1">
-        <header className="flex min-h-16 flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:px-6">
+        <header className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-border bg-card/95 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <Button
               type="button"
@@ -44,13 +44,13 @@ export default function SettingsPage() {
             >
               <PanelLeft className="h-4 w-4" aria-hidden="true" />
             </Button>
-            <span className="flex items-center gap-2 text-sm font-semibold">
-              <Settings className="h-4 w-4 text-primary" aria-hidden="true" />
+            <span className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.1em]">
+              <Settings className="h-4 w-4 text-brand" aria-hidden="true" />
               Settings
             </span>
           </div>
           {user?.displayName && (
-            <span className="min-w-0 break-words text-xs text-muted-foreground">
+            <span className="min-w-0 break-words font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">
               Personal settings · {user.displayName}
             </span>
           )}
@@ -59,41 +59,44 @@ export default function SettingsPage() {
         <main className="mx-auto w-full max-w-4xl px-4 py-7 sm:px-8 sm:py-10">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-sm text-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="inline-flex items-center gap-2 rounded-[2px] font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             data-testid="link-settings-home"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Back to home
           </Link>
 
-          <div className="mb-8 mt-7">
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Settings</h1>
+          <div className="mb-8 mt-6">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-brand">ProMazo / Account</p>
+            <h1 className="mt-1 font-display text-3xl font-bold uppercase tracking-tight sm:text-4xl">
+              Settings<span className="text-brand" aria-hidden="true">.</span>
+            </h1>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
               Manage your account and personal assistant connections to ProMazo.
             </p>
           </div>
 
           <section aria-labelledby="personal-settings-heading">
-            <h2 id="personal-settings-heading" className="mb-3 text-sm font-medium">
+            <h2 id="personal-settings-heading" className="mb-3 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
               Personal access
             </h2>
             <Link
               href="/connections"
-              className="group flex items-start gap-4 rounded-lg border bg-card p-5 text-card-foreground hover:border-primary/40 hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:p-6"
+              className="group flex items-start gap-4 rounded-[2px] border border-border border-l-[3px] border-l-brand bg-card p-5 text-card-foreground hover:border-primary/40 hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:p-6"
               data-testid="link-settings-connections"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] border border-primary/30 bg-primary/10 text-brand">
                 <Plug className="h-5 w-5" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
-                <h3 className="font-semibold">Connections</h3>
+                <h3 className="font-display text-lg font-bold uppercase tracking-tight">Connections</h3>
                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                   Connect your personal AI assistant and manage its access to ProMazo.
                   Review the permissions you grant and revoke access when you no longer need it.
                 </p>
-                <span className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-primary">
+                <span className="mt-3 inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.06em] text-brand">
                   Manage connections
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
               </div>
             </Link>
@@ -103,25 +106,25 @@ export default function SettingsPage() {
 
           {user?.role === "admin" && (
             <section aria-labelledby="administration-heading" className="mt-8">
-              <h2 id="administration-heading" className="mb-3 text-sm font-medium">
+              <h2 id="administration-heading" className="mb-3 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
                 Administration
               </h2>
               <Link
                 href="/admin"
-                className="group flex items-start gap-4 rounded-lg border bg-card p-5 text-card-foreground hover:border-primary/40 hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:p-6"
+                className="group flex items-start gap-4 rounded-[2px] border border-border bg-card p-5 text-card-foreground hover:border-primary/40 hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:p-6"
                 data-testid="link-settings-admin"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] border border-border bg-muted text-muted-foreground">
                   <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h3 className="font-semibold">Administrative settings</h3>
+                  <h3 className="font-display text-lg font-bold uppercase tracking-tight">Administrative settings</h3>
                   <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                     Manage organization-wide settings and administration. These controls are available only to administrators.
                   </p>
-                  <span className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-primary">
+                  <span className="mt-3 inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.06em] text-brand">
                     Open administrative settings
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                 </div>
               </Link>
