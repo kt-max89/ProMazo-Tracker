@@ -9,6 +9,10 @@
     "db:reflections": "NODE_ENV=development tsx scripts/apply-reflection-schema.ts",
     "test:reflections-browser": "tsx tests/reflections.browser.ts",
     "dev": "NODE_ENV=development tsx server/index.ts",
+    "local": "tsx scripts/local/run.ts",
+    "local:setup": "tsx scripts/local/setup.ts",
+    "local:reset": "tsx scripts/local/reset.ts",
+    "local:test": "tsx scripts/local/test.ts",
     "build": "tsx script/build.ts",
     "start": "NODE_ENV=production node dist/index.cjs",
     "check": "tsc",
@@ -23,7 +27,8 @@
     "db:sprint-plans": "NODE_ENV=development tsx scripts/apply-sprint-plan-schema.ts",
     "test:sprint-plans-browser": "tsx tests/sprint-plans.browser.ts",
     "db:user-access": "NODE_ENV=development tsx scripts/apply-user-access-schema.ts",
-    "db:team-workspaces": "NODE_ENV=development tsx scripts/apply-team-workspace-schema.ts"
+    "db:team-workspaces": "NODE_ENV=development tsx scripts/apply-team-workspace-schema.ts",
+    "test:local-setup": "tsx tests/local-setup.smoke.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -118,6 +123,7 @@
     "@vitejs/plugin-react": "^4.7.0",
     "autoprefixer": "^10.4.20",
     "drizzle-kit": "^0.31.8",
+    "embedded-postgres": "16.16.0-beta.19",
     "esbuild": "^0.25.0",
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.17",

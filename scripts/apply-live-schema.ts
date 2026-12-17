@@ -1,7 +1,6 @@
 import { pool } from "../server/db";
-if (process.env.NODE_ENV !== "development" || !process.env.REPLIT_DEV_DOMAIN || process.env.REPLIT_DEPLOYMENT === "1") {
-  throw new Error("This schema command is restricted to the development database.");
-}
+import { assertDevelopmentDatabase } from "./developmentDatabaseGuard";
+assertDevelopmentDatabase();
 try {
   await pool.query(`CREATE TABLE IF NOT EXISTS live_revisions (
     domain text PRIMARY KEY, revision integer NOT NULL DEFAULT 0
