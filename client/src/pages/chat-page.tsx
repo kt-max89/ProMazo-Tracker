@@ -4,11 +4,12 @@ import { useAuth } from "@/lib/auth";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Send, FileText, BookOpen, LogOut, Zap, Settings, Loader2, Sun, Moon, PanelLeft, ListTodo, PlusCircle, X, ChevronLeft, ChevronRight, FolderKanban, Users } from "lucide-react";
-import { useLocation, Link } from "wouter";
+import { useLocation, useSearch, Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useTheme } from "@/components/theme-provider";
-import ReactMarkdown from "react-markdown";
+import { Markdown as ReactMarkdown } from "@/components/markdown";
 import { AppSidebar } from "@/components/app-sidebar";
+import { ChatModelPicker, useChatModel } from "@/components/chat-model-picker";
 import type { Sprint, TrackerSettings } from "@shared/schema";
 import { eligibleProposalUsers, legacyProposalAssignment, type AssignmentUser } from "@shared/proposalAssignments";
 import { ProposalAssigneeSelect } from "@/components/proposal-assignee-select";
@@ -69,7 +70,7 @@ type ValidatedProposal = {
 const TASK_SIZES = ["XXS", "XS", "S", "M", "L", "XL", "XXL"] as const;
 
 const fieldClass =
-  "w-full text-sm border border-input rounded-md px-3 py-2 bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50";
+  "w-full text-sm border border-input rounded-[2px] px-3 py-2 bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50";
 
 function ProposalModal({
   proposal,
@@ -101,7 +102,7 @@ function ProposalModal({
   users?.forEach(member => labels.current.set(member.id, member.displayName));
   useEffect(() => {
     void directory.refetch();
-  }, [user?.teamId]);
+  }, [user?.teamIds?.join(",")]);
   useEffect(() => {
     if (!users || directory.isFetching || directory.isError) return;
     if (editedTasks.every(draft => draft.assigneeIds !== undefined)) return;
@@ -164,30 +165,33 @@ function ProposalModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
       data-testid="proposal-modal"
     >
-      <div className="bg-background border rounded-2xl shadow-2xl w-full max-w-lg flex flex-col max-h-[90vh]">
+      <div className="bg-card border border-border rounded-[2px] w-full max-w-lg flex flex-col max-h-[90vh]">
 
         {/* ── Header ── */}
-        <div className="flex items-center justify-between px-6 py-4 border-b shrink-0">
-          <div className="flex items-center gap-2">
-            <PlusCircle className="w-4 h-4 text-primary shrink-0" />
-            <h2 className="font-semibold text-sm">
-              {total === 1 ? "Proposed Task" : `Proposed Tasks`}
-            </h2>
+        <div className="flex items-center justify-between px-6 py-4 border-b border-border shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <PlusCircle className="w-4 h-4 text-brand shrink-0" />
+            <div>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-brand">Task proposal</p>
+              <h2 className="font-display text-lg font-bold uppercase tracking-tight leading-tight">
+                {total === 1 ? "Proposed Task" : `Proposed Tasks`}
+              </h2>
+            </div>
           </div>
 
           <div className="flex items-center gap-1">
             {total > 1 && (
               <>
-                <span className="text-xs text-muted-foreground mr-1">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-[0.06em] border border-border bg-muted/50 px-1.5 py-0.5 rounded-[2px] text-muted-foreground mr-1 tabular-nums">
                   {currentIndex + 1} / {total}
                 </span>
                 <button
                   onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
                   disabled={currentIndex === 0 || isCreating}
-                  className="p-1 rounded hover:bg-muted transition-colors disabled:opacity-30"
+                  className="p-1.5 rounded-[2px] border border-border hover:bg-muted transition-colors disabled:opacity-30"
                   aria-label="Previous task"
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -195,7 +199,7 @@ function ProposalModal({
                 <button
                   onClick={() => setCurrentIndex((i) => Math.min(total - 1, i + 1))}
                   disabled={currentIndex === total - 1 || isCreating}
-                  className="p-1 rounded hover:bg-muted transition-colors disabled:opacity-30"
+                  className="p-1.5 rounded-[2px] border border-border hover:bg-muted transition-colors disabled:opacity-30"
                   aria-label="Next task"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -206,7 +210,7 @@ function ProposalModal({
               data-testid="button-close-proposal"
               onClick={onNotYet}
               disabled={isCreating}
-              className="p-1 rounded hover:bg-muted transition-colors ml-1 disabled:opacity-50"
+              className="p-1.5 rounded-[2px] border border-border hover:bg-muted transition-colors ml-1 disabled:opacity-50"
               aria-label="Close"
             >
               <X className="w-4 h-4 text-muted-foreground" />
@@ -219,7 +223,7 @@ function ProposalModal({
 
           {/* Title */}
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+            <label className="font-mono text-[10px] font-bold text-muted-foreground uppercase tracking-[0.08em]">
               Title <span className="text-destructive">*</span>
             </label>
             <input
@@ -234,7 +238,7 @@ function ProposalModal({
 
           {/* Description */}
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+            <label className="font-mono text-[10px] font-bold text-muted-foreground uppercase tracking-[0.08em]">
               Description
             </label>
             <textarea
@@ -251,7 +255,7 @@ function ProposalModal({
           {/* Project + Milestone */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Project</label>
+              <label className="font-mono text-[10px] font-bold text-muted-foreground uppercase tracking-[0.08em]">Project</label>
               <select
                 data-testid={`proposal-row-${currentIndex}-project`}
                 className={fieldClass}
@@ -266,7 +270,7 @@ function ProposalModal({
               </select>
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Milestone</label>
+              <label className="font-mono text-[10px] font-bold text-muted-foreground uppercase tracking-[0.08em]">Milestone</label>
               <select
                 data-testid={`proposal-row-${currentIndex}-milestone`}
                 className={fieldClass}
@@ -285,7 +289,7 @@ function ProposalModal({
           {/* Assignment + planning fields */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Assigned To</label>
+              <label className="font-mono text-[10px] font-bold text-muted-foreground uppercase tracking-[0.08em]">Assigned To</label>
               <ProposalAssigneeSelect
                 users={directory.isError ? [] : eligible}
                 selected={task.assigneeIds ?? []}
@@ -296,16 +300,16 @@ function ProposalModal({
                 testId={`proposal-row-${currentIndex}-assignee`}
               />
               <div className="text-xs space-y-1" aria-live="polite">
-                {directory.isFetching && <p>Loading current team members…</p>}
-                {directory.isError && <p role="alert">Could not load team members. Your selections are preserved. <button type="button" className="underline" onClick={() => { void directory.refetch(); }}>Retry</button></p>}
-                {users && !directory.isFetching && reviewer?.teamId == null && <p>You are not on a team. Join a team to assign people, or leave this task unassigned.</p>}
-                {assignmentWarnings[currentIndex] && <p>{assignmentWarnings[currentIndex]}</p>}
+                {directory.isFetching && <p className="text-muted-foreground">Loading current team members…</p>}
+                {directory.isError && <p role="alert" className="text-destructive">Could not load team members. Your selections are preserved. <button type="button" className="underline font-mono font-bold" onClick={() => { void directory.refetch(); }}>Retry</button></p>}
+                {users && !directory.isFetching && !(reviewer?.teamIds ?? (reviewer?.teamId == null ? [] : [reviewer.teamId])).length && <p className="text-muted-foreground">You are not on a team. Join a team to assign people, or leave this task unassigned.</p>}
+                {assignmentWarnings[currentIndex] && <p className="text-muted-foreground">{assignmentWarnings[currentIndex]}</p>}
                 {(task.assigneeIds ?? []).some(id => !eligibleIds.has(id)) && !directory.isFetching && !directory.isError &&
-                  <p role="alert">A selected person is no longer an active member of your team. Remove that selection or choose another team member.</p>}
+                  <p role="alert" className="text-destructive">A selected person is no longer an active member of your team. Remove that selection or choose another team member.</p>}
               </div>
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Due Date</label>
+              <label className="font-mono text-[10px] font-bold text-muted-foreground uppercase tracking-[0.08em]">Due Date</label>
               <input
                 type="date"
                 data-testid={`proposal-row-${currentIndex}-duedate`}
@@ -316,7 +320,7 @@ function ProposalModal({
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Sprint</label>
+              <label className="font-mono text-[10px] font-bold text-muted-foreground uppercase tracking-[0.08em]">Sprint</label>
               <select
                 data-testid={`proposal-row-${currentIndex}-sprint`}
                 className={fieldClass}
@@ -334,7 +338,7 @@ function ProposalModal({
               </select>
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Size</label>
+              <label className="font-mono text-[10px] font-bold text-muted-foreground uppercase tracking-[0.08em]">Size</label>
               <select
                 data-testid={`proposal-row-${currentIndex}-size`}
                 className={fieldClass}
@@ -354,8 +358,8 @@ function ProposalModal({
         {/* ── Footer ── */}
         {invalidTasks.length > 0 && !directory.isFetching && !directory.isError &&
           <p role="alert" className="px-6 pb-2 text-xs text-destructive">Check assignments on task(s) {invalidTasks.join(", ")} before creating.</p>}
-        <div className="flex items-center justify-between px-6 py-4 border-t shrink-0">
-          {/* Dot indicators for multiple tasks */}
+        <div className="flex items-center justify-between px-6 py-4 border-t border-border shrink-0">
+          {/* Square indicators for multiple tasks */}
           {total > 1 ? (
             <div className="flex items-center gap-1.5">
               {editedTasks.map((_, i) => (
@@ -363,7 +367,7 @@ function ProposalModal({
                   key={i}
                   onClick={() => setCurrentIndex(i)}
                   disabled={isCreating}
-                  className={`w-2 h-2 rounded-full transition-colors ${
+                  className={`w-2.5 h-2.5 rounded-[1px] transition-colors ${
                     i === currentIndex ? "bg-primary" : "bg-muted-foreground/30 hover:bg-muted-foreground/50"
                   }`}
                   aria-label={`Go to task ${i + 1}`}
@@ -371,17 +375,17 @@ function ProposalModal({
               ))}
             </div>
           ) : (
-            <span className="text-xs text-muted-foreground">
+            <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">
               Review and edit before creating.
             </span>
           )}
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <button
               data-testid="button-proposal-not-yet"
               onClick={onNotYet}
               disabled={isCreating}
-              className="px-4 py-2 text-sm rounded-lg border hover:bg-muted transition-colors disabled:opacity-50"
+              className="px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.08em] rounded-[2px] border border-border bg-background hover:bg-muted transition-colors disabled:opacity-50"
             >
               Not Yet
             </button>
@@ -389,7 +393,7 @@ function ProposalModal({
               data-testid="button-proposal-create"
               onClick={() => onCreateTasks(editedTasks)}
               disabled={isCreating || !canCreate}
-              className="px-4 py-2 text-sm rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center gap-2"
+              className="px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.08em] rounded-[2px] bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center gap-2"
             >
               {isCreating
                 ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -405,6 +409,7 @@ function ProposalModal({
 
 export default function ChatPage() {
   const { user, logout } = useAuth();
+  const chatModel = useChatModel(user?.id);
   const [query, setQuery] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
@@ -414,6 +419,15 @@ export default function ChatPage() {
   const [pendingEditProposal, setPendingEditProposal] = useState<TaskEditProposal | null>(null);
   const [isCreatingTasks, setIsCreatingTasks] = useState(false);
   const [, setLocation] = useLocation();
+  const search = useSearch();
+  const requestedSession = new URLSearchParams(search).get("session");
+  const requestedSessionId = requestedSession === null ? null : Number(requestedSession);
+  const [activation, setActivation] = useState<"ready" | "loading" | "error">("loading");
+  const [loadError, setLoadError] = useState("");
+  const adoptedSession = useRef<number | null>(null);
+  const conversationGeneration = useRef(0);
+  const renderedConversation = conversationGeneration.current;
+  const canSend = activation === "ready" && activeSessionId === requestedSessionId && !!chatModel.id;
   const { toast } = useToast();
   const { theme, toggleTheme } = useTheme();
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -422,6 +436,7 @@ export default function ChatPage() {
   const activeRequest = useRef<AbortController | null>(null);
 
   useEffect(() => () => {
+    conversationGeneration.current++;
     requestGeneration.current++;
     activeRequest.current?.abort();
   }, []);
@@ -481,15 +496,20 @@ export default function ChatPage() {
 
   async function loadSession(sessionId: number) {
     cancelPendingRequest();
+    setActivation("loading");
+    setLoadError("");
     const generation = requestGeneration.current;
     const controller = new AbortController();
     activeRequest.current = controller;
     try {
       const res = await fetch(`/api/chat-sessions/${sessionId}`, { credentials: "include", signal: controller.signal });
-      if (!res.ok) throw new Error("Failed to load session");
+      if (!res.ok) throw new Error(res.status === 404 || res.status === 403
+        ? "This conversation is missing or you no longer have access. Retry or start a new chat."
+        : "Could not load this conversation. Please retry.");
       const data = await res.json();
       if (generation !== requestGeneration.current) return;
       setActiveSessionId(sessionId);
+      setActivation("ready");
       setMessages(data.messages.map((m: any) => ({
         role: m.role,
         content: m.content,
@@ -497,15 +517,21 @@ export default function ChatPage() {
       })));
     } catch (err: any) {
       if (generation !== requestGeneration.current || controller.signal.aborted) return;
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+      setActivation("error");
+      setLoadError(err.message);
     } finally {
       if (generation === requestGeneration.current) activeRequest.current = null;
     }
   }
 
-  function startNewChat() {
+  function resetConversation() {
     // Late history loads and model responses belong to the previous chat.
     cancelPendingRequest();
+    conversationGeneration.current++;
+    adoptedSession.current = null;
+    setIsCreatingTasks(false);
+    setActivation("ready");
+    setLoadError("");
     setActiveSessionId(null);
     setMessages([]);
     setQuery("");
@@ -513,9 +539,31 @@ export default function ChatPage() {
     setPendingEditProposal(null);
   }
 
+  useLayoutEffect(() => {
+    // The row created for the first turn is not a conversation switch.
+    if (adoptedSession.current !== null && adoptedSession.current === requestedSessionId) {
+      adoptedSession.current = null;
+      return;
+    }
+    resetConversation();
+    if (requestedSession !== null) {
+      if (!Number.isSafeInteger(requestedSessionId) || requestedSessionId! <= 0) {
+        setActivation("error");
+        setLoadError("Invalid conversation link. Choose a saved conversation or start a new chat.");
+      } else {
+        void loadSession(requestedSessionId!);
+      }
+    }
+  }, [requestedSession]);
+
+  function startNewChat() {
+    resetConversation();
+    setLocation("/");
+  }
+
   async function handleDeleteSession(e: React.MouseEvent, sessionId: number) {
     e.stopPropagation();
-    if (sessionId === activeSessionId) {
+    if (sessionId === requestedSessionId) {
       startNewChat();
     }
     deleteSessionMutation.mutate(sessionId);
@@ -523,7 +571,7 @@ export default function ChatPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!query.trim() || isStreaming) return;
+    if (!query.trim() || isStreaming || !canSend) return;
     const userMessage = query.trim();
     setQuery("");
     await sendChat({ query: userMessage }, userMessage);
@@ -533,7 +581,7 @@ export default function ChatPage() {
   // server structured; the visible user bubble uses the same text the server
   // stores, so history matches after a reload.
   async function handleQuestionResponse(response: QuestionResponseInput) {
-    if (isStreaming) return;
+    if (isStreaming || !canSend) return;
     const parsed = questionResponseSchema.safeParse(response);
     if (!parsed.success) return;
     await sendChat({ questionResponse: response }, formatQuestionResponse(parsed.data));
@@ -558,10 +606,12 @@ export default function ChatPage() {
         const title = userMessage.slice(0, 60) + (userMessage.length > 60 ? "..." : "");
         const res = await apiRequest("POST", "/api/chat-sessions", { title });
         const session = await res.json();
+        queryClient.invalidateQueries({ queryKey: ["/api/chat-sessions"] });
         if (generation !== requestGeneration.current) return;
         currentSessionId = session.id;
         setActiveSessionId(session.id);
-        queryClient.invalidateQueries({ queryKey: ["/api/chat-sessions"] });
+        adoptedSession.current = session.id;
+        setLocation(`/?session=${session.id}`, { replace: true });
       }
 
       const response = await fetch("/api/chat", {
@@ -569,12 +619,17 @@ export default function ChatPage() {
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         signal: controller.signal,
-        body: JSON.stringify({ ...payload, sessionId: currentSessionId }),
+        body: JSON.stringify({ ...payload, sessionId: currentSessionId, modelId: chatModel.id }),
       });
       if (generation !== requestGeneration.current) return;
 
       if (!response.ok) {
         const err = await response.json();
+        if (generation !== requestGeneration.current) return;
+        if ([400, 403, 404].includes(response.status)) {
+          setActivation("error");
+          setLoadError(err.message);
+        }
         throw new Error(err.message);
       }
 
@@ -618,7 +673,7 @@ export default function ChatPage() {
                 const toolsUsed = current.toolsUsed ?? [];
                 updated[updated.length - 1] = {
                   ...current,
-                  toolsUsed: toolsUsed.includes(toolUsed) ? toolsUsed : [...toolsUsed, toolUsed],
+                  toolsUsed: [...toolsUsed, toolUsed],
                 };
                 return updated;
               });
@@ -651,6 +706,7 @@ export default function ChatPage() {
               throw new Error(parsed.data);
             }
           } catch (parseErr) {
+            if (!(parseErr instanceof SyntaxError)) throw parseErr;
           }
         }
       }
@@ -695,14 +751,16 @@ export default function ChatPage() {
 
   async function handleCreateTasks(editedTasks: ProposedTaskDraft[]) {
     if (!pendingProposal || isCreatingTasks) return;
+    const conversation = conversationGeneration.current;
     setIsCreatingTasks(true);
     try {
       const res = await apiRequest("POST", "/api/task-proposals/approve", {
         tasks: editedTasks,
       });
       const data = await res.json();
-      setPendingProposal(null);
       queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
+      if (conversation !== conversationGeneration.current) return;
+      setPendingProposal(null);
       setMessages(prev => [
         ...prev,
         {
@@ -711,6 +769,7 @@ export default function ChatPage() {
         },
       ]);
     } catch (err: any) {
+      if (conversation !== conversationGeneration.current) return;
       void queryClient.invalidateQueries({ queryKey: ["/api/users"] });
       void queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
       toast({
@@ -719,12 +778,12 @@ export default function ChatPage() {
         variant: "destructive",
       });
     } finally {
-      setIsCreatingTasks(false);
+      if (conversation === conversationGeneration.current) setIsCreatingTasks(false);
     }
   }
 
   return (
-    <div className="h-screen flex bg-background" data-testid="chat-page">
+    <div className="h-screen flex bg-transparent" data-testid="chat-page">
       {pendingProposal && (
         <ProposalModal
           proposal={pendingProposal}
@@ -738,6 +797,7 @@ export default function ChatPage() {
           proposal={pendingEditProposal}
           onClose={() => setPendingEditProposal(null)}
           onApproved={(task: Task) => {
+            if (renderedConversation !== conversationGeneration.current) return;
             setPendingEditProposal(null);
             setMessages(prev => [...prev, {
               role: "assistant",
@@ -751,57 +811,61 @@ export default function ChatPage() {
         open={sidebarOpen}
         onToggle={setSidebarOpen}
         activePage="chat"
-        activeSessionId={activeSessionId}
-        onSelectSession={loadSession}
+        activeSessionId={requestedSessionId}
         onDeleteSession={handleDeleteSession}
         onNewChat={startNewChat}
       />
 
       <div className="flex-1 flex flex-col min-w-0 min-h-0">
-        <header data-testid="page-header" className="border-b px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 shrink-0 min-w-0">
+        <header data-testid="page-header" className="bg-card/95 border-b border-border px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 shrink-0 min-w-0">
           <div data-testid="header-title-group" className="flex min-w-0 flex-1 items-center gap-3">
             {!sidebarOpen && (
               <button
                 data-testid="button-open-sidebar"
                 onClick={() => setSidebarOpen(true)}
-                className="p-2 rounded-lg hover:bg-muted transition-colors"
+                className="p-2 rounded-[2px] border border-border bg-card hover:bg-muted transition-colors shrink-0"
                 title="Open sidebar"
               >
                 <PanelLeft className="w-4 h-4" />
               </button>
             )}
-            <Zap className="w-5 h-5 text-primary" />
-            <h1 className="min-w-0 break-words font-semibold text-lg">ProMazo Task Tracker</h1>
+            <Zap className="w-4 h-4 text-brand shrink-0" />
+            <div className="min-w-0">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-brand leading-none mb-0.5">
+                ProMazo / AI Workspace
+              </p>
+              <h1 className="min-w-0 break-words font-display text-xl sm:text-2xl font-bold uppercase tracking-tight leading-none">
+                ProMazo Task Tracker<span className="text-brand">.</span>
+              </h1>
+            </div>
           </div>
-          <div data-testid="header-account-group" className="ml-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-1 sm:gap-2">
-            <span className="hidden sm:inline min-w-0 max-w-40 break-words text-right text-sm text-muted-foreground mr-2" data-testid="text-user-name">
+          <div data-testid="header-account-group" className="ml-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-1.5">
+            <span className="hidden sm:inline min-w-0 max-w-40 break-words text-right font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground mr-1.5" data-testid="text-user-name">
               {user?.displayName}
             </span>
             <button
               data-testid="button-toggle-theme"
               aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
               onClick={toggleTheme}
-              className="shrink-0 p-2 rounded-lg hover:bg-muted transition-colors"
+              className="shrink-0 p-2 rounded-[2px] border border-border bg-card hover:bg-muted transition-colors"
               title={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
             >
               {theme === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
             </button>
-            {user?.role === "admin" && (
-              <Link href="/admin">
-                <button data-testid="link-admin" className="p-2 rounded-lg hover:bg-muted transition-colors" title="Admin">
-                  <Settings className="w-4 h-4" />
-                </button>
-              </Link>
-            )}
+            <Link href="/settings">
+              <button data-testid="link-settings" className="p-2 rounded-[2px] border border-border bg-card hover:bg-muted transition-colors" title="Settings">
+                <Settings className="w-4 h-4" />
+              </button>
+            </Link>
             <Link href="/history">
-              <button data-testid="link-history" className="p-2 rounded-lg hover:bg-muted transition-colors" title="Citation History">
+              <button data-testid="link-history" className="p-2 rounded-[2px] border border-border bg-card hover:bg-muted transition-colors" title="Citation History">
                 <BookOpen className="w-4 h-4" />
               </button>
             </Link>
             <button
               data-testid="button-logout"
               onClick={async () => { await logout(); setLocation("/auth"); }}
-              className="p-2 rounded-lg hover:bg-muted transition-colors"
+              className="p-2 rounded-[2px] border border-border bg-card hover:bg-muted transition-colors"
               title="Logout"
             >
               <LogOut className="w-4 h-4" />
@@ -810,13 +874,33 @@ export default function ChatPage() {
           </div>
         </header>
 
-        <div className="flex-1 min-h-0 overflow-y-auto px-4 py-6">
-          <div className="max-w-3xl mx-auto space-y-6">
-            {messages.length === 0 && (
-              <div className="text-center py-20">
-                <Zap className="w-12 h-12 mx-auto text-muted-foreground/30 mb-4" />
-                <h2 className="text-xl font-medium mb-2" data-testid="text-welcome">Ask a question</h2>
-                <p className="text-muted-foreground text-sm max-w-md mx-auto">
+        <div className="flex-1 min-h-0 min-w-0 overflow-y-auto px-4 sm:px-6 py-6">
+          <div className="w-full min-w-0 space-y-5" data-testid="chat-transcript">
+            {activation === "loading" && (
+              <p role="status" data-testid="chat-loading" className="inline-flex items-center gap-2 rounded-[2px] border border-border bg-card px-3 py-2 font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground">
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-brand" />Loading conversation…
+              </p>
+            )}
+            {activation === "error" && (
+              <div role="alert" data-testid="chat-load-error" className="rounded-[2px] border border-[#eb6b7e] bg-card p-4 space-y-3">
+                <p className="text-sm">{loadError}</p>
+                <div className="flex gap-4">
+                  {Number.isSafeInteger(requestedSessionId) && requestedSessionId! > 0 && (
+                    <button className="font-mono text-xs font-bold uppercase tracking-[0.06em] underline" onClick={() => void loadSession(requestedSessionId!)}>Retry</button>
+                  )}
+                  <button className="font-mono text-xs font-bold uppercase tracking-[0.06em] underline" onClick={startNewChat}>Start new chat</button>
+                </div>
+              </div>
+            )}
+            {activation === "ready" && messages.length === 0 && (
+              <div className="max-w-xl mx-auto my-12 rounded-[2px] border border-border border-l-[3px] border-l-brand bg-card px-6 py-8">
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-brand mb-2">
+                  ProMazo / Assistant Ready
+                </p>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-tight mb-2" data-testid="text-welcome">
+                  Ask a question
+                </h2>
+                <p className="text-muted-foreground text-sm leading-relaxed">
                   Get help with tasks, projects, teammates, sprints, updates, reflections, and relevant documents.
                 </p>
               </div>
@@ -824,43 +908,49 @@ export default function ChatPage() {
 
             {messages.map((msg, i) => (
               <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
-                <div className={`max-w-[85%] ${msg.role === "user"
-                  ? "bg-primary text-primary-foreground rounded-2xl rounded-br-md px-4 py-3"
-                  : "space-y-3"}`}
+                <div className={msg.role === "user"
+                  ? "min-w-0 max-w-[85%] bg-primary text-primary-foreground rounded-[2px] px-4 py-3"
+                  : "w-full min-w-0 space-y-3"}
                 >
                   {msg.role === "user" ? (
-                    <p className="text-sm whitespace-pre-wrap" data-testid={`text-user-message-${i}`}>{msg.content}</p>
+                    <div className="text-sm" data-testid={`text-user-message-${i}`}><ReactMarkdown className="prose-invert prose-pre:bg-primary-foreground/15 prose-pre:border-primary-foreground/25 [&_*]:text-inherit">{msg.content}</ReactMarkdown></div>
                   ) : (
                     <>
-                       {msg.toolsUsed?.some(tool => tool !== "NO_TOOL") && (
-                        <div className="flex items-center gap-1.5 mb-1 ml-1" data-testid={`tool-indicator-${i}`}>
-                           {msg.toolsUsed.filter(tool => tool !== "NO_TOOL").map(tool => (
-                             <span key={tool} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-muted text-muted-foreground/70 text-[11px]">
-                               {tool === "SEE_TASKS" && <ListTodo className="w-3 h-3" />}
-                               {tool === "PREPARE_TASK_EDIT" && <ListTodo className="w-3 h-3" />}
-                               {tool === "SEE_PROJECTS" && <FolderKanban className="w-3 h-3" />}
-                               {(tool === "READ_PROJECT_CONTEXT" || tool === "TEAM_SPRINT_PLANS") && <BookOpen className="w-3 h-3" />}
-                               {tool === "SEE_TEAM" && <Users className="w-3 h-3" />}
-                               {tool === "READ_DOCS" && <FileText className="w-3 h-3" />}
-                               {tool === "SEE_TASKS" && "Task Board"}
-                               {tool === "PREPARE_TASK_EDIT" && "Task edit lookup"}
-                               {tool === "SEE_PROJECTS" && "Projects"}
-                               {tool === "READ_PROJECT_CONTEXT" && "Plans & overviews"}
-                               {tool === "TEAM_SPRINT_PLANS" && "Team sprint plans"}
-                               {tool === "SEE_TEAM" && "Team"}
-                               {tool === "READ_DOCS" && "Documents"}
-                             </span>
-                           ))}
-                        </div>
-                      )}
-                      <div className="bg-card border rounded-2xl rounded-bl-md px-4 py-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-1.5">
+                        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-brand">
+                          ProMazo Assistant
+                        </span>
+                        {msg.toolsUsed?.some(tool => tool !== "NO_TOOL") && (
+                          <div className="flex flex-wrap items-center gap-1.5" role="status" aria-live="polite" data-testid={`tool-indicator-${i}`}>
+                            {msg.toolsUsed.filter(tool => tool !== "NO_TOOL").map((tool, lookupIndex) => (
+                              <span key={`${tool}-${lookupIndex}`} className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[2px] border border-border bg-card text-muted-foreground font-mono text-[10px] font-bold uppercase tracking-[0.05em]">
+                                {tool === "SEE_TASKS" && <ListTodo className="w-3 h-3" />}
+                                {tool === "PREPARE_TASK_EDIT" && <ListTodo className="w-3 h-3" />}
+                                {tool === "SEE_PROJECTS" && <FolderKanban className="w-3 h-3" />}
+                                {(tool === "READ_PROJECT_CONTEXT" || tool === "TEAM_SPRINT_PLANS") && <BookOpen className="w-3 h-3" />}
+                                {tool === "SEE_TEAM" && <Users className="w-3 h-3" />}
+                                {tool === "READ_DOCS" && <FileText className="w-3 h-3" />}
+                                {tool === "SEE_TASKS" && "Searching tasks"}
+                                {tool === "PREPARE_TASK_EDIT" && "Task edit lookup"}
+                                {tool === "SEE_PROJECTS" && "Searching projects"}
+                                {tool === "READ_PROJECT_CONTEXT" && "Plans & overviews"}
+                                {tool === "TEAM_SPRINT_PLANS" && "Team sprint plans"}
+                                {tool === "SEE_TEAM" && "Team"}
+                                {tool === "READ_DOCS" && "Documents"}
+                                {msg.toolsUsed!.slice(0, lookupIndex).includes(tool) && " (again)"}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                      <div className="w-full min-w-0">
                         {msg.content ? (
-                          <div className="text-sm leading-relaxed prose prose-sm max-w-none dark:prose-invert prose-headings:mt-3 prose-headings:mb-1 prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0.5 prose-strong:text-foreground" data-testid={`text-assistant-message-${i}`}>
-                            <ReactMarkdown>{msg.content}</ReactMarkdown>
+                          <div className="text-sm leading-relaxed max-w-none" data-testid={`text-assistant-message-${i}`}>
+                            <ReactMarkdown variant="assistant">{msg.content}</ReactMarkdown>
                           </div>
                         ) : (isStreaming && i === messages.length - 1 ? (
-                          <span className="flex items-center gap-2 text-muted-foreground text-sm">
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" /> Thinking...
+                          <span className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground">
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-brand" /> Thinking...
                           </span>
                         ) : null)}
                       </div>
@@ -876,18 +966,18 @@ export default function ChatPage() {
                         />
                       )}
                       {msg.citations && msg.citations.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 ml-1">
+                        <div className="flex flex-wrap gap-1.5 pt-2 border-t border-border/60">
                           {msg.citations.map((cit, ci) => (
                             <div
                               key={ci}
                               data-testid={`citation-${i}-${ci}`}
-                              className="group relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-muted/60 text-xs text-muted-foreground hover:bg-muted cursor-default transition-colors"
+                              className="group relative inline-flex items-center gap-1.5 px-2 py-1 rounded-[2px] border border-border bg-card font-mono text-[10px] font-bold uppercase tracking-[0.04em] text-muted-foreground hover:bg-muted cursor-default transition-colors"
                               title={cit.chunkText}
                             >
-                              <FileText className="w-3 h-3" />
-                              <span className="font-medium">[{ci + 1}]</span>
+                              <FileText className="w-3 h-3 text-brand shrink-0" />
+                              <span className="text-foreground">[{ci + 1}]</span>
                               <span className="max-w-[150px] truncate">{cit.documentTitle}</span>
-                              <span className="text-[10px] opacity-60">{Math.round(cit.similarity * 100)}%</span>
+                              <span className="opacity-70">{Math.round(cit.similarity * 100)}%</span>
                             </div>
                           ))}
                         </div>
@@ -901,8 +991,9 @@ export default function ChatPage() {
           </div>
         </div>
 
-        <div className="border-t px-4 py-4 shrink-0">
-          <form onSubmit={handleSubmit} className="max-w-3xl mx-auto relative">
+        <div className="bg-card/95 border-t border-border px-4 sm:px-6 py-3.5 shrink-0 min-w-0">
+          <ChatModelPicker model={chatModel} disabled={isStreaming} />
+          <form onSubmit={handleSubmit} className="w-full relative">
             <textarea
               data-testid="input-query"
               ref={inputRef}
@@ -911,19 +1002,19 @@ export default function ChatPage() {
               onKeyDown={handleKeyDown}
               placeholder="Ask about tasks, projects, people, sprints, or documents..."
               rows={1}
-              className="block w-full min-h-[46px] max-h-[max(46px,min(240px,30dvh))] overflow-y-auto resize-none rounded-xl border border-input bg-card px-4 py-3 pr-12 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-              disabled={isStreaming}
+              className="block w-full min-h-[46px] max-h-[max(46px,min(240px,30dvh))] overflow-y-auto resize-none rounded-[2px] border border-input bg-background px-3.5 py-3 pr-12 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+              disabled={isStreaming || !canSend}
             />
             <button
               data-testid="button-send"
               type="submit"
-              disabled={isStreaming || !query.trim()}
-              className="absolute right-2 bottom-2 p-2 rounded-lg bg-primary text-primary-foreground disabled:opacity-40 hover:opacity-90 transition-opacity"
+              disabled={isStreaming || !query.trim() || !canSend}
+              className="absolute right-2 bottom-2 p-2 rounded-[2px] bg-primary text-primary-foreground disabled:opacity-40 hover:opacity-90 transition-opacity"
             >
               {isStreaming ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             </button>
           </form>
-          <p className="text-center text-[11px] text-muted-foreground mt-2">
+          <p className="text-center font-mono text-[10px] uppercase tracking-[0.05em] text-muted-foreground mt-2">
             Answers may use live workspace data and relevant documents. Verify important decisions with your team.
           </p>
         </div>

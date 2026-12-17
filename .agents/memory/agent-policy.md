@@ -20,3 +20,9 @@ Verify policy delivery separately from model compliance.
 **Why:** A live conditional answer-style check was ignored even though a direct orchestrator capture contained the exact saved policy. Saving, sending, and following instructions are distinct claims.
 
 **How to apply:** Inspect outgoing system policy deterministically, then test real replies independently. Do not claim model compliance based only on successful persistence or prompt construction.
+
+The user intends to remove the existing read-tool router later; that is a separate change, not part of switching the main chat's model provider.
+
+**Why:** When adding Anthropic, the user explicitly limited the work to the main chat and said not to touch the router.
+
+**How to apply:** Do not redesign or migrate the router as an incidental part of provider work. Ask for explicit scope before pursuing its planned removal.

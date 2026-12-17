@@ -269,9 +269,9 @@ export function ProjectSprintPlans({
     <section aria-labelledby="sprint-plan-title">
       <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[.16em] text-muted-foreground">Planning</p>
-          <h2 id="sprint-plan-title" className="mt-1 text-xl font-semibold">Current sprint plan</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-brand">Planning</p>
+          <h2 id="sprint-plan-title" className="mt-1 font-display text-xl font-bold uppercase tracking-tight">Current sprint plan</h2>
+          <p className="mt-1 font-mono text-[11px] text-muted-foreground">
             {settingsQuery.isLoading || sprintsQuery.isLoading ? "Checking the tracker’s current sprint…" :
               settingsQuery.isError ? "Current sprint settings could not be refreshed; existing plan edits are still available." :
                 configuredSprintInvalid ? `Tracker settings reference sprint ID ${currentSprintId}, but that sprint is unavailable.` :
@@ -300,15 +300,15 @@ export function ProjectSprintPlans({
         setPlanDraft(remotePlan?.content ?? ""); setEditBaseline(remotePlan?.content ?? ""); remote.accept();
       }} />
       {editingPlan ? (
-        <div className="overflow-hidden rounded-xl border bg-card">
-          <div className="flex flex-wrap items-center gap-2 border-b bg-muted/30 px-4 py-3">
-            <FileText className="h-4 w-4 shrink-0 text-primary"/>
-            <span className="font-medium">{draftIsNew ? "New draft" : activeSprint ? `Sprint ${activeSprint.number}` : "Sprint plan"}</span>
-            {activeSprintId != null && activeSprintId !== currentSprintId && <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">Historical · no longer current</span>}
-            {activeSprintId === currentSprintId && currentSprint && <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">Current</span>}
+        <div className="overflow-hidden rounded-[2px] border border-border bg-card">
+          <div className="flex flex-wrap items-center gap-2 border-b border-border bg-muted/30 px-4 py-3">
+            <FileText className="h-4 w-4 shrink-0 text-brand"/>
+            <span className="font-mono text-xs font-bold uppercase tracking-[0.06em]">{draftIsNew ? "New draft" : activeSprint ? `Sprint ${activeSprint.number}` : "Sprint plan"}</span>
+            {activeSprintId != null && activeSprintId !== currentSprintId && <span className="rounded-[2px] border border-border bg-muted px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.06em] text-muted-foreground">Historical · no longer current</span>}
+            {activeSprintId === currentSprintId && currentSprint && <span className="rounded-[2px] border border-primary/30 bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.06em] text-brand">Current</span>}
           </div>
-          {sourceError && <p role="status" className="mx-4 mt-3 text-xs text-amber-800 dark:text-amber-200">Some sprint information could not be refreshed. This editor remains assigned to Sprint {sprints.find(sprint => sprint.id === activeSprintId)?.number ?? activeSprintId}.</p>}
-          {planError && <div role="alert" className="mx-4 mt-4 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+          {sourceError && <p role="status" className="mx-4 mt-3 text-xs text-muted-foreground">Some sprint information could not be refreshed. This editor remains assigned to Sprint {sprints.find(sprint => sprint.id === activeSprintId)?.number ?? activeSprintId}.</p>}
+          {planError && <div role="alert" className="mx-4 mt-4 rounded-[2px] border border-[#eb6b7e] bg-[#eb6b7e]/10 p-3 text-sm text-destructive">
             <p>{planError} Your draft is preserved; retry saving when ready.</p>
             {duplicatePlan && <Button size="sm" variant="outline" className="mt-2" onClick={() => {
               if (!confirmDiscard("You have an unsaved sprint plan. Discard it and open the saved duplicate?")) return;
@@ -322,10 +322,10 @@ export function ProjectSprintPlans({
             }}>Open saved Sprint {duplicatePlan.sprintNumber} plan</Button>}
           </div>}
           <div className="grid min-w-0 gap-4 p-4 lg:grid-cols-2">
-            <div className="min-w-0"><p className="mb-2 text-xs font-medium text-muted-foreground">Markdown</p><Textarea aria-label="Sprint plan Markdown" disabled={savePlan.isPending} value={planDraft} onChange={event => setPlanDraft(event.target.value)} rows={17} className="min-h-80 max-w-full font-mono text-sm leading-6"/>
-              {draftIsNew && <p className="mt-2 text-xs text-muted-foreground">Unsaved draft · Sprint {sprints.find(sprint => sprint.id === draftSprintId)?.number ?? draftSprintId}. Nothing is saved until you choose Save plan.</p>}
+            <div className="min-w-0"><p className="mb-2 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Markdown</p><Textarea aria-label="Sprint plan Markdown" disabled={savePlan.isPending} value={planDraft} onChange={event => setPlanDraft(event.target.value)} rows={17} className="min-h-80 max-w-full font-mono text-sm leading-6"/>
+              {draftIsNew && <p className="mt-2 font-mono text-[11px] text-muted-foreground">Unsaved draft · Sprint {sprints.find(sprint => sprint.id === draftSprintId)?.number ?? draftSprintId}. Nothing is saved until you choose Save plan.</p>}
             </div>
-            <div className="min-w-0"><p className="mb-2 text-xs font-medium text-muted-foreground">Preview</p><div className="min-h-80 overflow-hidden rounded-lg border bg-background p-4">{planDraft.trim() ? <ProjectMarkdown>{planDraft}</ProjectMarkdown> : <p className="text-sm text-muted-foreground">Your preview will appear here.</p>}</div></div>
+            <div className="min-w-0"><p className="mb-2 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Preview</p><div className="min-h-80 overflow-hidden rounded-[2px] border border-border bg-background p-4">{planDraft.trim() ? <ProjectMarkdown>{planDraft}</ProjectMarkdown> : <p className="text-sm text-muted-foreground">Your preview will appear here.</p>}</div></div>
             <div className="flex flex-wrap justify-end gap-2 lg:col-span-2">
               <Button variant="ghost" onClick={cancelPlanEdit} disabled={savePlan.isPending}><X className="mr-1.5 h-4 w-4"/>Cancel</Button>
               <Button onClick={() => {
@@ -338,20 +338,20 @@ export function ProjectSprintPlans({
           </div>
         </div>
       ) : sourceLoading ? (
-        <div role="status" className="space-y-3 rounded-xl border bg-card p-5"><div className="h-4 w-32 animate-pulse rounded bg-muted"/><div className="h-24 animate-pulse rounded bg-muted"/></div>
+        <div role="status" className="space-y-3 rounded-[2px] border border-border bg-card p-5"><div className="h-4 w-32 animate-pulse rounded-[2px] bg-muted"/><div className="h-24 animate-pulse rounded-[2px] bg-muted"/></div>
       ) : sourceError ? (
-        <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive">Sprint plan information couldn’t be loaded. <button className="underline" onClick={() => { settingsQuery.refetch(); sprintsQuery.refetch(); plansQuery.refetch(); }}>Try again</button></div>
+        <div className="rounded-[2px] border border-[#eb6b7e] bg-[#eb6b7e]/10 p-5 text-sm text-destructive">Sprint plan information couldn’t be loaded. <button className="underline" onClick={() => { settingsQuery.refetch(); sprintsQuery.refetch(); plansQuery.refetch(); }}>Try again</button></div>
       ) : configuredSprintInvalid && !viewedPlan ? (
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-6 text-sm text-amber-900 dark:text-amber-100">Tracker settings point to sprint ID {currentSprintId}, which is not available. Choose a saved sprint plan to continue, or ask an administrator to correct the current sprint.</div>
+        <div className="rounded-[2px] border border-primary/40 bg-primary/5 p-6 text-sm text-foreground">Tracker settings point to sprint ID {currentSprintId}, which is not available. Choose a saved sprint plan to continue, or ask an administrator to correct the current sprint.</div>
       ) : !currentSprint && !viewedPlan ? (
-        <div className="rounded-xl border border-dashed bg-card p-6 text-sm text-muted-foreground">There is no current sprint. Choose a sprint from View all sprint plans to create or open a historical plan.</div>
+        <div className="rounded-[2px] border border-dashed border-border bg-card p-6 text-sm text-muted-foreground">There is no current sprint. Choose a sprint from View all sprint plans to create or open a historical plan.</div>
       ) : (
-        <div className="overflow-hidden rounded-xl border bg-card">
-          <div className="flex flex-wrap items-center gap-2 border-b bg-muted/30 px-4 py-3">
-            <FileText className="h-4 w-4 shrink-0 text-primary"/>
-            <span className="font-medium">{activeSprint ? `Sprint ${activeSprint.number}` : "Sprint plan"}</span>
-            {activeSprintId != null && activeSprintId !== currentSprintId && <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">Historical · no longer current</span>}
-            {activeSprintId === currentSprintId && currentSprint && <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">Current</span>}
+        <div className="overflow-hidden rounded-[2px] border border-border bg-card">
+          <div className="flex flex-wrap items-center gap-2 border-b border-border bg-muted/30 px-4 py-3">
+            <FileText className="h-4 w-4 shrink-0 text-brand"/>
+            <span className="font-mono text-xs font-bold uppercase tracking-[0.06em]">{activeSprint ? `Sprint ${activeSprint.number}` : "Sprint plan"}</span>
+            {activeSprintId != null && activeSprintId !== currentSprintId && <span className="rounded-[2px] border border-border bg-muted px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.06em] text-muted-foreground">Historical · no longer current</span>}
+            {activeSprintId === currentSprintId && currentSprint && <span className="rounded-[2px] border border-primary/30 bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.06em] text-brand">Current</span>}
           </div>
           {viewedPlan ? <div className="p-4 sm:p-6"><ProjectMarkdown>{viewedPlan.content}</ProjectMarkdown></div>
             : <div className="p-6 text-sm text-muted-foreground">No plan has been saved for Sprint {currentSprint?.number}. Create a draft when you’re ready; opening this project never creates one automatically.</div>}
@@ -361,12 +361,12 @@ export function ProjectSprintPlans({
       <Dialog open={plansOpen} onOpenChange={setPlansOpen}>
         <DialogContent className="max-h-[85dvh] max-w-xl overflow-y-auto">
           <DialogHeader><DialogTitle>All sprint plans</DialogTitle><DialogDescription>Saved plans for {project.name}, including historical sprints.</DialogDescription></DialogHeader>
-          {sprintsQuery.isLoading ? <div className="space-y-2 py-2"><div className="h-12 animate-pulse rounded bg-muted"/><div className="h-12 animate-pulse rounded bg-muted"/></div>
+          {sprintsQuery.isLoading ? <div className="space-y-2 py-2"><div className="h-12 animate-pulse rounded-[2px] bg-muted"/><div className="h-12 animate-pulse rounded-[2px] bg-muted"/></div>
             : sprintsQuery.isError ? <p className="text-sm text-destructive">Sprints couldn’t be loaded. <button className="underline" onClick={() => sprintsQuery.refetch()}>Retry</button></p>
-              : plansQuery.isLoading ? <div role="status" className="h-16 animate-pulse rounded bg-muted"/>
+              : plansQuery.isLoading ? <div role="status" className="h-16 animate-pulse rounded-[2px] bg-muted"/>
                 : plansQuery.isError ? <p className="text-sm text-destructive">Plans couldn’t be loaded. <button className="underline" onClick={() => plansQuery.refetch()}>Retry</button></p>
                   : <div className="space-y-3">
-                    {plans.length ? <div className="divide-y rounded-lg border">{[...plans].sort((a, b) => b.sprintNumber - a.sprintNumber).map(plan => <button key={plan.id} className="flex w-full items-center justify-between gap-3 p-3 text-left hover:bg-muted/50" onClick={() => {
+                    {plans.length ? <div className="divide-y divide-border rounded-[2px] border border-border">{[...plans].sort((a, b) => b.sprintNumber - a.sprintNumber).map(plan => <button key={plan.id} className="flex w-full items-center justify-between gap-3 p-3 text-left hover:bg-muted/50" onClick={() => {
                       if (!confirmDiscard("You have an unsaved sprint plan. Discard it and open another plan?")) return;
                       setViewedPlanId(plan.sprintId === currentSprintId ? null : plan.id);
                       setDraftSprintId(null);
@@ -376,10 +376,10 @@ export function ProjectSprintPlans({
                       setPlanError("");
                       setPlansOpen(false);
                     }}>
-                      <span className="min-w-0"><span className="block font-medium">Sprint {plan.sprintNumber}{plan.sprintId === currentSprintId ? " · Current" : " · Historical"}</span><span className="block truncate text-xs text-muted-foreground">{plan.content.split("\n").find(line => line.trim()) || "Untitled plan"}</span></span><span className="shrink-0 text-xs text-primary">Open</span>
-                    </button>)}</div> : <p className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">No saved plans for this project yet.</p>}
-                    <div className="space-y-2 rounded-lg border bg-muted/20 p-3">
-                      <p className="text-sm font-medium">Create a plan for a sprint</p>
+                      <span className="min-w-0"><span className="block font-mono text-xs font-bold uppercase tracking-[0.06em]">Sprint {plan.sprintNumber}{plan.sprintId === currentSprintId ? " · Current" : " · Historical"}</span><span className="block truncate text-xs text-muted-foreground mt-0.5">{plan.content.split("\n").find(line => line.trim()) || "Untitled plan"}</span></span><span className="shrink-0 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-brand">Open</span>
+                    </button>)}</div> : <p className="rounded-[2px] border border-dashed border-border p-5 text-sm text-muted-foreground">No saved plans for this project yet.</p>}
+                    <div className="space-y-2 rounded-[2px] border border-border bg-muted/20 p-3">
+                      <p className="font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Create a plan for a sprint</p>
                       <div className="flex flex-col gap-2 sm:flex-row">
                         <Select value={(newPlanSprintSelection ?? currentSprintId)?.toString() ?? ""} onValueChange={value => setNewPlanSprintSelection(Number(value))}>
                           <SelectTrigger aria-label="Choose sprint for new plan" className="min-w-0 flex-1"><SelectValue placeholder="Select a sprint"/></SelectTrigger>
@@ -393,7 +393,7 @@ export function ProjectSprintPlans({
                           }
                         }}><Plus className="mr-1.5 h-4 w-4"/>Create draft</Button>
                       </div>
-                      {(newPlanSprintSelection ?? currentSprintId) != null && plans.some(plan => plan.sprintId === (newPlanSprintSelection ?? currentSprintId)) && <p className="text-xs text-amber-800 dark:text-amber-200">A plan already exists for this sprint. Create draft will open that saved plan instead; it will not overwrite it.</p>}
+                      {(newPlanSprintSelection ?? currentSprintId) != null && plans.some(plan => plan.sprintId === (newPlanSprintSelection ?? currentSprintId)) && <p className="text-xs text-muted-foreground">A plan already exists for this sprint. Create draft will open that saved plan instead; it will not overwrite it.</p>}
                     </div>
                   </div>}
         </DialogContent>

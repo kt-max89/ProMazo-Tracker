@@ -9,6 +9,7 @@ export type SeeTeamResult = {
   content: string;
   isEmpty: boolean;
   suggestRetry?: string;
+  references: Array<{type:string;id:number;name?:string;authorId?:number|null;sprintId?:number}>;
 };
 
 type TeamToolSources = {
@@ -65,6 +66,7 @@ export async function runSeeTeamTool(
 
   const parts: string[] = [];
   let resultCount = 0;
+  const references: SeeTeamResult["references"] = [];
 
   if (include.has("sprint")) {
     parts.push("=== CURRENT SPRINT (live tracker data) ===");
@@ -72,6 +74,7 @@ export async function runSeeTeamTool(
       parts.push(`Source unavailable: ${sprintsSource.error ?? settingsSource.error}`);
     } else if (currentSprint) {
       parts.push(`Sprint ${currentSprint.number} (ID ${currentSprint.id})`);
+      references.push({type:"sprint",id:currentSprint.id,name:`Sprint ${currentSprint.number}`});
       resultCount++;
     } else {
       parts.push("No current sprint is configured.");
@@ -88,7 +91,10 @@ export async function runSeeTeamTool(
     } else if (matchingUsers.length === 0) {
       parts.push("No matching people found.");
     } else {
-      for (const user of matchingUsers) parts.push(`- ${user.displayName} (${user.role})`);
+      for (const user of matchingUsers) {
+        parts.push(`- ${user.displayName} (${user.role})`);
+        references.push({type:"person",id:user.id,name:user.displayName});
+      }
       resultCount += matchingUsers.length;
     }
   }
@@ -105,6 +111,7 @@ export async function runSeeTeamTool(
       parts.push("No matching Team Overview updates found.");
     } else {
       for (const post of matchingPosts) {
+        references.push({type:"update",id:post.id,authorId:post.authorId});
         parts.push(`- ${post.createdAt.slice(0, 10)} — ${post.authorName ?? "Former team member"}${post.pinned ? " (pinned)" : ""}: ${post.body.slice(0, 500)}`);
       }
       resultCount += matchingPosts.length;
@@ -156,6 +163,7 @@ export async function runSeeTeamTool(
       parts.push("No matching sprint reflections found.");
     } else {
       for (const reflection of matchingReflections) {
+        references.push({type:"reflection",id:reflection.id,authorId:reflection.authorId,sprintId:reflection.sprintId});
         parts.push(
           `### Sprint ${reflection.sprintNumber} — ${reflection.authorName}`,
           `Summary: ${reflection.summary}`,
@@ -173,6 +181,7 @@ export async function runSeeTeamTool(
   }
 
   return {
+    references,
     content: parts.join("\n"),
     isEmpty: resultCount === 0,
     suggestRetry: resultCount === 0

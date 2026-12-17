@@ -10,6 +10,19 @@ import { z } from "zod";
 // tells the agent to make conservative guesses and say so explicitly.
 export const MAX_QUESTIONS = 4;
 export const MAX_QUESTION_OPTIONS = 4;
+// Shared by both constrained model transports; application parsing below
+// remains authoritative for bounds and invalid/mutually exclusive responses.
+export const clarifyingQuestionsOutputSchema = {
+  type: "array", minItems: 1, maxItems: MAX_QUESTIONS,
+  items: {
+    type: "object", additionalProperties: false, required: ["prompt", "options"],
+    properties: {
+      prompt: { type: "string" }, header: { type: "string" },
+      options: { type: "array", maxItems: MAX_QUESTION_OPTIONS, items: { type: "string" } },
+      recommendedIndex: { type: "integer" },
+    },
+  },
+};
 const MAX_PROMPT_CHARS = 300;
 const MAX_HEADER_CHARS = 24;
 const MAX_OPTION_CHARS = 120;

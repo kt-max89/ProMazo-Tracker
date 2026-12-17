@@ -1,11 +1,14 @@
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState, useCallback } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "./auth";
 import { queryClient } from "./queryClient";
 import { OnlinePresence } from "@/components/online-presence";
 import { changeSchema, liveDomains, sharedQueryRoots, type LiveDomain, type LiveStatus, type OnlineUser } from "@shared/live";
 
-const LiveContext = createContext<{ status: LiveStatus; users: OnlineUser[] }>({ status: "reconnecting", users: [] });
+const LiveContext = createContext<{ status: LiveStatus; users: OnlineUser[]; renewSession: () => void }>({ status: "reconnecting", users: [], renewSession: () => {} });
+export function useRenewLiveSession() {
+  return useContext(LiveContext).renewSession;
+}
 function pageDescriptor(path: string) {
   if (/^\/tasks\/\d+$/.test(path)) return "task";
   if (/^\/projects\/\d+$/.test(path)) return "project";
@@ -19,6 +22,9 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
   const pathRef = useRef(path); pathRef.current = path;
   const [status, setStatus] = useState<LiveStatus>("reconnecting");
   const [users, setUsers] = useState<OnlineUser[]>([]);
+  const [sessionRevision, setSessionRevision] = useState(0);
+  // Only the tab that successfully rotates its session invokes this.
+  const renewSession = useCallback(() => setSessionRevision(value => value + 1), []);
   const heartbeatRef = useRef<() => void>(() => {});
   useEffect(() => { heartbeatRef.current(); }, [path]);
 
@@ -55,6 +61,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
       }, 250);
     };
     const revoked = () => {
+      if (stopped) return;
       source?.close();
       stopped = true;
       setUsers([]);
@@ -149,8 +156,8 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
       document.removeEventListener("visibilitychange", focus); window.removeEventListener("focus", focus);
       window.removeEventListener("pagehide", leave); window.removeEventListener("online", focus); window.removeEventListener("offline", focus);
     };
-  }, [user?.id]);
-  return <LiveContext.Provider value={{ status, users }}>{children}</LiveContext.Provider>;
+  }, [user?.id, sessionRevision]);
+  return <LiveContext.Provider value={{ status, users, renewSession }}>{children}</LiveContext.Provider>;
 }
 
 export function LivePresence() {

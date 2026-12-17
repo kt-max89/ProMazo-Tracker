@@ -103,17 +103,18 @@ export function isFirstChatTurn(priorMessages: Array<{ role: string }>) {
 }
 
 /** Reload every turn: no persisted snapshot can outlive membership or plan edits. */
-export async function loadTeamSprintContext(user: Pick<User, "teamId">, firstTurn: boolean, sources: Sources = knowledgeSources): Promise<string> {
+export async function loadTeamSprintContext(user: Pick<User, "teamId"> & Partial<Pick<User, "teamIds">>, firstTurn: boolean, sources: Sources = knowledgeSources): Promise<string> {
   const phase = firstTurn ? "First question in this chat." : "Fresh context for this follow-up; supersedes older team/sprint plans in conversation history.";
-  if (user.teamId == null) return `${phase}\nUser has no team. No team sprint plans were automatically loaded; explicit reads can access any project.`;
+  const teamIds = user.teamIds ?? (user.teamId == null ? [] : [user.teamId]);
+  if (!teamIds.length) return `${phase}\nUser has no team. No team sprint plans were automatically loaded; explicit reads can access any project.`;
   try {
     const [projects, settings] = await Promise.all([sources.listProjects(), sources.getTrackerSettings()]);
-    const teamProjects = projects.filter(p => p.teamIds.includes(user.teamId!)).sort((a, b) => a.id - b.id);
+    const teamProjects = projects.filter(p => p.teamIds.some(id => teamIds.includes(id))).sort((a, b) => a.id - b.id);
     if (settings.currentSprintId == null) return `${phase}\nNo tracker-wide current sprint is selected; do not use the newest sprint or an old plan.`;
     const sprint = await sources.getSprint(settings.currentSprintId);
     if (!sprint) return `${phase}\nCurrent sprint unavailable: selected sprint no longer exists.`;
-    const heading = `${phase}\nTeam ID ${user.teamId}; shared current Sprint ${sprint.number} (ID ${sprint.id}).`;
-    if (!teamProjects.length) return `${heading}\nThis team has no linked projects. No plans loaded.`;
+    const heading = `${phase}\nTeam IDs ${teamIds.join(", ")}; shared current Sprint ${sprint.number} (ID ${sprint.id}).`;
+    if (!teamProjects.length) return `${heading}\nThese teams have no linked projects. No plans loaded.`;
     // Preserve an index even when long documents exceed the automatic budget.
     const page = teamProjects.slice(0, AUTO_PROJECT_LIMIT);
     const plans = await sources.listSprintPlanSummaries(page.map(p => p.id), sprint.id);

@@ -23,15 +23,15 @@ export function ReflectionsTable({
   onSelect: (reflection: SprintReflection) => void;
 }) {
   return (
-    <div className="rounded-xl border bg-card overflow-hidden">
+    <div className="rounded-[2px] border border-border bg-card overflow-hidden">
       <Table>
         <TableHeader>
-          <TableRow>
-            <TableHead>Person</TableHead>
-            <TableHead>Sprint</TableHead>
-            <TableHead>Summary</TableHead>
-            <TableHead>Impact</TableHead>
-            <TableHead>Submitted</TableHead>
+          <TableRow className="bg-muted/40">
+            <TableHead className="font-mono text-[10px] font-bold uppercase tracking-[0.08em]">Person</TableHead>
+            <TableHead className="font-mono text-[10px] font-bold uppercase tracking-[0.08em]">Sprint</TableHead>
+            <TableHead className="font-mono text-[10px] font-bold uppercase tracking-[0.08em]">Summary</TableHead>
+            <TableHead className="font-mono text-[10px] font-bold uppercase tracking-[0.08em]">Impact</TableHead>
+            <TableHead className="font-mono text-[10px] font-bold uppercase tracking-[0.08em]">Submitted</TableHead>
             <TableHead className="w-16"><span className="sr-only">Actions</span></TableHead>
           </TableRow>
         </TableHeader>
@@ -42,14 +42,18 @@ export function ReflectionsTable({
               data-testid={`row-reflection-${reflection.id}`}
             >
               <TableCell className="font-medium whitespace-nowrap">{reflection.authorName}</TableCell>
-              <TableCell className="whitespace-nowrap">Sprint {reflection.sprintNumber}</TableCell>
+              <TableCell className="whitespace-nowrap">
+                <span className="rounded-[2px] border border-primary/30 bg-primary/10 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.04em] text-brand">
+                  Sprint {reflection.sprintNumber}
+                </span>
+              </TableCell>
               <TableCell className="max-w-[18rem] truncate" title={reflection.summary}>
                 {preview(reflection.summary)}
               </TableCell>
               <TableCell className="max-w-[18rem] truncate" title={reflection.impact}>
                 {preview(reflection.impact)}
               </TableCell>
-              <TableCell className="whitespace-nowrap text-muted-foreground">
+              <TableCell className="whitespace-nowrap font-mono text-xs text-muted-foreground tabular-nums">
                 {new Date(reflection.createdAt).toLocaleDateString(undefined, {
                   month: "short",
                   day: "numeric",

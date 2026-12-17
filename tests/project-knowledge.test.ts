@@ -53,7 +53,26 @@ test("follow-up reloads saved edits, sprint changes, and membership rather than 
   assert.match(switched, /Saturn archive/);
   assert.match(switched, /Shared.*No saved plan/s);
   assert.doesNotMatch(switched, /Jupiter quality/);
-  assert.match(await loadTeamSprintContext({ teamId: 20 }, false, f.sources), /Team ID 20/);
+  assert.match(await loadTeamSprintContext({ teamId: 20 }, false, f.sources), /Team IDs 20/);
+});
+
+test("automatic context unions all member teams and reads shared project plans once", async () => {
+  const f = fixtures();
+  const readIds: number[] = [];
+  const context = await loadTeamSprintContext({ teamId: 10, teamIds: [10, 20] }, true, {
+    ...f.sources,
+    readSprintPlanExcerpt: async (id, ...args) => {
+      readIds.push(id);
+      return f.sources.readSprintPlanExcerpt(id, ...args);
+    },
+  });
+  assert.match(context, /Team IDs 10, 20/);
+  for (const text of ["Mercury readiness", "Jupiter quality", "Neptune launch"]) assert.ok(context.includes(text));
+  assert.deepEqual(readIds.sort(), [1, 2, 3]);
+  const left = await loadTeamSprintContext({ teamId: 20, teamIds: [20] }, false, f.sources);
+  assert.match(left, /Neptune launch/);
+  assert.doesNotMatch(left, /Mercury readiness/);
+  assert.match(await loadTeamSprintContext({ teamId: 10, teamIds: [] }, false, f.sources), /no team/i);
 });
 
 test("no team, no projects, no current sprint and missing plans are explicit with no fallback", async () => {

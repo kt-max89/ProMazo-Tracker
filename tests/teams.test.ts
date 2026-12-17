@@ -40,6 +40,7 @@ test("legacy backfill, shared links, concurrency, exclusions/future defaults, co
         milestone_id integer REFERENCES "${schema}".milestones(id), sprint_id integer REFERENCES "${schema}".sprints(id));
       INSERT INTO "${schema}".teams (name) VALUES ('Legacy team');
       INSERT INTO "${schema}".users (email,password_hash,display_name) VALUES ('test@example.com','unused','Tester'), ('other@example.com','unused','Other');
+      UPDATE "${schema}".users SET team_id=1 WHERE id=1;
       INSERT INTO "${schema}".projects (name,description,timeline,team_id) VALUES ('Legacy','## History','Q4',1), ('Second','Keep this',null,null);
       INSERT INTO "${schema}".milestones (project_id,name,timeline) VALUES (1,'Legacy milestone','Historical timeline');
       INSERT INTO "${schema}".sprints (number) VALUES (68),(69);
@@ -52,6 +53,7 @@ test("legacy backfill, shared links, concurrency, exclusions/future defaults, co
     appPool = database.pool;
     await applyTeamWorkspaceSchema(appPool);
     await applyTeamWorkspaceSchema(appPool);
+    assert.deepEqual((await appPool.query("SELECT team_id FROM user_teams WHERE user_id=1")).rows.map(row => row.team_id), [1]);
     const { createTeam, listTeams, switchTeam, changeProjectLink, updateTeam, getTeam } = await import("../server/teamService");
     const { listProjects, getProject, updateProject, createProject } = await import("../server/projectService");
     const { getMilestone, createMilestone, updateMilestone } = await import("../server/milestoneService");
@@ -63,9 +65,20 @@ test("legacy backfill, shared links, concurrency, exclusions/future defaults, co
     const before = await listTeams();
     await assert.rejects(createTeam(1, "Bad", [1, 999999]), /Project not found/);
     assert.deepEqual(await listTeams(), before);
-    assert.equal((await appPool.query("SELECT team_id FROM users WHERE id=1")).rows[0].team_id, a.id);
+    assert.equal((await appPool.query("SELECT team_id FROM users WHERE id=1")).rows[0].team_id, 1);
+    const membershipIds = async () => (await appPool!.query("SELECT team_id FROM user_teams WHERE user_id=1 ORDER BY team_id")).rows.map(row => row.team_id);
+    assert.deepEqual(await membershipIds(), [1, a.id], "creating a team preserves the previous membership");
     const raced = await Promise.all([createTeam(1, "Race one", [2]), createTeam(2, "Race two", [2])]);
     assert.deepEqual((await getProject(2))?.teamIds, raced.map(t => t.id).sort((a,b) => a-b));
+    await Promise.all([switchTeam(1, raced[0].id), switchTeam(1, raced[1].id), switchTeam(1, a.id)]);
+    assert.deepEqual(await membershipIds(), [1, a.id, ...raced.map(t => t.id)], "joining concurrently adds memberships without duplicates");
+    await switchTeam(1, 1, "leave");
+    await applyTeamWorkspaceSchema(appPool);
+    assert.deepEqual(await membershipIds(), [a.id, ...raced.map(t => t.id)], "leaving one preserves others and migration cannot resurrect it");
+    const { storage } = await import("../server/storage");
+    assert.deepEqual((await storage.getUser(1))?.teamIds, await membershipIds());
+    assert.deepEqual((await storage.getUserByEmail("test@example.com"))?.teamIds, await membershipIds());
+    assert.deepEqual((await storage.getAllUsers()).find(user => user.id === 1)?.teamIds, await membershipIds());
     await changeProjectLink(a.id, 1, true);
     assert.deepEqual((await getProject(1))?.teamIds, [1, a.id]);
     await changeProjectLink(1, 1, false);
@@ -83,6 +96,8 @@ test("legacy backfill, shared links, concurrency, exclusions/future defaults, co
     await switchTeam(1, null);
     await assert.rejects(switchTeam(1, 999999), /Team not found/);
     assert.equal((await appPool.query("SELECT team_id FROM users WHERE id=1")).rows[0].team_id, null);
+    await applyTeamWorkspaceSchema(appPool);
+    assert.deepEqual(await membershipIds(), [], "leaving all teams stays empty after migration");
     assert.deepEqual((await getMilestone(1))?.sprintIds.sort(), [1, 2]);
     const m = await createMilestone({ projectId: 1, name: "New" });
     assert.deepEqual(m.sprintIds.sort(), [1, 2]);

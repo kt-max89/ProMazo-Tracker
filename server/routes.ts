@@ -9,6 +9,8 @@ import { setupAuth, requireAuth, requireAdmin } from "./auth";
 import { clearSessionCookie } from "./sessionPolicy";
 import { registerSprintPlanRoutes } from "./sprintPlanRoutes";
 import { registerAgentInstructionsRoutes } from "./agentInstructionsRoutes";
+import { registerMcp } from "./mcp/routes";
+import { registerPasswordRoutes } from "./passwordRoutes";
 import { changeUserAccess, listManagedUsers, UserAccessError } from "./userAccessService";
 import { validateRegistrationCode } from "./registrationCode";
 import { userAccessActionSchema } from "@shared/schema";
@@ -25,6 +27,8 @@ import { createNextSprint, getTrackerSettings, listSprints, setCurrentSprint } f
 import { appendReflection, createReflection, getReflection, listReflections, reflectionAccess, ReflectionError } from "./reflectionService";
 import { chunkText, hashChunk, getEmbedding, getEmbeddings } from "./openai";
 import { handleChatMessage } from "./chatOrchestrator";
+import { getChatModelCatalog, resolveChatModel } from "./chatModelCatalog";
+import { ChatConfigurationError } from "./claudeProvider";
 import { formatQuestionResponse, questionResponseSchema, skippedQuestions, type QuestionResponse } from "@shared/clarifyingQuestion";
 import { reviewedProposalSchema } from "./proposalSchema";
 import { approveTaskEdit } from "./taskEditService";
@@ -38,9 +42,11 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   setupAuth(app);
+  registerPasswordRoutes(app);
   await registerLive(app, httpServer);
   registerSprintPlanRoutes(app);
   registerAgentInstructionsRoutes(app);
+  registerMcp(app);
 
   app.get("/api/admin/users", requireAdmin, async (_req, res) => {
     try {
@@ -86,7 +92,7 @@ export async function registerRoutes(
     const parsed = teamMembershipSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ message: parsed.error.errors[0].message });
     try {
-      await switchTeam(req.user!.id, parsed.data.teamId);
+      await switchTeam(req.user!.id, parsed.data.teamId, parsed.data.action);
       const user = await storage.getUser(req.user!.id);
       const { passwordHash: _, authVersion: _version, ...safeUser } = user!;
       return res.json(safeUser);
@@ -488,6 +494,10 @@ export async function registerRoutes(
   });
 
   // Chat / Q&A endpoint with streaming
+  app.get("/api/chat-models", requireAuth, async (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.json(await getChatModelCatalog());
+  });
   app.post("/api/chat", requireAuth, async (req, res) => {
     try {
       const { query, sessionId, questionResponse: rawQuestionResponse } = req.body;
@@ -506,12 +516,16 @@ export async function registerRoutes(
 
       const user = req.user! as any;
       const message = questionResponse ? formatQuestionResponse(questionResponse) : query.trim();
+      const model = await resolveChatModel(req.body.modelId);
 
-      let activeSessionId = sessionId ? parseInt(sessionId) : null;
-      if (activeSessionId) {
-        const session = await storage.getChatSession(activeSessionId);
+      const activeSessionId = sessionId == null ? null : Number(sessionId);
+      if (sessionId != null) {
+        if (!Number.isSafeInteger(activeSessionId) || activeSessionId! <= 0) {
+          return res.status(400).json({ message: "Invalid conversation. Choose a saved conversation or start a new chat." });
+        }
+        const session = await storage.getChatSession(activeSessionId!);
         if (!session || session.userId !== user.id) {
-          activeSessionId = null;
+          return res.status(404).json({ message: "This conversation is missing or inaccessible. Retry or start a new chat." });
         }
       }
 
@@ -525,7 +539,7 @@ export async function registerRoutes(
       res.setHeader("Connection", "keep-alive");
 
       for await (const event of handleChatMessage({
-        message, user, storage, sessionId: activeSessionId,
+        message, user, storage, sessionId: activeSessionId, model,
         skippedQuestions: questionResponse ? skippedQuestions(questionResponse) : undefined,
         skippedAllQuestions: questionResponse?.answers.every(entry => entry.answer === null),
       })) {
@@ -557,9 +571,9 @@ export async function registerRoutes(
       res.end();
     } catch (err: any) {
       if (!res.headersSent) {
-        return res.status(500).json({ message: err.message });
+        return res.status(err instanceof ChatConfigurationError ? 422 : 500).json({ message: err instanceof ChatConfigurationError ? err.message : "Chat could not finish. Please retry." });
       }
-      res.write(`data: ${JSON.stringify({ type: "error", data: err.message })}\n\n`);
+      res.write(`data: ${JSON.stringify({ type: "error", data: err instanceof ChatConfigurationError ? err.message : "Chat could not finish. Please retry." })}\n\n`);
       res.end();
     }
   });

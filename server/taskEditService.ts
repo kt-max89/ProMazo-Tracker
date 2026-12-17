@@ -6,6 +6,8 @@ import { listSprints, getSprint } from "./sprintService";
 import { liveCoordinator } from "./live";
 import type { IStorage } from "./storage";
 import type { Task } from "@shared/schema";
+import type { TaskReferenceContext } from "../shared/schema";
+import { boundReferences } from "./taskReferences";
 import { effectiveTaskEditChanges, modelTaskEditSchema, reviewedTaskEditSchema, type TaskEditChanges, type TaskEditProposal, type TaskEditField } from "@shared/taskEdits";
 
 export type TaskEditLookup = {
@@ -13,7 +15,7 @@ export type TaskEditLookup = {
   references?: { projectName?: string; projectId?: number; milestoneName?: string; milestoneId?: number; assigneeNames?: string[]; assigneeIds?: number[]; assigneeMode?: "replace" | "add" | "remove"; sprintNumber?: number; sprintId?: number };
 };
 type ResolvedEditReferences = { projectId?: number; milestoneId?: number; sprintId?: number; assigneeIds?: number[] };
-export type TaskEditContext = { task?: Task; content: string; fields?: TaskEditField[]; references?: ResolvedEditReferences };
+export type TaskEditContext = { task?: Task; content: string; fields?: TaskEditField[]; references?: ResolvedEditReferences; taskReferences?: TaskReferenceContext };
 
 export function uniqueEditReference<T extends { id: number; name: string }>(rows: T[], name: string, label: string): T {
   const normalized = name.trim().toLowerCase();
@@ -34,9 +36,10 @@ export async function prepareTaskEdit(args: TaskEditLookup, storage: IStorage, a
     // Never infer uniqueness from the first page, nor privilege an exact title
     // over another live task matching the supplied context.
     if (candidates.length !== 1) return {
+      taskReferences: boundReferences(candidates.slice(0, 20), undefined, candidates.length > 20),
       content: candidates.length === 0
         ? "Task not found. Ask for its ID or a more precise name. Do not create a replacement."
-        : `Ambiguous task. Ask the user to choose an ID. Matches (${candidates.length} total): ${JSON.stringify(candidates.slice(0, 20).map(t => ({ id: t.id, title: t.title })))}. No edit is authorized.`,
+        : `Ambiguous task. Ask the user to choose an ID. Matches (${candidates.length} total): ${JSON.stringify(boundReferences(candidates.slice(0, 20), undefined, candidates.length > 20))}. Partial matches must not be treated as unique. No edit is authorized.`,
     };
     task = candidates[0];
   }
@@ -76,14 +79,14 @@ export async function prepareTaskEdit(args: TaskEditLookup, storage: IStorage, a
       resolvedReferences.sprintId = matches[0].id;
     }
   } catch (error) {
-    return { content: `Task #${task.id} was found, but its requested reference needs clarification: ${error instanceof Error ? error.message : "Choose exact reference IDs"}. Do not emit any proposal.` };
+    return { taskReferences: boundReferences([task]), content: `Task #${task.id} (${JSON.stringify(task.title)}) was found, but its requested reference needs clarification: ${error instanceof Error ? error.message : "Choose exact reference IDs"}. Do not emit any proposal.` };
   }
   const fields = args.fields === undefined ? undefined : Array.from(new Set([
     ...args.fields,
     ...(args.fields.includes("isBlocked") ? ["blockedReason" as const] : []),
     ...(args.fields.includes("projectId") ? ["milestoneId" as const] : []),
   ]));
-  return { task, fields, references: resolvedReferences, content: JSON.stringify({
+  return { task, fields, references: resolvedReferences, taskReferences: boundReferences([task]), content: JSON.stringify({
     requestedFieldsForThisTurn: fields,
     signedInUserId: actorId,
     resolvedRequestedReferences: resolvedReferences,

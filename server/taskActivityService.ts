@@ -9,6 +9,7 @@ import {
   usersTable,
 } from "./schema";
 import type { TaskActivity, TaskActivityEventType } from "@shared/schema";
+import { operationContext } from "./mcp/context";
 
 type ActivityWriter = Pick<typeof db, "insert">;
 
@@ -31,9 +32,11 @@ export async function recordTaskActivity(
     metadata?: Record<string, unknown>;
   },
 ): Promise<void> {
+  const operation = operationContext.getStore();
+  if (operation) operation.changed = true;
   await writer.insert(taskActivityTable).values({
     ...input,
-    metadata: input.metadata ?? {},
+    metadata: { ...input.metadata, ...(operation ? { origin: "mcp", operationId: operation.operationId } : {}) },
   });
 }
 

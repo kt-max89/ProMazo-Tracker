@@ -8,6 +8,7 @@ type User = {
   role: string;
   displayName: string;
   teamId: number | null;
+  teamIds: number[];
   isActive?: boolean;
 };
 

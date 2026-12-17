@@ -1,3 +1,4 @@
+- [Project repository](repository-intent.md) — use promazo-tracker, not promazo-app, for this project's GitHub work.
 - [Stale server + project routes](stale-server-routes.md) — running server never picks up new routes until workflow restart; Vite catch-all returns 200 HTML for unregistered paths.
 - [Persist.ts atomic writes](persist-atomic-writes.md) — REMOVED: file-based persist.ts deleted; all storage now via PostgreSQL + Drizzle ORM.
 - [PostgreSQL migration](postgres-migration.md) — Drizzle schema in server/schema.ts; DatabaseStorage in server/storage.ts; taskService/projectService use Drizzle queries; sessions via connect-pg-simple.
@@ -6,7 +7,7 @@
 - [Drizzle table rename prompts](drizzle-rename-prompts.md) — review schema-push rename guesses carefully; unrelated existing tables can be offered as a new table's predecessor.
 - [Chat task-proposal boundary](chat-task-proposal-boundary.md) — improve read-only chat capabilities without changing proposal JSON, defaults, event order, approval, or review UI.
 - [Browser verification availability](browser-verification.md) — the documented testing worker may be unavailable; direct Playwright can verify signed-in flows without bypassing auth.
-- [Team scope intent](team-scope-intent.md) — teams organize work without restricting access; posts, reflections, and current sprint intentionally remain global.
+- [Team scope intent](team-scope-intent.md) — users may join multiple teams; membership personalizes work, not access; posts, reflections, and current sprint remain global.
 - [Asynchronous Radix selects](radix-select-async.md) — empty native form events during option loading are not explicit reference-clearing actions.
 - [User access policy](user-access-policy.md) — initial admin setup is one-time; deactivation revokes sessions permanently without deleting account history.
 - [Runtime environment labels](runtime-environment.md) — a workspace can report production while connected to the managed development database; confirm the target before writes.
@@ -15,3 +16,6 @@
 - [Reflection preservation](reflection-policy.md) — preserve historical duplicates and append-only content; do not add one-per-sprint constraints or team-based privacy.
 - [Admin-editable agent policy](agent-policy.md) — existing admins edit general policy; application contracts remain protected; verify delivery and model compliance separately.
 - [Session hosting](session-hosting.md) — preview can rewrite SameSite; distinguish origin policy from edge cookies and await response bodies before checking store renewal.
+- [Personal MCP boundary](mcp-boundary.md) — direct consented writes stay separate from chat proposals; retry receipts commit atomically; MCP activity is not human presence.
+- [Chat model transport](chat-model-transport.md) — preserve omitted fields versus explicit clears; verify full edit prompts as well as small provider probes.
+- [Prioritization review boundary](prioritization-review-boundary.md) — ordering policy is a proposal requiring human review; Atlas behavior remains unverified without approved references.

@@ -43,6 +43,20 @@ test("only active same-team users are eligible, never all no-team users", () => 
   assert.deepEqual(eligibleProposalUsers(users, undefined), []);
 });
 
+test("review approval uses any shared team and removes eligibility after leaving one team", () => {
+  const directory = users.map(user => ({ ...user, teamIds: user.teamId == null ? [] : [user.teamId] }));
+  directory[0].teamIds = [1, 2];
+  directory[1].teamIds = [1, 2];
+  assert.deepEqual(eligibleProposalUsers(directory, directory[0]).map(user => user.id), [1, 2, 3, 4]);
+  assert.deepEqual(resolveProposalAssignments([{ title: "Both teams", assigneeIds: [2, 4] }], directory, 1), [[2, 4]]);
+  directory[0].teamIds = [2];
+  assert.deepEqual(eligibleProposalUsers(directory, directory[0]).map(user => user.id), [1, 2, 4]);
+  assert.throws(() => resolveProposalAssignments([{ title: "Left team", assigneeIds: [3] }], directory, 1), /no longer eligible/);
+  assert.deepEqual(resolveProposalAssignments([{ title: "No fallback", assigneeIds: [] }], directory, 1), [[]]);
+  directory[0].teamIds = [];
+  assert.deepEqual(eligibleProposalUsers(directory, directory[0]), []);
+});
+
 test("legacy matching is eligible and unambiguous; exact matches precede partials", () => {
   assert.deepEqual(legacyProposalAssignment(" review ", users, users[0]).ids, [1]);
   assert.match(legacyProposalAssignment("Alex", users, users[0]).warning!, /ambiguous/);

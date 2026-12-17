@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Link } from "wouter";
+import { Markdown } from "./markdown";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -6,6 +8,8 @@ import { Loader2, Send, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { TaskComment } from "@shared/schema";
+
+type AttributedTaskComment = TaskComment & { origin?: "mcp"; operationId?: string };
 
 function formatDateTime(iso: string): string {
   const d = new Date(iso);
@@ -19,7 +23,7 @@ export function TaskComments({ taskId }: { taskId: number }) {
   const { toast } = useToast();
   const [body, setBody] = useState("");
 
-  const { data: comments = [], isLoading } = useQuery<TaskComment[]>({
+  const { data: comments = [], isLoading } = useQuery<AttributedTaskComment[]>({
     queryKey: ["/api/tasks", taskId, "comments"],
     queryFn: () =>
       apiRequest("GET", `/api/tasks/${taskId}/comments`).then((r) => r.json()),
@@ -46,34 +50,36 @@ export function TaskComments({ taskId }: { taskId: number }) {
 
   return (
     <div data-testid="task-comments-section">
-      <h3 className="text-sm font-semibold flex items-center gap-1.5 mb-3">
-        <MessageSquare className="w-4 h-4" />
+      <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground flex items-center gap-1.5 mb-3">
+        <MessageSquare className="w-3.5 h-3.5 text-brand" />
         Comments
       </h3>
 
-      <div className="space-y-3 mb-4" data-testid="list-task-comments">
+      <div className="space-y-2.5 mb-4" data-testid="list-task-comments">
         {isLoading ? (
           <div className="flex items-center justify-center py-4 text-muted-foreground">
             <Loader2 className="w-4 h-4 animate-spin" />
           </div>
         ) : comments.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No comments yet.</p>
+          <p className="font-mono text-xs uppercase tracking-[0.04em] text-muted-foreground">No comments yet.</p>
         ) : (
           comments.map((c) => (
             <div
               key={c.id}
               data-testid={`comment-${c.id}`}
-              className="rounded-md border bg-muted/30 px-3 py-2"
+              className="rounded-[2px] border border-border bg-background/50 px-3 py-2.5"
             >
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-sm font-medium">
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <span className="text-sm font-semibold">
                   {c.authorName ?? "Deleted user"}
+                  {c.origin === "mcp" && <span className="ml-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.04em] text-brand">via MCP</span>}
                 </span>
-                <span className="text-xs text-muted-foreground">
+                <span className="font-mono text-[11px] text-muted-foreground">
                   {formatDateTime(c.createdAt)}
                 </span>
               </div>
-              <p className="text-sm whitespace-pre-wrap">{c.body}</p>
+              <Markdown>{c.body}</Markdown>
+              {c.origin === "mcp" && c.operationId && <Link href={`/connections?operation=${encodeURIComponent(c.operationId)}`} className="mt-1 block break-all font-mono text-[10px] text-brand underline underline-offset-2">Operation {c.operationId}</Link>}
             </div>
           ))
         )}

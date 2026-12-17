@@ -17,7 +17,7 @@ import {
 import {
   Form, FormControl, FormField, FormItem, FormLabel, FormMessage,
 } from "@/components/ui/form";
-import ReactMarkdown from "react-markdown";
+import { Markdown as ReactMarkdown } from "@/components/markdown";
 import type { Task, Project, Milestone, TaskComment, Sprint } from "@shared/schema";
 import { TaskComments } from "@/components/task-comments";
 import { TaskActivity } from "@/components/task-activity";
@@ -173,22 +173,27 @@ export function TaskDetailPanel({
   return (
     <div
       data-testid="task-detail-panel"
-      className="flex flex-col h-full border-l bg-background"
+      className="flex flex-col h-full border-l border-border bg-card"
     >
       {/* Panel header */}
-      <div className="flex items-center justify-between px-5 py-3 border-b shrink-0">
+      <div className="flex items-start justify-between px-5 py-3.5 border-b border-border shrink-0">
         <div>
-          <h2 className="font-semibold text-base">Edit task</h2>
-          <p className="text-xs text-muted-foreground" data-testid="text-task-panel-id">
+          <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-brand">
+            Task Details
+          </div>
+          <h2 className="font-display font-bold uppercase tracking-[-0.015em] text-xl leading-tight mt-0.5">
+            Edit task
+          </h2>
+          <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-muted-foreground mt-0.5" data-testid="text-task-panel-id">
             Task #{task.id}
           </p>
-          </div>
-        <div className="flex items-center gap-1">
+        </div>
+        <div className="flex items-center gap-1.5">
           {onExpand && (
             <button
               data-testid="button-expand-task"
               onClick={onExpand}
-              className="p-1.5 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
+              className="p-1.5 rounded-[2px] border border-border bg-card hover:border-brand transition-colors text-muted-foreground hover:text-foreground"
               aria-label="Open full task page"
               title="Open full task page"
             >
@@ -198,7 +203,7 @@ export function TaskDetailPanel({
           <button
             data-testid="button-close-task-panel"
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
+            className="p-1.5 rounded-[2px] border border-border bg-card hover:border-brand transition-colors text-muted-foreground hover:text-foreground"
             aria-label="Close panel"
           >
             <X className="w-4 h-4" />
@@ -210,13 +215,13 @@ export function TaskDetailPanel({
       <div className="flex-1 overflow-y-auto px-5 py-4">
         <RemoteUpdateNotice changed={remote.changed} reload={() => { form.reset(valuesFromTask(latestTask)); remote.accept(); }} />
         <Form {...form}>
-          <form id="task-panel-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form id="task-panel-form" onSubmit={form.handleSubmit(onSubmit)} className="divide-y divide-border/60 [&>*]:py-3.5 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
             <FormField
               control={form.control}
               name="title"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Title</FormLabel>
+                  <FormLabel className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">Title</FormLabel>
                   <FormControl>
                     <Input data-testid="input-task-title" placeholder="Task title" {...field} />
                   </FormControl>
@@ -231,7 +236,7 @@ export function TaskDetailPanel({
               name="projectId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Project <span className="text-muted-foreground text-xs font-normal">(optional)</span></FormLabel>
+                  <FormLabel className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">Project <span className="font-normal opacity-75">(optional)</span></FormLabel>
                   <Select
                     onValueChange={v => {
                       field.onChange(v === "none" ? null : parseInt(v));
@@ -263,7 +268,7 @@ export function TaskDetailPanel({
                 name="milestoneId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Milestone <span className="text-destructive">*</span></FormLabel>
+                    <FormLabel className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">Milestone <span className="text-destructive">*</span></FormLabel>
                     <Select
                       onValueChange={v => field.onChange(v === "none" ? null : parseInt(v))}
                       value={field.value != null ? String(field.value) : "none"}
@@ -295,7 +300,7 @@ export function TaskDetailPanel({
               name="sprintId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Sprint <span className="text-muted-foreground text-xs font-normal">(optional)</span></FormLabel>
+                  <FormLabel className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">Sprint <span className="font-normal opacity-75">(optional)</span></FormLabel>
                   <Select
                     onValueChange={v => field.onChange(v === "backlog" ? null : parseInt(v))}
                     value={field.value != null ? String(field.value) : "backlog"}
@@ -324,7 +329,7 @@ export function TaskDetailPanel({
               name="status"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Status</FormLabel>
+                  <FormLabel className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">Status</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger data-testid="select-task-status">
@@ -347,13 +352,13 @@ export function TaskDetailPanel({
               name="isBlocked"
               render={({ field }) => (
                 <FormItem
-                  className={`flex items-center justify-between rounded-lg border px-3 py-2 ${
-                    field.value ? "border-red-500 bg-red-50 dark:bg-red-950/20" : ""
+                  className={`flex items-center justify-between rounded-[2px] border px-3 py-2.5 ${
+                    field.value ? "border-[#eb6b7e] bg-[#eb6b7e]/10" : "border-border bg-background/40"
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    {field.value && <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-500" />}
-                    <FormLabel className="!mt-0">Blocked</FormLabel>
+                    {field.value && <AlertTriangle className="w-4 h-4 text-[#eb6b7e]" />}
+                    <FormLabel className="!mt-0 font-mono text-[11px] font-semibold uppercase tracking-[0.05em]">Blocked</FormLabel>
                   </div>
                   <FormControl>
                     <Switch
@@ -372,7 +377,7 @@ export function TaskDetailPanel({
                 name="blockedReason"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Blocked reason</FormLabel>
+                    <FormLabel className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">Blocked reason</FormLabel>
                     <FormControl>
                       <Input data-testid="input-blocked-reason" placeholder="Why is this blocked?" {...field} />
                     </FormControl>
@@ -387,7 +392,7 @@ export function TaskDetailPanel({
               name="assigneeIds"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Assigned to</FormLabel>
+                  <FormLabel className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">Assigned to</FormLabel>
                   <FormControl>
                     <MultiUserSelect
                       users={users}
@@ -406,12 +411,12 @@ export function TaskDetailPanel({
               name="dueDate"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Due date <span className="text-muted-foreground text-xs font-normal">(optional)</span></FormLabel>
+                  <FormLabel className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">Due date <span className="font-normal opacity-75">(optional)</span></FormLabel>
                   <FormControl>
                     <input
                       type="date"
                       data-testid="input-due-date"
-                      className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                      className="flex h-9 w-full rounded-[2px] border border-input bg-card px-3 py-1 text-sm shadow-none transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:border-brand"
                       value={field.value ?? ""}
                       onChange={e => field.onChange(e.target.value || null)}
                     />
@@ -426,7 +431,7 @@ export function TaskDetailPanel({
               name="size"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Size <span className="text-muted-foreground text-xs font-normal">(optional)</span></FormLabel>
+                  <FormLabel className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">Size <span className="font-normal opacity-75">(optional)</span></FormLabel>
                   <Select
                     onValueChange={v => field.onChange(v === "none" ? null : (v as SizeValue))}
                     value={field.value ?? "none"}
@@ -453,7 +458,7 @@ export function TaskDetailPanel({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">Description</FormLabel>
                   <FormControl>
                     {descEditing ? (
                       <Textarea
@@ -471,7 +476,7 @@ export function TaskDetailPanel({
                       <div
                         data-testid="input-task-description"
                         onClick={() => setDescEditing(true)}
-                        className="min-h-[9rem] cursor-text rounded-md border border-input bg-transparent px-3 py-2 text-sm prose prose-sm max-w-none dark:prose-invert prose-headings:mt-2 prose-headings:mb-1 prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0.5 prose-strong:text-foreground"
+                        className="min-h-[9rem] cursor-text rounded-[2px] border border-input bg-background/40 px-3 py-2 text-sm prose prose-sm max-w-none dark:prose-invert prose-headings:mt-2 prose-headings:mb-1 prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0.5 prose-strong:text-foreground"
                       >
                         <ReactMarkdown>{field.value || ""}</ReactMarkdown>
                       </div>
@@ -484,16 +489,16 @@ export function TaskDetailPanel({
           </form>
         </Form>
 
-        <div className="mt-6 pt-4 border-t">
+        <div className="mt-6 pt-4 border-t border-border">
           <TaskComments taskId={task.id} />
         </div>
-        <div className="mt-6 pt-4 border-t">
+        <div className="mt-6 pt-4 border-t border-border">
           <TaskActivity taskId={task.id} />
         </div>
       </div>
 
       {/* Footer actions */}
-      <div className="shrink-0 border-t px-5 py-3 flex items-center gap-2 justify-between">
+      <div className="shrink-0 border-t border-border bg-card px-5 py-3 flex items-center gap-2 justify-between">
         <Button
           type="button"
           variant="outline"

@@ -188,7 +188,7 @@ export function ReflectionDialog({
                 </Button>
               </div>
               {fields.map((item, index) => (
-                <div key={item.id} className="rounded-lg border bg-muted/20 p-3">
+                <div key={item.id} className="rounded-[2px] border border-border bg-muted/20 p-3">
                   <div className="grid gap-3 sm:grid-cols-[170px_1fr_auto]">
                     <FormField
                       control={form.control}
@@ -242,9 +242,9 @@ export function ReflectionDialog({
               )}
             </fieldset>
 
-            <fieldset className="space-y-4 rounded-xl border p-4">
+            <fieldset className="space-y-4 rounded-[2px] border border-border p-4">
               <div>
-                <legend className="text-sm font-medium">Team improvement (Kaizen) <span className="text-destructive">*</span></legend>
+                <legend className="font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Team improvement (Kaizen) <span className="text-destructive">*</span></legend>
                 <p className="text-xs text-muted-foreground mt-1">Define one concrete improvement for the team.</p>
               </div>
               <FormField control={form.control} name="kaizenWhat" render={({ field }) => (
@@ -288,7 +288,7 @@ export function ReflectionDialog({
               href="http://forms.gle/8PKviAsnyLcsAJdD6"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm font-medium text-primary hover:bg-primary/10"
+              className="flex items-center justify-between gap-3 rounded-[2px] border border-primary/30 bg-primary/5 p-4 font-mono text-xs font-bold uppercase tracking-[0.06em] text-brand hover:bg-primary/10"
               data-testid="link-happiness-index"
             >
               Complete the Happiness Index survey

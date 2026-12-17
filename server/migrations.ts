@@ -217,6 +217,14 @@ export async function initializeTeams(): Promise<void> {
 
 export async function runMigrations(): Promise<void> {
   await initializeTeams();
+  // Publish creates the join table from the schema; migrate existing assignments
+  // on every start. Membership writes keep the legacy column in sync, so a
+  // restart cannot resurrect a team the user deliberately left.
+  await db.execute(sql`
+    INSERT INTO user_teams(user_id, team_id)
+    SELECT id, team_id FROM users WHERE team_id IS NOT NULL
+    ON CONFLICT DO NOTHING
+  `);
   await clearDocumentAllowedUsers();
   await initializeSprints();
   await initializeInitialAdminAccess();

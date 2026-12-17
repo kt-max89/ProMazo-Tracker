@@ -39,7 +39,10 @@ app.use((req, res, next) => {
   const path = req.path;
   let capturedJsonResponse: Record<string, any> | undefined = undefined;
   const shouldLogResponseBody =
+    !path.startsWith("/api/mcp") &&
     !path.startsWith("/api/live") &&
+    !path.startsWith("/api/auth/password") &&
+    !path.endsWith("/reset-password") &&
     !/^\/api\/projects\/[^/]+\/sprint-plans(?:\/|$)/.test(path) &&
     !path.startsWith("/api/teams") &&
     !path.startsWith("/api/team-posts") &&

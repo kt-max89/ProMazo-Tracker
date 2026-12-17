@@ -55,77 +55,86 @@ export default function AdminPage() {
   });
 
   return (
-    <div className="min-h-screen bg-background" data-testid="admin-page">
-      <header className="border-b px-6 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Link href="/">
-            <button data-testid="link-back" className="p-2 rounded-lg hover:bg-muted transition-colors">
+    <div className="min-h-screen bg-transparent" data-testid="admin-page">
+      <header className="bg-card/95 border-b border-border px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <Link href="/settings">
+            <button data-testid="link-back" aria-label="Back to Settings" className="p-2 rounded-[2px] border border-border bg-card hover:bg-muted transition-colors shrink-0">
               <ArrowLeft className="w-4 h-4" />
             </button>
           </Link>
-          <Shield className="w-5 h-5 text-primary" />
-          <h1 className="font-semibold text-lg">Settings</h1>
+          <Shield className="w-4 h-4 text-brand shrink-0" />
+          <div className="min-w-0">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-brand leading-none mb-0.5">
+              ProMazo / Administration
+            </p>
+            <h1 className="font-display text-xl sm:text-2xl font-bold uppercase tracking-tight leading-none truncate">
+              Administrative settings<span className="text-brand" aria-hidden="true">.</span>
+            </h1>
+          </div>
         </div>
-        <button
-          data-testid="button-toggle-theme"
-          onClick={toggleTheme}
-          className="p-2 rounded-lg hover:bg-muted transition-colors"
-          title={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
-        >
-          {theme === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-        </button>
-        <LivePresence />
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            data-testid="button-toggle-theme"
+            onClick={toggleTheme}
+            className="p-2 rounded-[2px] border border-border bg-card hover:bg-muted transition-colors"
+            title={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
+          >
+            {theme === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+          </button>
+          <LivePresence />
+        </div>
       </header>
 
-      <div className="max-w-4xl mx-auto p-6 space-y-6">
+      <div className="max-w-4xl mx-auto p-4 sm:p-6 space-y-6">
         <AgentInstructionsSettings />
         <UserManagement />
         <UploadSection />
         <DriveImportSection />
 
         <div>
-          <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wider mb-3">
+          <h2 className="font-mono text-[10px] font-bold text-muted-foreground uppercase tracking-[0.12em] mb-3">
             Documents ({documents?.length ?? 0})
           </h2>
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+              <Loader2 className="w-5 h-5 animate-spin text-brand" />
             </div>
           ) : documents?.length === 0 ? (
-            <div className="text-center py-12 text-muted-foreground">
-              <FileText className="w-8 h-8 mx-auto mb-2 opacity-30" />
-              <p>No documents uploaded yet</p>
+            <div className="rounded-[2px] border border-dashed border-border bg-card/85 text-center py-12 text-muted-foreground">
+              <FileText className="w-8 h-8 mx-auto mb-2 text-brand/40" />
+              <p className="font-mono text-xs uppercase tracking-[0.06em]">No documents uploaded yet</p>
             </div>
           ) : (
             <div className="space-y-2">
               {documents?.map(doc => (
-                <div key={doc.id} className="border rounded-lg bg-card" data-testid={`card-document-${doc.id}`}>
+                <div key={doc.id} className="border border-border rounded-[2px] bg-card" data-testid={`card-document-${doc.id}`}>
                   <div
                     className="flex items-center justify-between px-4 py-3 cursor-pointer"
                     onClick={() => setExpandedDoc(expandedDoc === doc.id ? null : doc.id)}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <FileText className="w-4 h-4 text-muted-foreground shrink-0" />
+                      <FileText className="w-4 h-4 text-brand shrink-0" />
                       <div className="min-w-0">
                         <p className="font-medium text-sm truncate" data-testid={`text-doc-title-${doc.id}`}>{doc.title}</p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="font-mono text-[11px] text-muted-foreground">
                           {doc.chunkCount} chunks · {doc.filename}
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       {doc.adminOnly && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] bg-destructive/10 text-destructive font-medium">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] border border-[#eb6b7e]/40 bg-[#eb6b7e]/10 font-mono text-[10px] font-bold uppercase tracking-[0.04em] text-destructive">
                           <Lock className="w-3 h-3" /> Admin
                         </span>
                       )}
                       {doc.allowedDomain && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] bg-primary/10 text-primary font-medium">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] border border-primary/30 bg-primary/10 font-mono text-[10px] font-bold uppercase tracking-[0.04em] text-brand">
                           <Globe className="w-3 h-3" /> {doc.allowedDomain}
                         </span>
                       )}
                       {doc.allowedUsers && doc.allowedUsers.length > 0 && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] bg-muted text-muted-foreground font-medium">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] border border-border bg-muted font-mono text-[10px] font-bold uppercase tracking-[0.04em] text-muted-foreground">
                           <Users className="w-3 h-3" /> {doc.allowedUsers.length}
                         </span>
                       )}
@@ -241,18 +250,18 @@ function UploadSection() {
   const doneCount = files.filter(f => f.status === "done").length;
 
   return (
-    <div className="border rounded-lg bg-card p-5">
-      <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wider mb-4">Upload Documents</h2>
+    <div className="border border-border rounded-[2px] bg-card p-5">
+      <h2 className="font-mono text-[10px] font-bold text-muted-foreground uppercase tracking-[0.12em] mb-4">Upload Documents</h2>
       <form onSubmit={handleUpload} className="space-y-4">
         <div>
-          <label className="text-sm font-medium mb-1.5 block">Files (.txt, .md, .pdf)</label>
+          <label className="font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground mb-1.5 block">Files (.txt, .md, .pdf)</label>
           <input
             data-testid="input-doc-files"
             type="file"
             multiple
             accept=".txt,.md,.pdf,text/plain,text/markdown,application/pdf"
             onChange={handleFilesSelected}
-            className="w-full px-3 py-2 rounded-lg border border-input bg-background text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1 file:text-xs file:font-medium"
+            className="w-full px-3 py-2 rounded-[2px] border border-input bg-background text-sm file:mr-3 file:rounded-[2px] file:border file:border-border file:bg-muted file:px-3 file:py-1 file:font-mono file:text-[10px] file:font-bold file:uppercase"
           />
           <p className="text-xs text-muted-foreground mt-1">Select multiple files at once or add more files before uploading</p>
         </div>
@@ -260,21 +269,21 @@ function UploadSection() {
         {files.length > 0 && (
           <div className="space-y-1.5 max-h-48 overflow-y-auto">
             {files.map((f, i) => (
-              <div key={i} className="flex items-center justify-between px-3 py-2 rounded-md bg-muted/40 text-sm" data-testid={`file-item-${i}`}>
+              <div key={i} className="flex items-center justify-between px-3 py-2 rounded-[2px] border border-border bg-muted/30 text-sm" data-testid={`file-item-${i}`}>
                 <div className="flex items-center gap-2 min-w-0">
                   {f.status === "pending" && <FileText className="w-3.5 h-3.5 text-muted-foreground shrink-0" />}
-                  {f.status === "uploading" && <Loader2 className="w-3.5 h-3.5 animate-spin text-primary shrink-0" />}
-                  {f.status === "done" && <CheckCircle className="w-3.5 h-3.5 text-green-500 shrink-0" />}
+                  {f.status === "uploading" && <Loader2 className="w-3.5 h-3.5 animate-spin text-brand shrink-0" />}
+                  {f.status === "done" && <CheckCircle className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />}
                   {f.status === "error" && <XCircle className="w-3.5 h-3.5 text-destructive shrink-0" />}
                   <span className="truncate">{f.file.name}</span>
-                  <span className="text-xs text-muted-foreground shrink-0">({(f.file.size / 1024).toFixed(0)} KB)</span>
+                  <span className="font-mono text-[11px] text-muted-foreground shrink-0">({(f.file.size / 1024).toFixed(0)} KB)</span>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   {f.status === "error" && (
                     <span className="text-xs text-destructive max-w-[200px] truncate" title={f.error}>{f.error}</span>
                   )}
                   {f.status === "pending" && (
-                    <button type="button" onClick={() => removeFile(i)} className="p-0.5 hover:bg-muted rounded" data-testid={`button-remove-file-${i}`}>
+                    <button type="button" onClick={() => removeFile(i)} className="p-0.5 hover:bg-muted rounded-[2px]" data-testid={`button-remove-file-${i}`}>
                       <X className="w-3.5 h-3.5 text-muted-foreground" />
                     </button>
                   )}
@@ -292,18 +301,18 @@ function UploadSection() {
               id="adminOnly"
               checked={adminOnly}
               onChange={(e) => setAdminOnly(e.target.checked)}
-              className="rounded border-input"
+              className="rounded-[2px] border-input"
             />
             <label htmlFor="adminOnly" className="text-sm">Admin only <span className="text-muted-foreground font-normal">(unchecked = all users)</span></label>
           </div>
           <div>
-            <label className="text-sm font-medium mb-1.5 block">Allowed domain</label>
+            <label className="font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground mb-1.5 block">Allowed domain</label>
             <input
               data-testid="input-allowed-domain"
               type="text"
               value={allowedDomain}
               onChange={(e) => setAllowedDomain(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              className="w-full px-3 py-2 rounded-[2px] border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
               placeholder="e.g. company.com"
             />
           </div>
@@ -314,7 +323,7 @@ function UploadSection() {
             data-testid="button-upload"
             type="submit"
             disabled={pendingCount === 0 || uploading}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 disabled:opacity-50 transition-opacity"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-[2px] bg-primary text-primary-foreground font-mono text-xs font-bold uppercase tracking-[0.06em] hover:opacity-90 disabled:opacity-50 transition-opacity"
           >
             {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
             {uploading ? "Uploading..." : `Upload & Index (${pendingCount} file${pendingCount !== 1 ? "s" : ""})`}
@@ -323,7 +332,7 @@ function UploadSection() {
             <button
               type="button"
               onClick={clearCompleted}
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+              className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground hover:text-foreground transition-colors"
               data-testid="button-clear-completed"
             >
               Clear completed
@@ -506,19 +515,19 @@ function DriveImportSection() {
   }
 
   return (
-    <div className="border rounded-lg bg-card p-5">
-      <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wider mb-4 flex items-center gap-2">
-        <HardDrive className="w-4 h-4" />
+    <div className="border border-border rounded-[2px] bg-card p-5">
+      <h2 className="font-mono text-[10px] font-bold text-muted-foreground uppercase tracking-[0.12em] mb-4 flex items-center gap-2">
+        <HardDrive className="w-4 h-4 text-brand" />
         Import from Google Drive
       </h2>
 
-      <div className="flex gap-1 mb-4 border-b">
+      <div className="flex gap-1 mb-4 border-b border-border">
         <button
           data-testid="tab-drive-files"
           onClick={() => switchMode("files")}
-          className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+          className={`px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.06em] border-b-2 transition-colors ${
             mode === "files"
-              ? "border-primary text-primary"
+              ? "border-brand text-brand"
               : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
@@ -527,9 +536,9 @@ function DriveImportSection() {
         <button
           data-testid="tab-drive-folders"
           onClick={() => switchMode("folders")}
-          className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+          className={`px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.06em] border-b-2 transition-colors ${
             mode === "folders"
-              ? "border-primary text-primary"
+              ? "border-brand text-brand"
               : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
@@ -545,13 +554,13 @@ function DriveImportSection() {
           onChange={(e) => setSearchQuery(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && search()}
           placeholder={mode === "files" ? "Search your Drive files..." : "Search your Drive folders..."}
-          className="flex-1 px-3 py-2 rounded-lg border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          className="flex-1 px-3 py-2 rounded-[2px] border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
         />
         <button
           data-testid="button-drive-search"
           onClick={search}
           disabled={loading && !importingId}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 disabled:opacity-50 transition-opacity"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-[2px] bg-primary text-primary-foreground font-mono text-xs font-bold uppercase tracking-[0.06em] hover:opacity-90 disabled:opacity-50 transition-opacity"
         >
           {loading && !importingId ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
           Browse
@@ -567,18 +576,18 @@ function DriveImportSection() {
               id="driveAdminOnly"
               checked={adminOnly}
               onChange={(e) => setAdminOnly(e.target.checked)}
-              className="rounded border-input"
+              className="rounded-[2px] border-input"
             />
             <label htmlFor="driveAdminOnly" className="text-sm">Admin only <span className="text-muted-foreground font-normal">(unchecked = all users)</span></label>
           </div>
           <div>
-            <label className="text-sm font-medium mb-1.5 block">Allowed domain</label>
+            <label className="font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground mb-1.5 block">Allowed domain</label>
             <input
               data-testid="input-drive-allowed-domain"
               type="text"
               value={allowedDomain}
               onChange={(e) => setAllowedDomain(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              className="w-full px-3 py-2 rounded-[2px] border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
               placeholder="e.g. company.com"
             />
           </div>
@@ -586,7 +595,7 @@ function DriveImportSection() {
       )}
 
       {mode === "folders" && searched && !folderImporting && (
-        <div className="mb-4 px-3 py-2 rounded-lg bg-muted/40 text-xs text-muted-foreground">
+        <div className="mb-4 px-3 py-2 rounded-[2px] border border-border bg-muted/40 text-xs text-muted-foreground">
           Folder imports automatically sync access controls from Google Drive sharing permissions. Users who have access to a file in Drive will have access in this app.
         </div>
       )}
@@ -605,14 +614,14 @@ function DriveImportSection() {
             <div
               key={file.id}
               data-testid={`drive-file-${file.id}`}
-              className="flex items-center justify-between px-3 py-2 rounded-md bg-muted/40 text-sm"
+              className="flex items-center justify-between px-3 py-2 rounded-[2px] border border-border bg-muted/30 text-sm"
             >
               <div className="flex items-center gap-2 min-w-0">
-                <FileText className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                <FileText className="w-3.5 h-3.5 text-brand shrink-0" />
                 <span className="truncate">{file.name}</span>
-                <span className="text-xs text-muted-foreground shrink-0">({getMimeLabel(file.mimeType)})</span>
+                <span className="font-mono text-[11px] text-muted-foreground shrink-0">({getMimeLabel(file.mimeType)})</span>
                 {file.modifiedTime && (
-                  <span className="text-xs text-muted-foreground shrink-0">
+                  <span className="font-mono text-[11px] text-muted-foreground shrink-0">
                     {new Date(file.modifiedTime).toLocaleDateString()}
                   </span>
                 )}
@@ -621,7 +630,7 @@ function DriveImportSection() {
                 data-testid={`button-import-${file.id}`}
                 onClick={() => importFile(file)}
                 disabled={importingId === file.id}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-md bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity shrink-0 ml-2"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.06em] rounded-[2px] bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity shrink-0 ml-2"
               >
                 {importingId === file.id ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -641,13 +650,13 @@ function DriveImportSection() {
             <div
               key={folder.id}
               data-testid={`drive-folder-${folder.id}`}
-              className="flex items-center justify-between px-3 py-2 rounded-md bg-muted/40 text-sm"
+              className="flex items-center justify-between px-3 py-2 rounded-[2px] border border-border bg-muted/30 text-sm"
             >
               <div className="flex items-center gap-2 min-w-0">
-                <FolderOpen className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                <FolderOpen className="w-3.5 h-3.5 text-brand shrink-0" />
                 <span className="truncate">{folder.name}</span>
                 {folder.modifiedTime && (
-                  <span className="text-xs text-muted-foreground shrink-0">
+                  <span className="font-mono text-[11px] text-muted-foreground shrink-0">
                     {new Date(folder.modifiedTime).toLocaleDateString()}
                   </span>
                 )}
@@ -656,7 +665,7 @@ function DriveImportSection() {
                 data-testid={`button-import-folder-${folder.id}`}
                 onClick={() => importFolder(folder)}
                 disabled={folderImporting}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-md bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity shrink-0 ml-2"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.06em] rounded-[2px] bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity shrink-0 ml-2"
               >
                 {importingId === folder.id && folderImporting ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -672,22 +681,22 @@ function DriveImportSection() {
 
       {folderImporting && (
         <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="w-4 h-4 animate-spin" />
+          <Loader2 className="w-4 h-4 animate-spin text-brand" />
           Importing folder contents... This may take a minute for large folders.
         </div>
       )}
 
       {folderResults && folderResults.length > 0 && (
         <div className="mt-3 space-y-1">
-          <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1.5">Import Results</h3>
+          <h3 className="font-mono text-[10px] font-bold text-muted-foreground uppercase tracking-[0.12em] mb-1.5">Import Results</h3>
           <div className="space-y-1 max-h-48 overflow-y-auto">
             {folderResults.map((r, i) => (
-              <div key={i} className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted/40 text-xs">
-                {r.status === "imported" && <CheckCircle className="w-3.5 h-3.5 text-green-500 shrink-0" />}
-                {r.status === "skipped" && <XCircle className="w-3.5 h-3.5 text-yellow-500 shrink-0" />}
+              <div key={i} className="flex items-center gap-2 px-3 py-1.5 rounded-[2px] border border-border bg-muted/30 text-xs">
+                {r.status === "imported" && <CheckCircle className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />}
+                {r.status === "skipped" && <XCircle className="w-3.5 h-3.5 text-muted-foreground shrink-0" />}
                 {r.status === "failed" && <XCircle className="w-3.5 h-3.5 text-destructive shrink-0" />}
                 <span className="truncate">{r.name}</span>
-                <span className="text-muted-foreground shrink-0">— {r.status}</span>
+                <span className="font-mono text-[10px] uppercase text-muted-foreground shrink-0">— {r.status}</span>
                 {r.error && <span className="text-muted-foreground truncate" title={r.error}>({r.error})</span>}
               </div>
             ))}
@@ -700,7 +709,7 @@ function DriveImportSection() {
           data-testid="button-drive-load-more"
           onClick={loadMore}
           disabled={loading}
-          className="mt-2 text-xs text-primary hover:underline disabled:opacity-50"
+          className="mt-2 font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-brand hover:underline disabled:opacity-50"
         >
           Load more...
         </button>
@@ -749,13 +758,13 @@ function DocumentAccessEditor({
   }
 
   return (
-    <div className="border-t px-4 py-3 space-y-4">
-      <div className="text-sm text-muted-foreground">
+    <div className="border-t border-border px-4 py-3 space-y-4">
+      <div className="font-mono text-[11px] text-muted-foreground">
         Uploaded: {new Date(doc.uploadedAt).toLocaleDateString()} · {doc.chunkCount} chunks
       </div>
 
       <div className="space-y-3">
-        <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Access Control</h3>
+        <h3 className="font-mono text-[10px] font-bold text-muted-foreground uppercase tracking-[0.12em]">Access Control</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div className="flex items-center gap-2">
             <input
@@ -764,18 +773,18 @@ function DocumentAccessEditor({
               id={`editAdminOnly-${doc.id}`}
               checked={editAdminOnly}
               onChange={(e) => setEditAdminOnly(e.target.checked)}
-              className="rounded border-input"
+              className="rounded-[2px] border-input"
             />
             <label htmlFor={`editAdminOnly-${doc.id}`} className="text-sm">Admin only <span className="text-muted-foreground font-normal">(unchecked = all users)</span></label>
           </div>
           <div>
-            <label className="text-xs font-medium mb-1 block">Allowed domain</label>
+            <label className="font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground mb-1 block">Allowed domain</label>
             <input
               data-testid={`input-edit-domain-${doc.id}`}
               type="text"
               value={editDomain}
               onChange={(e) => setEditDomain(e.target.value)}
-              className="w-full px-3 py-1.5 rounded-lg border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              className="w-full px-3 py-1.5 rounded-[2px] border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
               placeholder="e.g. company.com"
             />
           </div>
@@ -788,7 +797,7 @@ function DocumentAccessEditor({
             data-testid={`button-save-access-${doc.id}`}
             onClick={handleSaveAccess}
             disabled={saving}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.06em] rounded-[2px] bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
           >
             {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
             Save Access
@@ -798,7 +807,7 @@ function DocumentAccessEditor({
           data-testid={`button-reindex-${doc.id}`}
           onClick={onReindex}
           disabled={reindexPending}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md border hover:bg-muted transition-colors disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.06em] rounded-[2px] border border-border hover:bg-muted transition-colors disabled:opacity-50"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${reindexPending ? "animate-spin" : ""}`} />
           Re-index
@@ -807,7 +816,7 @@ function DocumentAccessEditor({
           data-testid={`button-delete-${doc.id}`}
           onClick={onDelete}
           disabled={deletePending}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md border border-destructive/30 text-destructive hover:bg-destructive/10 transition-colors disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.06em] rounded-[2px] border border-[#eb6b7e]/40 text-destructive hover:bg-[#eb6b7e]/10 transition-colors disabled:opacity-50"
         >
           <Trash2 className="w-3.5 h-3.5" />
           Delete

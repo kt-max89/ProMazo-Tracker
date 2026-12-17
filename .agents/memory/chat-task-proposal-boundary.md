@@ -5,7 +5,13 @@ description: Protected behavior when improving the chat assistant's read and ans
 
 Treat task proposals as a protected subsystem when changing chat routing, retrieval, prompts, or read-only team support. Preserve the proposal JSON contract, validation and defaults, proposal event ordering, explicit approval step, and proposal review UI.
 
-Assignment review is an intentional exception: chat creation approvals may assign multiple active members of the reviewer's current team, and explicit reviewed selections (including no selections) take precedence over model name suggestions. This restriction is specific to creation approval, not ordinary chat edits, general task access, or historical assignments.
+Preserve retrieved task identity as server-owned structured conversation metadata, never reconstruct it from model prose or document mentions. Bounded lists must omit whole ID/title pairs and declare partial results.
+
+**Why:** Read answers may omit IDs, duplicate titles are valid, and historical prose is not proof of a database identity. A singleton remaining after truncation does not prove uniqueness.
+
+**How to apply:** Use saved references only for identity; refresh the full task before edits and require explicit approval. Do not backfill old conversations with guessed IDs or let earlier proposed changes become current edit instructions.
+
+Assignment review is an intentional exception: chat creation approvals may assign multiple active members sharing any of the reviewer's teams, and explicit reviewed selections (including no selections) take precedence over model name suggestions. This restriction is specific to creation approval, not ordinary chat edits, general task access, or historical assignments.
 
 **Why:** The user requested team-only multi-person chat assignment while explicitly excluding changes to other assignment controls, project/task visibility, and the model's single-name proposal format.
 
@@ -38,3 +44,21 @@ Starting a new conversation discards the old conversation's unsent draft and una
 **Why:** The approved navigation repair requires a genuinely fresh conversation. Late replies or history reads can otherwise restore a dismissed review after the visible chat has already been reset.
 
 **How to apply:** Preserve this conversation boundary when changing asynchronous chat loading or navigation. An old conversation's pending result must never become a new conversation's task review.
+
+Treat adoption of a newly created conversation ID as continuation of the first turn, not a history-navigation event.
+
+**Why:** Reloading history when the first submitted message gains its saved ID can abort that same turn or erase its optimistic message. Real navigation must still discard transient state.
+
+**How to apply:** Keep first-turn URL adoption distinct from activation of saved history, and guard approval completions by conversation lifetime rather than individual model-request lifetime.
+
+Use native structured output for the chat answer/proposal envelope; prompt-only JSON instructions are not a reliable provider contract.
+
+**Why:** Live Sonnet checks returned prose and fenced JSON despite explicit JSON-only instructions. Accepting snippets from that prose would weaken validation; rejecting it made otherwise useful creation drafts disappear.
+
+**How to apply:** Keep provider-level output constraints alongside application validation. Invalid or truncated final output must still yield no proposal, never permissively extract a draft. Verify provider schema acceptance with a live request as well as local tests: a locally valid nullable-enum schema was rejected by the provider when integrating a newer edit-model adapter.
+
+Give an edit-only gate an explicit read/create choice, rather than exposing only edit preparation and relying on the model to choose no tool.
+
+**Why:** Live checks repeatedly classified “draft a new task … assign it” as an edit to previously discussed work, even after prompt examples clarified the distinction.
+
+**How to apply:** Distinguish new-draft assignment details from edits to existing tasks before applying protected target/field extraction; verify both creation follow-ups and existing-edit follow-ups.

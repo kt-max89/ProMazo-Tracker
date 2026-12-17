@@ -12,7 +12,7 @@ export function SessionCheck({ children }: { children: React.ReactNode }) {
   if (sessionError) return (
     <div className="min-h-screen flex flex-col gap-4 items-center justify-center p-8" role="alert" data-testid="session-error">
       <p>We couldn’t check your session. Check your connection and try again.</p>
-      <button onClick={retrySession} className="rounded-lg bg-primary text-primary-foreground px-4 py-2">Try again</button>
+      <button onClick={retrySession} className="rounded-[2px] border border-primary bg-primary text-primary-foreground px-4 py-2 font-mono text-xs font-semibold uppercase tracking-[0.05em]">Try again</button>
     </div>
   );
   return <>{children}</>;

@@ -20,3 +20,9 @@ Inactive users must not appear as task-assignment dropdown options, but their ex
 **Why:** The user requested exclusion from assignment choices, not removal of past ownership or hiding users from all historical lookups.
 
 **How to apply:** Keep assignment eligibility separate from the full user directory used to resolve saved assignees. Reactivation should make the user selectable again.
+
+Settings password reset is a signed-in password change requiring the current password, not an email-based forgotten-password recovery flow.
+
+**Why:** The requested addition was a password reset button in Settings for everyone; current-password verification protects account ownership without introducing an unconfigured email recovery service.
+
+**How to apply:** Keep the capability available to members and administrators. Forgotten-password recovery needs a separate verified delivery and recovery design. Password changes invalidate other sessions and personal assistant authorizations while renewing the initiating session.

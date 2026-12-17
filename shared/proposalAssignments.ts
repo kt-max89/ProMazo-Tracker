@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { sharesTeam, teamIdsFor } from "./teamMembership";
 
 // Reviewed IDs are optional for compatibility with the model's single-name drafts.
 export const reviewedAssigneeIdsSchema = z.array(z.number().int().positive()).optional();
@@ -7,12 +8,13 @@ export type AssignmentUser = {
   displayName: string;
   email: string;
   teamId: number | null;
+  teamIds?: number[];
   isActive: boolean;
 };
 
 export function eligibleProposalUsers(users: AssignmentUser[], reviewer: AssignmentUser | undefined) {
-  return reviewer?.isActive && reviewer.teamId != null
-    ? users.filter(user => user.isActive && user.teamId === reviewer.teamId)
+  return reviewer?.isActive && teamIdsFor(reviewer).length > 0
+    ? users.filter(user => user.isActive && sharesTeam(user, reviewer))
     : [];
 }
 
@@ -29,7 +31,7 @@ export function legacyProposalAssignment(
     ids: [],
     warning: matches.length > 1
       ? `Suggested assignee "${name}" is ambiguous. Choose a person by email, or leave this task unassigned.`
-      : `Suggested assignee "${name}" is unavailable in your active team. Choose another person, or leave this task unassigned.`,
+      : `Suggested assignee "${name}" is unavailable in your teams. Choose another person, or leave this task unassigned.`,
   };
 }
 
@@ -54,7 +56,7 @@ export function resolveProposalAssignments(
     const invalid = unique.filter(id => !eligible.has(id));
     if (invalid.length) {
       const names = invalid.map(id => users.find(user => user.id === id)?.displayName ?? `User #${id}`);
-      throw new ProposalAssignmentError(`Task ${index + 1} (${draft.title}): ${names.join(", ")} no longer eligible. Remove these selections or choose active members of your current team, then approve again.`);
+      throw new ProposalAssignmentError(`Task ${index + 1} (${draft.title}): ${names.join(", ")} no longer eligible. Remove these selections or choose active members of your teams, then approve again.`);
     }
     return unique;
   });

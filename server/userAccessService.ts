@@ -1,7 +1,23 @@
+import { randomInt } from "node:crypto";
+import bcrypt from "bcrypt";
 import { asc, eq, sql } from "drizzle-orm";
 import { db } from "./db";
-import { trackerSettingsTable, usersTable } from "./schema";
+import { trackerSettingsTable, usersTable, userTeamsTable } from "./schema";
 import type { ManagedUser, UserAccessAction } from "@shared/schema";
+
+const TEMP_PASSWORD_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+
+export function generateTemporaryPassword(): string {
+  const groups: string[] = [];
+  for (let g = 0; g < 4; g++) {
+    let group = "";
+    for (let i = 0; i < 4; i++) {
+      group += TEMP_PASSWORD_ALPHABET[randomInt(TEMP_PASSWORD_ALPHABET.length)];
+    }
+    groups.push(group);
+  }
+  return groups.join("-");
+}
 
 // Every role/status change and initial reconciliation share this lock.
 // Rechecking the actor inside it prevents a demoted admin from winning a race.
@@ -22,8 +38,12 @@ export class UserAccessError extends Error {
 }
 
 export async function listManagedUsers(): Promise<ManagedUser[]> {
-  return await db.select(safeFields).from(usersTable)
-    .orderBy(asc(usersTable.displayName), asc(usersTable.id)) as ManagedUser[];
+  const users = await db.select(safeFields).from(usersTable)
+    .orderBy(asc(usersTable.displayName), asc(usersTable.id));
+  const links = await db.select().from(userTeamsTable);
+  return users.map(user => ({ ...user, role: user.role as ManagedUser["role"],
+    teamIds: Array.from(new Set([...links.filter(link => link.userId === user.id).map(link => link.teamId), ...(user.teamId == null ? [] : [user.teamId])])).sort((a,b) => a-b),
+  }));
 }
 
 export async function changeUserAccess(
@@ -55,6 +75,8 @@ export async function changeUserAccess(
     const [updated] = await tx.update(usersTable).set(changes)
       .where(eq(usersTable.id, targetId)).returning(safeFields);
     if (action === "deactivate") {
+      await tx.execute(sql`UPDATE mcp_connections SET revoked_at=now() WHERE user_id=${targetId} AND revoked_at IS NULL`);
+      await tx.execute(sql`DELETE FROM mcp_presence WHERE user_id=${targetId}`);
       // Remove stored sessions, including pre-versioned Passport sessions.
       await tx.execute(sql`
         DELETE FROM session
@@ -62,7 +84,68 @@ export async function changeUserAccess(
            OR sess->'passport'->'user'->>'id' = ${String(targetId)}
       `);
     }
-    return updated as ManagedUser;
+    const links = await tx.select().from(userTeamsTable).where(eq(userTeamsTable.userId, targetId));
+    return { ...updated, teamIds: Array.from(new Set([...links.map(link => link.teamId), ...(updated.teamId == null ? [] : [updated.teamId])])).sort((a,b) => a-b) } as ManagedUser;
+  });
+}
+
+export async function adminResetUserPassword(
+  actorId: number,
+  targetId: number,
+  preserveSessionId?: string,
+): Promise<{ user: ManagedUser; authVersion: number; temporaryPassword: string }> {
+  // Generate and hash before taking the advisory lock so bcrypt CPU work does not block other access updates.
+  const temporaryPassword = generateTemporaryPassword();
+  const passwordHash = await bcrypt.hash(temporaryPassword, 12);
+
+  return db.transaction(async tx => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(${ACCESS_LOCK})`);
+    const [actor] = await tx.select(safeFields).from(usersTable).where(eq(usersTable.id, actorId));
+    if (!actor?.isActive || actor.role !== "admin") {
+      throw new UserAccessError(403, "Active admin access required");
+    }
+    const [target] = await tx.select(safeFields).from(usersTable).where(eq(usersTable.id, targetId));
+    if (!target) throw new UserAccessError(404, "User not found");
+    if (!target.isActive) {
+      throw new UserAccessError(409, "Inactive accounts cannot have their password reset. Reactivate the account first.");
+    }
+
+    const [updated] = await tx.update(usersTable)
+      .set({ passwordHash, authVersion: sql`${usersTable.authVersion} + 1` })
+      .where(sql`${usersTable.id} = ${targetId} AND ${usersTable.isActive} = true`)
+      .returning({ ...safeFields, authVersion: usersTable.authVersion });
+    if (!updated) {
+      throw new UserAccessError(409, "Account status changed. Refresh and try again.");
+    }
+
+    await tx.execute(sql`UPDATE mcp_connections SET revoked_at=now() WHERE user_id=${targetId} AND revoked_at IS NULL`);
+    await tx.execute(sql`DELETE FROM mcp_presence WHERE user_id=${targetId}`);
+    if (preserveSessionId) {
+      await tx.execute(sql`
+        DELETE FROM session
+        WHERE sid <> ${preserveSessionId}
+          AND (sess->'passport'->>'user' = ${String(targetId)}
+            OR sess->'passport'->'user'->>'id' = ${String(targetId)})
+      `);
+    } else {
+      await tx.execute(sql`
+        DELETE FROM session
+        WHERE sess->'passport'->>'user' = ${String(targetId)}
+           OR sess->'passport'->'user'->>'id' = ${String(targetId)}
+      `);
+    }
+
+    const links = await tx.select().from(userTeamsTable).where(eq(userTeamsTable.userId, targetId));
+    const { authVersion, ...safeUser } = updated;
+    return {
+      user: {
+        ...safeUser,
+        role: safeUser.role as ManagedUser["role"],
+        teamIds: Array.from(new Set([...links.map(link => link.teamId), ...(safeUser.teamId == null ? [] : [safeUser.teamId])])).sort((a, b) => a - b),
+      },
+      authVersion,
+      temporaryPassword,
+    };
   });
 }
 

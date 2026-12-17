@@ -1,6 +1,7 @@
 import { eq, and, or, ilike, inArray, type SQL } from "drizzle-orm";
 import { db } from "./db";
 import { liveCoordinator } from "./live";
+import { operationContext } from "./mcp/context";
 import { tasksTable, taskAssigneesTable } from "./schema";
 import { taskStatuses, type Task, type InsertTask, type TaskStatus } from "@shared/schema";
 import { getProject } from "./projectService";
@@ -16,6 +17,7 @@ import {
 export type TaskFilters = {
   archived?: boolean;
   query?: string;
+  queryMatch?: "any_word";
   status?: TaskStatus;
   isBlocked?: boolean;
   projectIds?: number[];
@@ -109,12 +111,16 @@ export async function queryTasks(filters: TaskFilters = {}): Promise<Task[]> {
     conditions.push(eq(tasksTable.isBlocked, filters.isBlocked));
   }
   if (filters.query?.trim()) {
-    const query = `%${filters.query.trim()}%`;
+    // Chat discovery searches any topic word; identity-sensitive edit lookups
+    // retain their existing phrase matching unless explicitly opted in.
+    const terms = filters.queryMatch === "any_word"
+      ? Array.from(new Set(filters.query.trim().split(/\s+/)))
+      : [filters.query.trim()];
     conditions.push(
-      or(
-        ilike(tasksTable.title, query),
-        ilike(tasksTable.description, query),
-      )!,
+      or(...terms.flatMap(term => {
+        const query = `%${term.replace(/[\\%_]/g, "\\$&")}%`;
+        return [ilike(tasksTable.title, query), ilike(tasksTable.description, query)];
+      }))!,
     );
   }
   if (filters.projectIds) {
@@ -229,7 +235,7 @@ export async function createTask(input: InsertTask): Promise<Task> {
     }
     return mapTask(row, assigneeIds);
   });
-  await liveCoordinator.publish("tasks");
+  if (!operationContext.getStore()) await liveCoordinator.publish("tasks");
   return saved;
 }
 
@@ -452,8 +458,8 @@ export async function searchTasks(query: string): Promise<Task[]> {
   return mapTasksWithAssignees(rows);
 }
 
-function formatTaskLine(t: Task): string {
-  let line = `- [${t.status}] ${t.title}`;
+export function formatTaskLine(t: Task): string {
+  let line = `- #${t.id} [${t.status}] ${t.title}`;
   if (t.assigneeIds.length > 0) line += ` (assigned to user${t.assigneeIds.length > 1 ? "s" : ""} ${t.assigneeIds.map((id) => `#${id}`).join(", ")})`;
   if (t.isBlocked) line += ` — BLOCKED${t.blockedReason ? `: ${t.blockedReason}` : ""}`;
   return line;
@@ -475,6 +481,7 @@ export async function getCompactTaskContext(message: string): Promise<string> {
     if (blockedTasks.length > 0) {
       parts.push("\nBlocked tasks:");
       blockedTasks.slice(0, 10).forEach((t) => parts.push(formatTaskLine(t)));
+      if (blockedTasks.length > 10) parts.push("[Partial result: more blocked tasks omitted.]");
     } else {
       parts.push("\nBlocked tasks: none");
     }
@@ -499,6 +506,7 @@ export async function getCompactTaskContext(message: string): Promise<string> {
       if (matched.length > 0) {
         parts.push(`\n${status} tasks:`);
         matched.slice(0, 10).forEach((t) => parts.push(formatTaskLine(t)));
+        if (matched.length > 10) parts.push("[Partial result: more matching tasks omitted.]");
       } else {
         parts.push(`\n${status} tasks: none`);
       }
@@ -512,6 +520,7 @@ export async function getCompactTaskContext(message: string): Promise<string> {
     if (all.length > 0) {
       parts.push("\nAll active tasks:");
       all.slice(0, 20).forEach((t) => parts.push(formatTaskLine(t)));
+      if (all.length > 20) parts.push("[Partial result: more active tasks omitted.]");
     } else {
       parts.push("\nAll active tasks: none");
     }
@@ -524,6 +533,7 @@ export async function getCompactTaskContext(message: string): Promise<string> {
       if (found.length > 0) {
         parts.push(`\nTasks matching "${term}":`);
         found.slice(0, 5).forEach((t) => parts.push(formatTaskLine(t)));
+        if (found.length > 5) parts.push("[Partial result: more search matches omitted.]");
       }
     }
   }

@@ -53,60 +53,65 @@ export default function ReflectionsPage() {
   };
 
   return (
-    <div className="h-screen flex bg-background" data-testid="reflections-page">
+    <div className="h-screen flex bg-transparent" data-testid="reflections-page">
       <AppSidebar open={sidebarOpen} onToggle={setSidebarOpen} activePage="team-overview" />
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="border-b px-4 sm:px-6 py-3 flex items-center justify-between shrink-0">
+        <header className="bg-card/95 border-b border-border px-4 sm:px-6 py-3 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             {!sidebarOpen && (
               <button
                 onClick={() => setSidebarOpen(true)}
-                className="p-2 rounded-lg hover:bg-muted"
+                className="p-2 rounded-[2px] border border-border bg-card hover:bg-muted shrink-0"
                 title="Open sidebar"
               >
                 <PanelLeft className="w-4 h-4" />
               </button>
             )}
-            <UsersRound className="w-5 h-5 text-primary shrink-0" />
-            <h1 className="font-semibold text-lg truncate">Sprint Reflections</h1>
+            <UsersRound className="w-4 h-4 text-brand shrink-0" />
+            <div className="min-w-0">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-brand leading-none mb-0.5">
+                ProMazo / Retrospective
+              </p>
+              <h1 className="font-display text-xl sm:text-2xl font-bold uppercase tracking-tight leading-none truncate">
+                Sprint Reflections<span className="text-brand" aria-hidden="true">.</span>
+              </h1>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="hidden sm:inline text-sm text-muted-foreground mr-1">{user?.displayName}</span>
-            <button onClick={toggleTheme} className="p-2 rounded-lg hover:bg-muted" title="Toggle theme">
+          <div className="flex items-center gap-1.5">
+            <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground mr-1.5">{user?.displayName}</span>
+            <button onClick={toggleTheme} className="p-2 rounded-[2px] border border-border bg-card hover:bg-muted" title="Toggle theme">
               {theme === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
             </button>
             <Link href="/history">
-              <button className="p-2 rounded-lg hover:bg-muted" title="Citation History">
+              <button className="p-2 rounded-[2px] border border-border bg-card hover:bg-muted" title="Citation History">
                 <BookOpen className="w-4 h-4" />
               </button>
             </Link>
-            {user?.role === "admin" && (
-              <Link href="/admin">
-                <button className="p-2 rounded-lg hover:bg-muted" title="Admin">
-                  <Settings className="w-4 h-4" />
-                </button>
-              </Link>
-            )}
+            <Link href="/settings">
+              <button className="p-2 rounded-[2px] border border-border bg-card hover:bg-muted" title="Settings">
+                <Settings className="w-4 h-4" />
+              </button>
+            </Link>
             <button
               onClick={async () => { await logout(); setLocation("/auth"); }}
-              className="p-2 rounded-lg hover:bg-muted"
+              className="p-2 rounded-[2px] border border-border bg-card hover:bg-muted"
               title="Logout"
             >
               <LogOut className="w-4 h-4" />
             </button>
+            <LivePresence />
           </div>
-          <LivePresence />
         </header>
 
         <main className="flex-1 overflow-auto">
           <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-8">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-6">
               <div>
-                <Link href="/team-overview" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-3">
-                  <ArrowLeft className="h-4 w-4 mr-1.5" />
+                <Link href="/team-overview" className="inline-flex items-center font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-muted-foreground hover:text-foreground mb-3">
+                  <ArrowLeft className="h-3.5 w-3.5 mr-1.5" />
                   Team Overview
                 </Link>
-                <h2 className="text-3xl font-semibold tracking-tight">All sprint reflections</h2>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-tight">All sprint reflections</h2>
                 <p className="text-sm text-muted-foreground mt-1">
                   Select a row to read the complete reflection.
                 </p>
@@ -138,7 +143,7 @@ export default function ReflectionsPage() {
             </div>
 
             {accessQuery.isError ? (
-              <div className="mb-5 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+              <div className="mb-5 rounded-[2px] border border-[#eb6b7e] bg-[#eb6b7e]/10 p-4 text-sm text-destructive">
                 Sprint reflection access could not be loaded. <button className="underline" onClick={() => accessQuery.refetch()}>Retry</button>
               </div>
             ) : relevantAccess.length > 0 && (
@@ -146,11 +151,11 @@ export default function ReflectionsPage() {
                 {relevantAccess.map(access => {
                   const sprint = sprints.find(item => item.id === access.sprintId);
                   return (
-                    <div key={access.sprintId} className="flex flex-col gap-3 rounded-lg border bg-card px-4 py-3 sm:flex-row sm:items-center">
+                    <div key={access.sprintId} className="flex flex-col gap-3 rounded-[2px] border border-border bg-card px-4 py-3 sm:flex-row sm:items-center">
                       <div className="flex min-w-0 items-start gap-2">
                         {!access.canRead && user?.role !== "admin" && <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
                         <div>
-                          <p className="text-sm font-medium">Sprint {access.sprintNumber}</p>
+                          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.06em]">Sprint {access.sprintNumber}</p>
                           <p className="text-sm text-muted-foreground">
                             {!access.submitted
                               ? access.canRead || user?.role === "admin"
@@ -175,15 +180,15 @@ export default function ReflectionsPage() {
 
             {reflectionsQuery.isLoading ? (
               <div className="flex justify-center py-16 text-muted-foreground">
-                <Loader2 className="h-5 w-5 animate-spin" />
+                <Loader2 className="h-5 w-5 animate-spin text-brand" />
               </div>
             ) : reflectionsQuery.isError ? (
-              <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-sm text-destructive">
+              <div className="rounded-[2px] border border-[#eb6b7e] bg-[#eb6b7e]/10 p-6 text-sm text-destructive">
                 We couldn’t load sprint reflections. Please refresh and try again.
               </div>
             ) : reflectionsQuery.data?.length === 0 ? (
-              <div className="rounded-xl border border-dashed p-12 text-center">
-                <p className="font-medium">No reflections match these filters</p>
+              <div className="rounded-[2px] border border-dashed border-border bg-card/85 p-12 text-center">
+                <p className="font-display text-lg font-bold uppercase tracking-tight">No reflections match these filters</p>
                 <p className="text-sm text-muted-foreground mt-1">Try selecting a different sprint or person.</p>
                 <Button
                   variant="outline"

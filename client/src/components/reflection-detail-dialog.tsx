@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Markdown } from "./markdown";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Loader2, Plus } from "lucide-react";
 import {
@@ -137,21 +138,21 @@ export function ReflectionDetailDialog({
             <div className="space-y-6 text-sm">
               <DetailSection title="Sprint summary" value={detail.summary} />
               <section>
-                <h3 className="mb-2 font-semibold">Waste identified</h3>
+                <h3 className="mb-2 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Waste identified</h3>
                 <div className="space-y-2">
                   {detail.wastes.map((waste, index) => (
-                    <div key={`waste-${index}`} className="rounded-lg border p-3">
-                      <span className="inline-flex rounded bg-muted px-2 py-0.5 text-xs font-medium">{CATEGORY_LABELS[waste.category]}</span>
-                      <p className="mt-2 whitespace-pre-wrap break-words">{waste.description}</p>
+                    <div key={`waste-${index}`} className="rounded-[2px] border border-border p-3">
+                      <span className="inline-flex rounded-[2px] border border-border bg-muted px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.06em]">{CATEGORY_LABELS[waste.category]}</span>
+                      <Markdown className="mt-2">{waste.description}</Markdown>
                     </div>
                   ))}
                   {(detail.additions ?? []).filter(addition => addition.field === "newWaste").map(addition => (
-                    <div key={`added-waste-${addition.id}`} className="rounded-lg border border-primary/20 bg-primary/[0.03] p-3">
-                      <span className="inline-flex rounded bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                    <div key={`added-waste-${addition.id}`} className="rounded-[2px] border border-primary/30 bg-primary/5 p-3">
+                      <span className="inline-flex rounded-[2px] border border-primary/30 bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.06em] text-brand">
                         {CATEGORY_LABELS[addition.category as WasteCategory]}
                       </span>
-                      <p className="mt-2 whitespace-pre-wrap break-words">{addition.text}</p>
-                      <p className="mt-1 text-xs text-muted-foreground">Added by {addition.authorName}</p>
+                      <Markdown className="mt-2">{addition.text}</Markdown>
+                      <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">Added by {addition.authorName}</p>
                     </div>
                   ))}
                 </div>
@@ -204,7 +205,7 @@ export function ReflectionDetailDialog({
                   <fieldset className="space-y-3">
                     <legend className="text-sm font-medium">Add categorized waste</legend>
                     {newWastes.map((waste, index) => (
-                      <div key={index} className="grid gap-2 rounded-lg border bg-muted/20 p-3 sm:grid-cols-[170px_1fr]">
+                      <div key={index} className="grid gap-2 rounded-[2px] border border-border bg-muted/20 p-3 sm:grid-cols-[170px_1fr]">
                         <Select
                           value={waste.category}
                           onValueChange={value => setNewWastes(current => current.map((item, itemIndex) =>
@@ -264,20 +265,20 @@ export function ReflectionDetailDialog({
 function AdditionTrail({ additions }: { additions: ReflectionAddition[] }) {
   return (
     <section aria-labelledby="reflection-addition-history-heading" data-testid="reflection-addition-history">
-      <h3 id="reflection-addition-history-heading" className="font-semibold">Addition history</h3>
+      <h3 id="reflection-addition-history-heading" className="font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Addition history</h3>
       {additions.length === 0 ? (
-        <p className="mt-2 rounded-lg border border-dashed p-4 text-sm text-muted-foreground">No additions yet.</p>
+        <p className="mt-2 rounded-[2px] border border-dashed border-border p-4 text-sm text-muted-foreground">No additions yet.</p>
       ) : (
         <ol className="mt-3 space-y-3">
           {[...additions].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id - b.id).map(addition => (
-            <li key={addition.id} className="rounded-lg border bg-muted/15 p-3" data-testid={`reflection-addition-${addition.id}`}>
+            <li key={addition.id} className="rounded-[2px] border border-border bg-muted/15 p-3" data-testid={`reflection-addition-${addition.id}`}>
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                 <span className="font-medium">{addition.authorName} · {additionLabel(addition)}</span>
-                <time className="text-xs text-muted-foreground" dateTime={addition.createdAt}>
+                <time className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground" dateTime={addition.createdAt}>
                   {new Date(addition.createdAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
                 </time>
               </div>
-              <p className="mt-2 whitespace-pre-wrap break-words leading-6 text-foreground/90">{addition.text}</p>
+              <Markdown className="mt-2 text-foreground/90">{addition.text}</Markdown>
             </li>
           ))}
         </ol>
@@ -296,9 +297,9 @@ function additionLabel(addition: ReflectionAddition): string {
 
 function DetailSection({ title, value, compact = false }: { title: string; value: string; compact?: boolean }) {
   return (
-    <section className={compact ? "rounded-lg border p-3" : ""}>
-      <h3 className="font-semibold">{title}</h3>
-      <p className="mt-1 whitespace-pre-wrap break-words leading-6 text-foreground/90">{value}</p>
+    <section className={compact ? "rounded-[2px] border border-border p-3" : ""}>
+      <h3 className="font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">{title}</h3>
+      <Markdown className="mt-1 text-foreground/90">{value}</Markdown>
     </section>
   );
 }

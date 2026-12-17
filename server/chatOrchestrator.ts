@@ -1,6 +1,6 @@
 import OpenAI from "openai";
 import { selectToolIntents, type ToolCall } from "./toolIntentSelector";
-import { runSeeTasksTool } from "./seeTasksTool";
+import { runSeeTasksTool, formatCompact } from "./seeTasksTool";
 import { runReadDocsTool } from "./readDocsTool";
 import { runSeeProjectsTool } from "./seeProjectsTool";
 import { runSeeTeamTool } from "./seeTeamTool";
@@ -14,6 +14,15 @@ import { settleReadToolCalls } from "./readToolExecution";
 import { isFirstChatTurn, loadTeamSprintContext, runProjectKnowledgeTool } from "./projectKnowledgeTool";
 import { prepareTaskEdit, buildTaskEditProposal, type TaskEditContext } from "./taskEditService";
 import type { TaskEditProposal } from "@shared/taskEdits";
+import { mainChatModel } from "./mainChatModel";
+import { selectedProvider, type ChatModel } from "./selectedChatProvider";
+import { runLookupLoop } from "./chatLookupLoop";
+import type { ClaudeMessage } from "./claudeProvider";
+import { groundCreationReferences } from "./creationGrounding";
+import { listProjects } from "./projectService";
+import { listMilestones } from "./milestoneService";
+import { boundTaskHistory, boundReferences, referenceAnswer } from "./taskReferences";
+import type { TaskReferenceContext } from "../shared/schema";
 import { parseQuestionSet, questionSetAsMarkdown, type QuestionSet } from "@shared/clarifyingQuestion";
 import { randomUUID } from "crypto";
 
@@ -28,13 +37,13 @@ const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY || "" });
 // silently, so long sessions can't blow up prompt size/cost.
 const MAX_HISTORY_MESSAGES = 20;
 const MAX_HISTORY_CHARS = 6000;
-const MAX_SUMMARY_CHARS = 800;
 
 export type OrchestratorInput = {
   message: string;
   user: User;
   storage: IStorage;
   sessionId?: number | null;
+  model?: ChatModel;
   /** Prompts the user skipped when answering the agent's clarifying questions. */
   skippedQuestions?: string[];
   /** True when the user pressed "Skip all"; the agent must not ask again. */
@@ -71,26 +80,18 @@ export async function* handleChatMessage(
     const priorMessages = allMessages.slice(0, -1);
     firstTurn = isFirstChatTurn(priorMessages);
 
-    let selected = priorMessages.slice(-MAX_HISTORY_MESSAGES);
-    let totalChars = selected.reduce((sum, m) => sum + m.content.length, 0);
-    while (selected.length > 0 && totalChars > MAX_HISTORY_CHARS) {
-      totalChars -= selected[0].content.length;
-      selected = selected.slice(1);
-    }
+    const selected = boundTaskHistory(priorMessages, MAX_HISTORY_MESSAGES, MAX_HISTORY_CHARS);
 
     const droppedCount = priorMessages.length - selected.length;
     if (droppedCount > 0) {
-      const dropped = priorMessages.slice(0, droppedCount);
-      const summaryText = dropped.map((m) => `${m.role}: ${m.content}`).join(" | ");
-      const truncated = summaryText.slice(0, MAX_SUMMARY_CHARS);
-      historySummary = `${truncated}${summaryText.length > MAX_SUMMARY_CHARS ? "..." : ""}`;
+      historySummary = `${droppedCount} older messages omitted. Earlier task references are partial; do not infer identities from omitted history.`;
     }
 
-    history = selected.map((m) => ({ role: m.role as "user" | "assistant", content: m.content }));
+    history = selected;
   }
 
-  // Step 1: select a small, bounded set of compatible read-only tools. Recent
-  // history lets the router resolve follow-ups without expanding prompt cost.
+  // Step 1: isolate existing-task edit requests. All other lookup choices are
+  // made by the answer assistant inside the bounded read-only loop.
   // Membership, selected sprint, and saved plans are refreshed for every turn,
   // including the first question, before the router sees the user's request.
   let teamSprintContext: string;
@@ -111,12 +112,15 @@ export async function* handleChatMessage(
     yield { type: "error", data: "Chat instructions could not be loaded. Please try again." };
     return;
   }
-  const toolCalls = await selectToolIntents(message, history, teamSprintContext);
-  if (toolCalls.length === 0) {
-    yield { type: "route", data: "NO_TOOL" };
-  } else {
-    for (const call of toolCalls) yield { type: "route", data: call.intent };
+  let toolCalls: ToolCall[];
+  try {
+    toolCalls = (await selectToolIntents(message, history, teamSprintContext))
+      .filter(call => call.intent === "PREPARE_TASK_EDIT");
+  } catch {
+    yield { type: "error", data: "Chat could not check whether this is an edit request. Please try again. No task changes were saved." };
+    return;
   }
+  for (const call of toolCalls) yield { type: "route", data: call.intent };
 
   const toolResults: ToolResult[] = [];
   let editContext: TaskEditContext | undefined;
@@ -143,23 +147,7 @@ export async function* handleChatMessage(
     docChunks.push(...outcome.value.docChunks);
   }
 
-  // Emit citations (empty array when document retrieval was not selected)
-  yield { type: "citations", data: docChunks };
-
-  // Persist doc citations to DB
-  if (docChunks.length > 0) {
-    for (const chunk of docChunks) {
-      await storage.createCitation({
-        userId: user.id,
-        documentId: chunk.documentId,
-        chunkId: chunk.chunkId,
-        query: message.slice(0, 500),
-        createdAt: new Date().toISOString(),
-      });
-    }
-  }
-
-  // Step 3: build final prompt and call the model.
+  // Step 3: build protected context for the isolated edit model or read loop.
   // Proactively load projects + milestones so the agent can always populate
   // projectName/milestoneName in proposals without needing a separate tool call.
   let projectsContext: string | undefined;
@@ -167,7 +155,7 @@ export async function* handleChatMessage(
     const { runSeeProjectsTool: _seeProjects } = await import("./seeProjectsTool");
     const projResult = await _seeProjects({});
     if (!projResult.isEmpty) {
-      projectsContext = projResult.content;
+      projectsContext = projResult.content.slice(0, 12000);
     }
   } catch {
     // Best-effort: if fetching projects fails, the agent just won't have the context
@@ -178,9 +166,8 @@ export async function* handleChatMessage(
   tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
   const tomorrowDate = tomorrow.toISOString().slice(0, 10);
 
-  // Uses response_format: json_object so the model can include an optional
-  // structured proposal sidecar in a single call — no second LLM call needed.
-  // Tools are intentionally omitted — the model structurally cannot call another tool.
+  // Edit mode retains main's isolated no-tools structured generation. Read/create mode receives
+  // the same policy/history/default context, then adds native lookup results.
   const messages = buildPrompt({
     message,
     toolResults,
@@ -189,19 +176,57 @@ export async function* handleChatMessage(
     projectsContext,
     teamSprintContext,
     currentUserName: user.displayName,
+    currentUserRole: user.role,
     tomorrowDate,
     mainAgentInstructions,
     skippedQuestions,
   });
 
-  const response = await openai.chat.completions.create({
-    model: "gpt-4o-mini",
-    stream: false,
-    messages,
-    response_format: { type: "json_object" },
-  });
+  let rawContent: string;
+  let taskReferences: TaskReferenceContext = { tasks: [], partial: false };
+  if (toolCalls.some(call => call.intent === "PREPARE_TASK_EDIT")) {
+    taskReferences = editContext?.taskReferences ?? taskReferences;
+    rawContent = await mainChatModel.complete(messages, true, input.model, editContext?.fields ?? []);
+  } else {
+    const system = messages.filter(turn => turn.role === "system").map(turn => String(turn.content)).join("\n\n");
+    const conversation: ClaudeMessage[] = messages.filter(turn => turn.role === "user" || turn.role === "assistant")
+      .map(turn => ({ role: turn.role as "user" | "assistant", content: String(turn.content) }));
+    rawContent = JSON.stringify({ answer: "Chat could not finish. Please try again." });
+    for await (const event of runLookupLoop({
+      system, messages: conversation,
+      ...(input.model ? { provider: selectedProvider(input.model) } : {}),
+      execute: call => executeReadTool(call, user, storage),
+    })) {
+      if (event.type === "route") yield event;
+      else {
+        const { answer, proposal, questions, docChunks: retrieved } = event.data;
+        taskReferences = event.data.taskReferences ?? taskReferences;
+        docChunks = retrieved;
+        if (proposal) {
+          try {
+            const [projects, milestones, users] = await Promise.all([
+              listProjects(), listMilestones(), storage.getAllUsers(),
+            ]);
+            const grounded = groundCreationReferences(proposal, { projects, milestones, users });
+            rawContent = JSON.stringify({
+              answer: answer + (grounded.warnings.length ? `\n\n${grounded.warnings.join("\n\n")}` : ""),
+              proposal: grounded.proposal,
+            });
+          } catch {
+            rawContent = JSON.stringify({ answer: "I couldn't verify the task's references. Please try again. No task changes were saved." });
+          }
+        } else rawContent = JSON.stringify({ answer, ...(questions ? { questions } : {}) });
+      }
+    }
+  }
 
-  const rawContent = response.choices[0]?.message?.content ?? "";
+  yield { type: "citations", data: docChunks };
+  for (const chunk of docChunks) {
+    await storage.createCitation({
+      userId: user.id, documentId: chunk.documentId, chunkId: chunk.chunkId,
+      query: message.slice(0, 500), createdAt: new Date().toISOString(),
+    });
+  }
 
   // Parse the JSON response — graceful degradation on failure
   let answerText = rawContent;
@@ -238,6 +263,15 @@ export async function* handleChatMessage(
     // JSON parse failed — use raw content as plain text, no proposal
   }
 
+  // Server-derived IDs survive even when the model omits IDs in prose.
+  // Edits already end with the explicit approval note; keep that note terminal.
+  const references = referenceAnswer(taskReferences);
+  if (references) {
+    const approval = editProposal ? `\n\nNothing is saved until you approve task #${editProposal.taskId}.` : "";
+    answerText = approval && answerText.endsWith(approval)
+      ? answerText.slice(0, -approval.length) + references + approval : answerText + references;
+  }
+
   // Emit the full answer as a single token (equivalent to streaming for MVP)
   yield { type: "token", data: answerText };
   // Sent before "done" so the client attaches it to this assistant message.
@@ -250,6 +284,7 @@ export async function* handleChatMessage(
       sessionId,
       role: "assistant",
       content: questionSet ? `${answerText}\n\n${questionSetAsMarkdown(questionSet)}` : answerText,
+      taskReferences: boundReferences(taskReferences.tasks, undefined, taskReferences.partial),
     });
 
     // Step 4: auto-title the session from the first exchange. Only runs
@@ -308,7 +343,9 @@ async function executeReadTool(
   if (call.intent === "SEE_TASKS") {
     const result = await runSeeTasksTool(call.args);
     return {
-      toolResult: { type: "tasks", content: result.content, isEmpty: result.isEmpty, suggestRetry: result.suggestRetry },
+      toolResult: { type: "tasks", content: result.content, isEmpty: result.isEmpty, suggestRetry: result.suggestRetry,
+        taskEntries: result.tasks.map(task => ({ id: task.id, title: task.title, content: formatCompact(task) })),
+        partial: call.args.mode !== "summary" && result.tasks.length < Object.values(result.counts).reduce((sum, count) => sum + count, 0) },
       docChunks: [],
     };
   }

@@ -18,6 +18,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+export * from "./mcp/schema";
 
 // ─── Users ───────────────────────────────────────────────────────────────────
 
@@ -40,6 +41,14 @@ export const usersTable = pgTable("users", {
 });
 
 // Shared instruction policy, separate from the application's response contracts.
+export const userTeamsTable = pgTable("user_teams", {
+  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  teamId: integer("team_id").notNull().references(() => teamsTable.id, { onDelete: "cascade" }),
+}, table => [
+  primaryKey({ columns: [table.userId, table.teamId] }),
+  index("user_teams_team_idx").on(table.teamId),
+]);
+
 export const agentInstructionsTable = pgTable("agent_instructions", {
   id: integer("id").primaryKey(),
   instructions: text("instructions").notNull(),
@@ -140,6 +149,7 @@ export const chatMessagesTable = pgTable("chat_messages", {
     .references(() => chatSessionsTable.id, { onDelete: "cascade" }),
   role: text("role").notNull(),
   content: text("content").notNull(),
+  taskReferences: jsonb("task_references").$type<import("../shared/schema").TaskReferenceContext>(),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

@@ -20,26 +20,26 @@ export function isTaskOverdue(task: Task): boolean {
 // ── Color palettes ──────────────────────────────────────────────────────────
 
 export const SIZE_COLORS: Record<string, string> = {
-  XXS: "bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300",
-  XS:  "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300",
-  S:   "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300",
-  M:   "bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300",
-  L:   "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
-  XL:  "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300",
-  XXL: "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300",
+  XXS: "border-teal-300/80 bg-teal-50 text-teal-800 dark:border-teal-800/80 dark:bg-teal-950/50 dark:text-teal-300",
+  XS:  "border-cyan-300/80 bg-cyan-50 text-cyan-800 dark:border-cyan-800/80 dark:bg-cyan-950/50 dark:text-cyan-300",
+  S:   "border-sky-300/80 bg-sky-50 text-sky-800 dark:border-sky-800/80 dark:bg-sky-950/50 dark:text-sky-300",
+  M:   "border-violet-300/80 bg-violet-50 text-violet-800 dark:border-violet-800/80 dark:bg-violet-950/50 dark:text-violet-300",
+  L:   "border-amber-300/80 bg-amber-50 text-amber-800 dark:border-amber-800/80 dark:bg-amber-950/50 dark:text-amber-300",
+  XL:  "border-orange-300/80 bg-orange-50 text-orange-800 dark:border-orange-800/80 dark:bg-orange-950/50 dark:text-orange-300",
+  XXL: "border-rose-300/80 bg-rose-50 text-rose-800 dark:border-rose-800/80 dark:bg-rose-950/50 dark:text-rose-300",
 };
 
 // Stable palette — color is determined by the project's sorted rank so the
 // same project always gets the same color regardless of load order.
 export const PROJECT_COLORS = [
-  "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
-  "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
-  "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
-  "bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300",
-  "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300",
-  "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300",
-  "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300",
-  "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300",
+  "border-blue-300/80 bg-blue-50 text-blue-800 dark:border-blue-800/80 dark:bg-blue-950/50 dark:text-blue-300",
+  "border-emerald-300/80 bg-emerald-50 text-emerald-800 dark:border-emerald-800/80 dark:bg-emerald-950/50 dark:text-emerald-300",
+  "border-amber-300/80 bg-amber-50 text-amber-800 dark:border-amber-800/80 dark:bg-amber-950/50 dark:text-amber-300",
+  "border-fuchsia-300/80 bg-fuchsia-50 text-fuchsia-800 dark:border-fuchsia-800/80 dark:bg-fuchsia-950/50 dark:text-fuchsia-300",
+  "border-indigo-300/80 bg-indigo-50 text-indigo-800 dark:border-indigo-800/80 dark:bg-indigo-950/50 dark:text-indigo-300",
+  "border-orange-300/80 bg-orange-50 text-orange-800 dark:border-orange-800/80 dark:bg-orange-950/50 dark:text-orange-300",
+  "border-cyan-300/80 bg-cyan-50 text-cyan-800 dark:border-cyan-800/80 dark:bg-cyan-950/50 dark:text-cyan-300",
+  "border-rose-300/80 bg-rose-50 text-rose-800 dark:border-rose-800/80 dark:bg-rose-950/50 dark:text-rose-300",
 ];
 
 /** Returns a stable CSS class string for a given project ID. */
@@ -96,29 +96,29 @@ export function TaskCard({
       onDragEnd={onDragEnd}
       onClick={onClick}
       data-blocked={task.isBlocked || undefined}
-      className={`bg-white dark:bg-card border rounded-lg p-3 ${draggable ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"} hover:shadow-md transition-all group select-none ${
+      className={`bg-card rounded-[2px] p-3 shadow-none ${draggable ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"} transition-[border-color,transform] duration-150 hover:-translate-y-px group select-none ${
         task.isBlocked
-          ? "border-2 border-red-500 dark:border-red-500 hover:border-red-500"
+          ? "border-2 border-[#eb6b7e] hover:border-[#eb6b7e]"
           : overdue
-          ? "border-orange-300 dark:border-orange-700 hover:border-orange-400"
-          : "hover:border-primary/30"
+          ? "border border-amber-500/70 dark:border-amber-600/70 border-l-[3px] border-l-brand hover:border-brand"
+          : "border border-border border-l-[3px] border-l-brand hover:border-brand"
       }`}
     >
       {/* Title row */}
       <div className="flex items-start justify-between gap-2">
         {task.isBlocked && (
           <AlertTriangle
-            className="w-4 h-4 text-red-600 dark:text-red-500 shrink-0 mt-0.5"
+            className="w-4 h-4 text-[#eb6b7e] shrink-0 mt-0.5"
             data-testid={`icon-blocked-${task.id}`}
           />
         )}
-        <p className="text-sm font-medium leading-snug flex-1" data-testid={`text-task-title-${task.id}`}>
+        <p className="text-sm font-semibold leading-snug text-foreground flex-1" data-testid={`text-task-title-${task.id}`}>
           {task.title}
         </p>
-        <Pencil className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-60 shrink-0 mt-0.5" />
+        <Pencil className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-70 shrink-0 mt-0.5" />
       </div>
       <p
-        className="mt-1 text-xs font-medium text-muted-foreground"
+        className="mt-1 font-mono text-[11px] font-medium uppercase tracking-[0.04em] text-muted-foreground"
         data-testid={`text-task-id-${task.id}`}
       >
         Task #{task.id}
@@ -126,10 +126,10 @@ export function TaskCard({
 
       {/* Badges: project · milestone · sprint · size */}
       {(project || milestone || sprint || task.size) && (
-        <div className="flex items-center gap-1 mt-2 flex-wrap">
+        <div className="flex items-center gap-1 mt-2.5 flex-wrap">
           {project && (
             <span
-              className={`inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded font-medium max-w-full ${projectClass}`}
+              className={`inline-flex items-center gap-1 rounded-[2px] border px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.03em] max-w-full ${projectClass}`}
               data-testid={`badge-project-${task.id}`}
             >
               <Folder className="w-2.5 h-2.5 shrink-0" />
@@ -138,7 +138,7 @@ export function TaskCard({
           )}
           {milestone && (
             <span
-              className="inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300 font-medium max-w-full"
+              className="inline-flex items-center gap-1 rounded-[2px] border border-violet-300/80 bg-violet-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.03em] text-violet-800 dark:border-violet-800/80 dark:bg-violet-950/50 dark:text-violet-300 max-w-full"
               data-testid={`badge-milestone-${task.id}`}
             >
               <Flag className="w-2.5 h-2.5 shrink-0" />
@@ -147,7 +147,7 @@ export function TaskCard({
           )}
           {sprint && (
             <span
-              className="inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-900/40 dark:text-fuchsia-300 font-medium"
+              className="inline-flex items-center gap-1 rounded-[2px] border border-fuchsia-300/80 bg-fuchsia-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.03em] text-fuchsia-800 dark:border-fuchsia-800/80 dark:bg-fuchsia-950/50 dark:text-fuchsia-300"
               data-testid={`badge-sprint-${task.id}`}
             >
               Sprint {sprint.number}
@@ -155,7 +155,7 @@ export function TaskCard({
           )}
           {task.size && (
             <span
-              className={`inline-flex items-center text-xs px-1.5 py-0.5 rounded font-medium ${sizeClass}`}
+              className={`inline-flex items-center rounded-[2px] border px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.03em] ${sizeClass}`}
               data-testid={`badge-size-${task.id}`}
             >
               {task.size}
@@ -166,32 +166,34 @@ export function TaskCard({
 
       {/* Blocked reason */}
       {task.isBlocked && task.blockedReason && (
-        <div className="flex items-center gap-1 mt-2 text-xs text-red-600 dark:text-red-500" data-testid={`text-blocked-reason-${task.id}`}>
+        <div className="flex items-center gap-1 mt-2 text-xs font-medium text-[#d63f56] dark:text-[#eb6b7e]" data-testid={`text-blocked-reason-${task.id}`}>
           <Ban className="w-3 h-3 shrink-0" />
           <span className="truncate">{task.blockedReason}</span>
         </div>
       )}
 
       {/* Footer: assignees + due date */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2">
-        {assignees.length > 0 && (
-          <div className="flex items-center gap-1 text-xs text-muted-foreground" data-testid={`text-assignee-${task.id}`}>
-            <UserCircle2 className="w-3.5 h-3.5 shrink-0" />
-            <span className="break-words">{assignees.map(a => a.displayName).join(", ")}</span>
-          </div>
-        )}
-        {task.dueDate && (
-          <div
-            className={`flex items-center gap-1 text-xs font-medium ${
-              overdue ? "text-red-600 dark:text-red-400" : "text-muted-foreground"
-            }`}
-            data-testid={`badge-due-${task.id}`}
-          >
-            <Calendar className="w-3 h-3 shrink-0" />
-            <span>{overdue ? "Overdue · " : "Due "}{formatDueDate(task.dueDate)}</span>
-          </div>
-        )}
-      </div>
+      {(assignees.length > 0 || task.dueDate) && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2.5 pt-2 border-t border-border/50">
+          {assignees.length > 0 && (
+            <div className="flex items-center gap-1 text-xs text-muted-foreground" data-testid={`text-assignee-${task.id}`}>
+              <UserCircle2 className="w-3.5 h-3.5 shrink-0" />
+              <span className="break-words">{assignees.map(a => a.displayName).join(", ")}</span>
+            </div>
+          )}
+          {task.dueDate && (
+            <div
+              className={`flex items-center gap-1 font-mono text-[11px] font-medium ${
+                overdue ? "text-[#d63f56] dark:text-[#eb6b7e]" : "text-muted-foreground"
+              }`}
+              data-testid={`badge-due-${task.id}`}
+            >
+              <Calendar className="w-3 h-3 shrink-0" />
+              <span>{overdue ? "Overdue · " : "Due "}{formatDueDate(task.dueDate)}</span>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
