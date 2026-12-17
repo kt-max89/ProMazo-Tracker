@@ -80,3 +80,4 @@ Verification: `npm test`, `npm run check`, `npm run build`; live signed-in check
 ## Running
 - `npm run dev` starts Express + Vite on the same port
 - `npm run db:push` syncs schema to database
+- Off Replit (a Fellow's own computer): `npm run local:setup` then `npm run local`. See `LOCAL_SETUP.md` and `AGENTS.md`.

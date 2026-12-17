@@ -1,13 +1,10 @@
 import { pool } from "../server/db";
+import { assertDevelopmentDatabase } from "./developmentDatabaseGuard";
 
 // Development/post-merge only. Production schema changes belong to Publish.
 // The agent workspace can report REPLIT_ENVIRONMENT=production while using the
 // managed development database; that flag is not a reliable deployment guard.
-if (process.env.NODE_ENV !== "development" ||
-    !process.env.REPLIT_DEV_DOMAIN ||
-    process.env.REPLIT_DEPLOYMENT === "1") {
-  throw new Error("This schema command is restricted to the development database.");
-}
+assertDevelopmentDatabase();
 
 try {
   await pool.query(`
