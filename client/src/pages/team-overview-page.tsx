@@ -1,5 +1,6 @@
 import { mascotFor } from "@shared/mascots";
 import { SpriteCanvas } from "@/components/mascots/sprite-canvas";
+import { TeamJourney } from "@/components/mascots/team-journey";
 import { useState, useRef, useEffect } from "react";
 import { teamIdsFor } from "@shared/teamMembership";
 import { LivePresence } from "@/lib/live";
@@ -281,6 +282,7 @@ export default function TeamOverviewPage() {
                 </div>
               </div>
             </section>
+            <TeamJourney />
             <section className="rounded-[2px] border border-border bg-card p-5 sm:p-6">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div><p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-brand">Shared workspace</p><h2 className="mt-1 font-display text-xl font-bold uppercase tracking-tight">Teams</h2><p className="mt-1 text-sm text-muted-foreground">Organize projects and colleagues. Every workspace remains visible to everyone.</p></div>
