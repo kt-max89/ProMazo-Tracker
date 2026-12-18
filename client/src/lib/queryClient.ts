@@ -1,4 +1,5 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
+import { TASK_COMPLETION_EVENT } from "./task-celebration";
 
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
@@ -27,6 +28,11 @@ export async function apiRequest(
   });
 
   await throwIfResNotOk(res);
+  if (method.toUpperCase() === "PATCH" && /^\/api\/tasks\/\d+$/.test(url) && res.headers.get("X-Task-Completed") === "1") {
+    void res.clone().json().then(task => {
+      if (task.status === "done" && typeof window !== "undefined") window.dispatchEvent(new CustomEvent(TASK_COMPLETION_EVENT, { detail: task }));
+    }).catch(() => {});
+  }
   return res;
 }
 

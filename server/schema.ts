@@ -18,6 +18,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+import type { Mascot } from "@shared/mascots";
 export * from "./mcp/schema";
 
 // ─── Users ───────────────────────────────────────────────────────────────────
@@ -26,6 +27,7 @@ export const teamsTable = pgTable("teams", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   socialContract: text("social_contract").notNull().default(""),
+  mascot: jsonb("mascot").$type<Mascot>(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

@@ -9,6 +9,7 @@ import type { Project, Team } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { TeamMascot } from "@/components/mascots/team-mascot";
 import { useToast } from "@/hooks/use-toast";
 
 type SharedProject = Project & { teamIds?: number[]; teamId?: number | null };
@@ -96,6 +97,7 @@ export default function TeamPage() {
         <h1 className="mt-2 break-words font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight">{team.name}<span className="text-brand" aria-hidden="true">.</span></h1>
         <p className="mt-2 text-sm text-muted-foreground">Projects can be shared across teams; adding or removing one here changes only this team’s link.</p>
       </section>
+      <TeamMascot key={team.id} team={team} />
       <section className="grid gap-6 lg:grid-cols-[1fr_300px]">
         <div className="space-y-6">
           <section className="rounded-[2px] border border-border bg-card p-5 sm:p-6">

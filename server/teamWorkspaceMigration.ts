@@ -7,6 +7,7 @@ export async function applyTeamWorkspaceSchema(pool: Pool): Promise<void> {
     await client.query("BEGIN");
     await client.query(`
       ALTER TABLE teams ADD COLUMN IF NOT EXISTS social_contract text NOT NULL DEFAULT '';
+      ALTER TABLE teams ADD COLUMN IF NOT EXISTS mascot jsonb;
       ALTER TABLE milestones ADD COLUMN IF NOT EXISTS excluded_sprint_ids jsonb NOT NULL DEFAULT '[]'::jsonb;
       CREATE TABLE IF NOT EXISTS user_teams (
         user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,

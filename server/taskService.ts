@@ -4,6 +4,7 @@ import { liveCoordinator } from "./live";
 import { operationContext } from "./mcp/context";
 import { tasksTable, taskAssigneesTable } from "./schema";
 import { taskStatuses, type Task, type InsertTask, type TaskStatus } from "@shared/schema";
+import { isTaskCompletion } from "@shared/mascots";
 import { getProject } from "./projectService";
 import { getMilestone } from "./milestoneService";
 import { getSprint, getTrackerSettings } from "./sprintService";
@@ -240,6 +241,10 @@ export async function createTask(input: InsertTask): Promise<Task> {
 }
 
 export async function updateTask(id: number, input: Partial<InsertTask>, actorId?: number | null): Promise<Task> {
+  return (await updateTaskWithTransition(id, input, actorId)).task;
+}
+
+export async function updateTaskWithTransition(id: number, input: Partial<InsertTask>, actorId?: number | null): Promise<{ task: Task; completed: boolean }> {
   if (input.title !== undefined && !input.title?.trim()) {
     throw new Error("Title is required");
   }
@@ -320,6 +325,10 @@ export async function updateTask(id: number, input: Partial<InsertTask>, actorId
   });
 
   return db.transaction(async tx => {
+    // Read the status under the row lock so simultaneous saves cannot both celebrate.
+    const [locked] = await tx.select({ status: tasksTable.status }).from(tasksTable)
+      .where(eq(tasksTable.id, id)).for("update");
+    if (!locked) throw new Error("Task not found");
     const [updated] = await tx
       .update(tasksTable)
       .set(set)
@@ -329,10 +338,10 @@ export async function updateTask(id: number, input: Partial<InsertTask>, actorId
 
     if (input.assigneeIds !== undefined) await setAssignees(id, assigneeIds, tx);
 
-    if (existing.status !== updated.status) {
+    if (locked.status !== updated.status) {
       await recordTaskActivity(tx, {
         taskId: id, actorId: actorId ?? null, actorName, eventType: "status_changed",
-        metadata: { from: existing.status, to: updated.status },
+        metadata: { from: locked.status, to: updated.status },
       });
     }
 
@@ -377,7 +386,7 @@ export async function updateTask(id: number, input: Partial<InsertTask>, actorId
         metadata: { fields },
       });
     }
-    return mapTask(updated, assigneeIds);
+    return { task: mapTask(updated, assigneeIds), completed: isTaskCompletion(locked.status, updated.status, updated.isArchived) };
   });
 }
 

@@ -1,3 +1,5 @@
+import { mascotFor } from "@shared/mascots";
+import { SpriteCanvas } from "@/components/mascots/sprite-canvas";
 import { useState, useRef, useEffect } from "react";
 import { teamIdsFor } from "@shared/teamMembership";
 import { LivePresence } from "@/lib/live";
@@ -302,6 +304,7 @@ export default function TeamOverviewPage() {
                       .sort((a, b) => a.displayName.localeCompare(b.displayName) || a.id - b.id);
                     return (
                       <div key={team.id} className="flex flex-wrap items-start gap-3 px-4 py-3.5" data-testid={`team-row-${team.id}`}>
+                        <SpriteCanvas mascot={mascotFor(team)} scale={1} />
                         <div className="min-w-0 flex-1">
                            <Link href={`/teams/${team.id}`} className="inline-flex items-center gap-1 break-words font-semibold hover:text-brand">{team.name}<ChevronRight className="h-3.5 w-3.5"/></Link>
                            <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground mt-0.5">Open workspace · {projectsQuery.data?.filter(project => (project.teamIds ?? (project.teamId == null ? [] : [project.teamId])).includes(team.id)).length ?? 0} projects</p>

@@ -54,7 +54,7 @@ test("legacy backfill, shared links, concurrency, exclusions/future defaults, co
     await applyTeamWorkspaceSchema(appPool);
     await applyTeamWorkspaceSchema(appPool);
     assert.deepEqual((await appPool.query("SELECT team_id FROM user_teams WHERE user_id=1")).rows.map(row => row.team_id), [1]);
-    const { createTeam, listTeams, switchTeam, changeProjectLink, updateTeam, getTeam } = await import("../server/teamService");
+    const { createTeam, listTeams, switchTeam, changeProjectLink, updateTeam, updateTeamMascot, getTeam } = await import("../server/teamService");
     const { listProjects, getProject, updateProject, createProject } = await import("../server/projectService");
     const { getMilestone, createMilestone, updateMilestone } = await import("../server/milestoneService");
     const { createNextSprint } = await import("../server/sprintService");
@@ -125,6 +125,14 @@ test("legacy backfill, shared links, concurrency, exclusions/future defaults, co
       assert.equal((await reconnect.query("SELECT social_contract FROM teams WHERE id=$1",[a.id])).rows[0].social_contract, contract);
       assert.deepEqual((await reconnect.query("SELECT excluded_sprint_ids FROM milestones WHERE id=$1",[m.id])).rows[0].excluded_sprint_ids, [1,2,next.id]);
     } finally { await reconnect.end(); }
+    const mascot = { base: "pip", name: "Pixel Pal", outfit: "hoodie", skin: 4 } as const;
+    await updateTeamMascot(a.id, mascot);
+    await applyTeamWorkspaceSchema(appPool);
+    assert.deepEqual((await getTeam(a.id))?.mascot, mascot);
+    assert.equal((await getTeam(raced[0].id))?.mascot, null);
+    assert.equal((await getTeam(a.id))?.socialContract, contract);
+    await updateTeamMascot(a.id, null);
+    assert.equal((await getTeam(a.id))?.mascot, null);
     await updateTeam(a.id, "");
     assert.equal((await getTeam(a.id))?.socialContract, "");
     assert.deepEqual((await appPool.query("SELECT * FROM tasks")).rows, taskBefore);

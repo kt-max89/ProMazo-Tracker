@@ -23,6 +23,7 @@ import SettingsPage from "@/pages/settings-page";
 import McpConsentPage from "@/pages/mcp-consent-page";
 import { SessionCheck } from "@/components/session-check";
 import { LiveProvider } from "@/lib/live";
+import { TaskCelebration } from "@/components/mascots/task-celebration";
 
 function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
   const { user } = useAuth();
@@ -68,6 +69,7 @@ function App() {
           <LiveProvider>
           <TooltipProvider>
             <Toaster />
+            <TaskCelebration />
             <SessionCheck><Router /></SessionCheck>
           </TooltipProvider>
           </LiveProvider>
