@@ -1,7 +1,7 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Link, useLocation } from "wouter";
-import { Plus, Loader2, MessageSquare, Trash2, PanelLeftClose, LayoutList, UsersRound, UserCheck, Settings } from "lucide-react";
+import { Plus, Loader2, MessageSquare, Trash2, PanelLeftClose, LayoutList, UsersRound, UserCheck, Settings, Compass } from "lucide-react";
 
 type ChatSession = {
   id: number;
@@ -14,7 +14,7 @@ type ChatSession = {
 interface AppSidebarProps {
   open: boolean;
   onToggle: (open: boolean) => void;
-  activePage: "chat" | "tasks" | "team-overview" | "projects" | "my-tasks" | "settings";
+  activePage: "chat" | "tasks" | "team-overview" | "quest-log" | "projects" | "my-tasks" | "settings";
   activeSessionId?: number | null;
   onDeleteSession?: (e: React.MouseEvent, id: number) => void;
   onNewChat?: () => void;
@@ -115,6 +115,20 @@ export function AppSidebar({
             >
               <UsersRound className="w-4 h-4 shrink-0" />
               Team overview
+            </button>
+          </Link>
+          <Link href="/quest-log">
+            <button
+              data-testid="link-sidebar-quest-log"
+              className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-none border-l-[3px] text-sm transition-colors ${
+                activePage === "quest-log"
+                  ? "border-brand bg-primary/10 text-brand font-semibold"
+                  : "border-transparent hover:bg-accent/60 text-foreground font-medium"
+              }`}
+            >
+              <Compass className="w-4 h-4 shrink-0" />
+              Quest log
+              <span className="ml-auto font-mono text-[9px] uppercase tracking-[0.08em] text-muted-foreground">Optional</span>
             </button>
           </Link>
           <Link
