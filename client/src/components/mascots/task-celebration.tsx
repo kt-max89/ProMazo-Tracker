@@ -30,16 +30,16 @@ export function TaskCelebration() {
   }, [completion]);
   if (!user || !completion) return null;
   return (
-    <div key={completion.stamp} className="mascot-celebration fixed bottom-4 right-4 z-[100] w-[min(350px,calc(100vw-2rem))] overflow-hidden rounded-md border border-brand/40 bg-card p-4 shadow-2xl" data-testid="task-celebration">
+    <div key={completion.stamp} className="mascot-celebration fixed bottom-4 right-4 z-[100] w-[min(460px,calc(100vw-2rem))] overflow-hidden rounded-md border border-brand/40 bg-card p-4 shadow-2xl" data-testid="task-celebration">
       <button type="button" onClick={() => setCompletion(null)} className="absolute right-3 top-3 z-10 rounded p-1 text-muted-foreground hover:bg-muted" aria-label="Dismiss celebration"><X className="h-4 w-4" /></button>
       <div role="status" className="relative pr-7">
         <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-brand"><Check className="h-4 w-4" /> Task complete</p>
         <h2 className="mt-1 break-words text-lg font-bold">Nice work!</h2>
         <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{completion.task.title}</p>
       </div>
-      <div className="relative mt-1 flex justify-center overflow-hidden rounded bg-muted/35">
+      <div className="relative mt-1 flex max-h-52 flex-wrap justify-center overflow-y-auto rounded bg-muted/35">
         <div className="mascot-confetti" aria-hidden="true">{Array.from({length: 15}, (_, i) => <i key={i} style={{left: `${(i * 29 + 5) % 98}%`, background: ["#b6a3ff", "#75d9b2", "#ffd16d", "#f795b2"][i % 4], animationDelay: `${(i % 4) * .14}s`}} />)}</div>
-        {completion.cast.map((entry, i) => <div key={i} className="flex min-w-0 flex-1 flex-col items-center pb-2"><SpriteCanvas mascot={entry.mascot} scale={completion.cast.length > 3 ? 1 : 2} celebrating /><span className="max-w-full truncate px-1 text-[10px] text-muted-foreground">{entry.teamName ?? entry.mascot.name}</span></div>)}
+        {completion.cast.map((entry, i) => <div key={entry.teamId ?? i} className={`flex min-w-0 flex-col items-center pb-2 ${completion.cast.length > 4 ? "w-[25%]" : "flex-1"}`}><SpriteCanvas mascot={entry.mascot} scale={completion.cast.length > 3 ? 1 : 2} celebrating /><span className="max-w-full truncate px-1 text-[10px] text-muted-foreground">{entry.teamName ?? entry.mascot.name}</span></div>)}
       </div>
     </div>
   );

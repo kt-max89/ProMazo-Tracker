@@ -9,6 +9,7 @@ pixel art and animation. Only the small validated configuration in
 Run the existing team workspace migration before deploying the change
 (`npm run db:team-workspaces`, already in `scripts/post-merge.sh`).
 Task completion celebrations are local to the browser that successfully updates
-a task to Done. A project team takes priority over the user's own team(s);
-unassigned tasks use the user's team(s), or the starter mascot. Reduced motion
+a task to Done. Every team’s real mascot joins each successful completion dance, with the
+completing project’s team(s) first. When no team exists yet, a starter mascot
+celebrates instead. Unassigned tasks prioritize the completing user's teams. Reduced motion
 disables the dance and confetti.

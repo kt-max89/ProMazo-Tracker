@@ -32,20 +32,22 @@ export function mascotCast(
   projects: Pick<Project, "id" | "teamId" | "teamIds">[],
   teams: Pick<Team, "id" | "name" | "mascot">[],
   member: TeamMembership,
-): { mascot: Mascot; teamName?: string }[] {
+): { mascot: Mascot; teamName?: string; teamId?: number }[] {
   const project = projects.find(p => p.id === task.projectId);
   const linked = teamIdsFor(project);
   // The project determines its teams; unlinked tasks use the completing user's teams.
   const ids = linked.length ? linked : teamIdsFor(member);
-  const selected = ids.map(id => teams.find(team => team.id === id)).filter((team): team is NonNullable<typeof team> => Boolean(team));
-  const cast: { mascot: Mascot; teamName?: string }[] = selected.map(team => ({ mascot: mascotFor(team), teamName: team.name }));
-  if (!cast.length) cast.push({ mascot: defaultMascot(1) });
-  // A single team's mascot leads the celebration alongside two sprite friends.
-  const used = new Set(cast.map(item => item.mascot.base));
-  for (let i = 0; cast.length < 3 && i < MASCOT_BASES.length; i++) {
-    if (!used.has(MASCOT_BASES[i])) cast.push({ mascot: defaultMascot(i + 1) });
-  }
-  return cast.slice(0, 4);
+  // Every real team celebrates. Put the completing task's team(s) at the front,
+  // then the rest in stable alphabetical order. No invented teammates.
+  const lead = new Set(ids);
+  const ordered = teams.slice().sort((a, b) =>
+    Number(lead.has(b.id)) - Number(lead.has(a.id)) || a.name.localeCompare(b.name) || a.id - b.id,
+  );
+  const cast: { mascot: Mascot; teamName?: string; teamId?: number }[] = ordered.map(team => ({
+    mascot: mascotFor(team), teamName: team.name, teamId: team.id,
+  }));
+  // The tracker also works before the first team has been created.
+  return cast.length ? cast : [{ mascot: defaultMascot(1) }];
 }
 
 export function isTaskCompletion(from: string, to: string, archived: boolean): boolean {

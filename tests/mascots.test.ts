@@ -20,15 +20,23 @@ test("mascot settings validate and cannot introduce arbitrary properties", () =>
   assert.equal(updateTeamMascotSchema.safeParse({ mascot: null, name: "Other" }).success, false);
 });
 
-test("project team mascot leads celebration; teammate teams for unassigned tasks", () => {
+test("every team mascot joins the dance, with the completing project team leading", () => {
   const custom = { base: "pip", name: "Pixie" } as const;
   const teams = [{ id: 1, name: "Alpha" }, { id: 2, name: "Beta", mascot: custom }];
   const projects = [{ id: 10, teamId: 2, teamIds: [2] }];
   const cast = mascotCast({ projectId: 10 }, projects, teams, { teamIds: [1] });
   assert.equal(cast[0].teamName, "Beta");
   assert.deepEqual(cast[0].mascot, custom);
-  assert.equal(cast.length, 3);
-  assert.equal(new Set(cast.map(c => c.mascot.base)).size, 3);
+  assert.equal(cast.length, 2);
+  assert.deepEqual(cast.map(c => c.teamId), [2, 1]);
   assert.equal(mascotCast({ projectId: null }, projects, teams, { teamIds: [1] })[0].teamName, "Alpha");
   assert.equal(mascotCast({ projectId: null }, [], [], {})[0].mascot.base, "aris");
+});
+
+test("a large celebration includes every team, even teams that share a character", () => {
+  const teams = Array.from({ length: 8 }, (_, i) => ({ id: i + 1, name: `Team ${i + 1}`, mascot: { base: "pip" as const, name: "Pixel" } }));
+  const cast = mascotCast({ projectId: 10 }, [{ id: 10, teamId: 7, teamIds: [7, 4] }], teams, {});
+  assert.equal(cast.length, 8);
+  assert.deepEqual(cast.slice(0, 2).map(c => c.teamId), [4, 7]);
+  assert.equal(new Set(cast.map(c => c.teamId)).size, 8);
 });
