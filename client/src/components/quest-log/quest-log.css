@@ -1,0 +1,12 @@
+.quest-map-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.quest-map-body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
