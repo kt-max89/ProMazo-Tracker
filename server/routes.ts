@@ -15,13 +15,13 @@ import { changeUserAccess, listManagedUsers, UserAccessError } from "./userAcces
 import { validateRegistrationCode } from "./registrationCode";
 import { userAccessActionSchema } from "@shared/schema";
 import { registerSchema, loginSchema, insertTaskSchema, updateTaskSchema, insertProjectSchema, updateProjectSchema, insertMilestoneSchema, updateMilestoneSchema, insertTaskCommentSchema, insertTeamPostSchema, insertSprintReflectionSchema } from "@shared/schema";
-import { listTasks, getTask, createTask, updateTask, archiveTask, restoreTask } from "./taskService";
+import { listTasks, getTask, createTask, updateTaskWithTransition, archiveTask, restoreTask } from "./taskService";
 import { listCommentsByTaskId, createComment } from "./commentService";
 import { listTaskActivity } from "./taskActivityService";
 import { createTeamPost, deleteOwnTeamPost, listTeamPosts, toggleTeamPostPin } from "./teamPostService";
 import { listProjects, getProject, createProject, updateProject } from "./projectService";
 import { insertTeamSchema, teamMembershipSchema, updateTeamSchema } from "@shared/schema";
-import { listTeams, getTeam, createTeam, switchTeam, updateTeam, changeProjectLink } from "./teamService";
+import { listTeams, getTeam, createTeam, switchTeam, updateTeam, updateTeamMascot, changeProjectLink } from "./teamService";
 import { listMilestones, listMilestonesByProject, getMilestone, createMilestone, updateMilestone, deleteMilestone } from "./milestoneService";
 import { createNextSprint, getTrackerSettings, listSprints, setCurrentSprint } from "./sprintService";
 import { appendReflection, createReflection, getReflection, listReflections, reflectionAccess, ReflectionError } from "./reflectionService";
@@ -34,6 +34,8 @@ import { reviewedProposalSchema } from "./proposalSchema";
 import { approveTaskEdit } from "./taskEditService";
 import { ProposalAssignmentError, resolveProposalAssignments } from "../shared/proposalAssignments";
 import { listDriveFiles, listDriveFolders, listFilesInFolder, getFilePermissions, getDriveFileContent } from "./google-drive";
+
+import { updateTeamMascotSchema } from "@shared/mascots";
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
 
@@ -113,6 +115,16 @@ export async function registerRoutes(
     if (!Number.isSafeInteger(id) || id <= 0 || !parsed.success) return res.status(400).json({ message: "A valid team and Social Contract are required" });
     try { return res.json(await updateTeam(id, parsed.data.socialContract)); }
     catch (err: any) { return res.status(err.message === "Team not found" ? 404 : 500).json({ message: err.message === "Team not found" ? err.message : "Could not save Social Contract" }); }
+  });
+  app.patch("/api/teams/:id/mascot", requireAuth, async (req, res) => {
+    const id = Number(req.params.id);
+    const parsed = updateTeamMascotSchema.safeParse(req.body);
+    if (!Number.isSafeInteger(id) || id <= 0 || !parsed.success) return res.status(400).json({ message: "A valid team and mascot are required" });
+    try {
+      return res.json(await updateTeamMascot(id, parsed.data.mascot));
+    } catch (err: any) {
+      return res.status(err.message === "Team not found" ? 404 : 500).json({ message: err.message === "Team not found" ? err.message : "Could not save mascot" });
+    }
   });
   for (const method of ["put", "delete"] as const) {
     app[method]("/api/teams/:id/projects/:projectId", requireAuth, async (req, res) => {
@@ -1092,7 +1104,8 @@ export async function registerRoutes(
       if (!parsed.success) {
         return res.status(400).json({ message: parsed.error.errors[0].message });
       }
-      const task = await updateTask(id, parsed.data, req.user!.id);
+      const { task, completed } = await updateTaskWithTransition(id, parsed.data, req.user!.id);
+      if (completed) res.setHeader("X-Task-Completed", "1");
       return res.json(task);
     } catch (err: any) {
       return res.status(400).json({ message: err.message });

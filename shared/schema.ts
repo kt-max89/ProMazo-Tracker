@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Mascot } from "./mascots";
 
 // ─── Domain types ───────────────────────────────────────────────────────────
 
@@ -22,7 +23,7 @@ export const userAccessActionSchema = z.object({
 }).strict();
 export type UserAccessAction = z.infer<typeof userAccessActionSchema>["action"];
 
-export type Team = { id: number; name: string; socialContract: string; createdAt: string };
+export type Team = { id: number; name: string; socialContract: string; createdAt: string; mascot?: Mascot | null };
 
 export const updateTeamSchema = z.object({
   socialContract: z.string().max(100_000, "Social Contract is too long"),

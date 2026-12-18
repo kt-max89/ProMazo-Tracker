@@ -2,9 +2,11 @@ import { asc, eq, inArray, and } from "drizzle-orm";
 import { db } from "./db";
 import { teamsTable, usersTable, userTeamsTable, projectsTable, projectTeamsTable } from "./schema";
 import type { Team } from "@shared/schema";
+import { mascotSchema, type Mascot } from "@shared/mascots";
 
 function mapTeam(row: typeof teamsTable.$inferSelect): Team {
-  return { id: row.id, name: row.name, socialContract: row.socialContract, createdAt: row.createdAt instanceof Date ? row.createdAt.toISOString() : String(row.createdAt) };
+  const parsed = mascotSchema.safeParse(row.mascot);
+  return { id: row.id, name: row.name, socialContract: row.socialContract, mascot: parsed.success ? parsed.data : null, createdAt: row.createdAt instanceof Date ? row.createdAt.toISOString() : String(row.createdAt) };
 }
 
 export async function listTeams(): Promise<Team[]> {
@@ -44,6 +46,12 @@ export async function createTeam(userId: number, name: string, projectIds: numbe
 
 export async function updateTeam(id: number, socialContract: string): Promise<Team> {
   const [row] = await db.update(teamsTable).set({ socialContract }).where(eq(teamsTable.id, id)).returning();
+  if (!row) throw new Error("Team not found");
+  return mapTeam(row);
+}
+
+export async function updateTeamMascot(id: number, mascot: Mascot | null): Promise<Team> {
+  const [row] = await db.update(teamsTable).set({ mascot }).where(eq(teamsTable.id, id)).returning();
   if (!row) throw new Error("Team not found");
   return mapTeam(row);
 }

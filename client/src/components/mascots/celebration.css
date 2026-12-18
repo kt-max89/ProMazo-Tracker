@@ -1,0 +1,4 @@
+.mascot-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.mascot-confetti i { position: absolute; top: -10px; width: 5px; height: 8px; opacity: 0; animation: mascot-fall 2.7s ease-in forwards; }
+@keyframes mascot-fall { 0% { opacity: 0; transform: translateY(0) rotate(0); } 15% { opacity: .9; } 85% { opacity: .9; } 100% { opacity: 0; transform: translateY(150px) rotate(320deg); } }
+@media (prefers-reduced-motion: reduce) { .mascot-confetti { display: none; } }
