@@ -13,15 +13,14 @@ Works on Mac (Intel or Apple silicon), Windows and Linux.
 ## Steps
 
 1. Get the code: `git clone https://github.com/kt-max89/ProMazo-Tracker.git` then `cd ProMazo-Tracker`.
-2. Install: `npm install`.
-3. Build your local database with fake data: `npm run local:setup`.
-4. Start the app: `npm run local`.
-5. Open http://localhost:3000 and sign in with a demo login:
+2. Install: `npm install`. A warning about packages with "install scripts not yet covered by allowScripts" is normal; you can ignore it.
+3. Start the app: `npm run demo`. The first time, it builds your local database with fake data, which takes about a minute.
+4. When it says **ready**, open http://localhost:3000 and sign in with a demo login:
    - Admin: `admin@local.test` / `local-demo`
    - Fellow: `fellow@local.test` / `local-demo`
-6. Stop everything with **Ctrl+C** in the same window.
+5. Stop everything with **Ctrl+C** in the same window.
 
-Next time, only step 4 is needed. If you use an AI agent (Claude Code, Cursor, Codex), you can tell it "set up and run the tracker locally" and it will follow `AGENTS.md`.
+Next time, only step 3 is needed. If you use an AI agent with computer or browser access (Claude Code, the Claude desktop app, Cursor, Codex), you can tell it "demo the tracker locally": it follows `AGENTS.md` and the walkthrough in `docs/DEMO.md`.
 
 ## What works and what doesn't
 
@@ -37,16 +36,19 @@ To add a key, copy `.env.example` to `.env` and fill it in, then restart `npm ru
 
 | Command | What it does |
 |---|---|
-| `npm run local` | Starts the database and the app together |
-| `npm run local:setup` | Creates or updates the database; run it again after pulling new code |
+| `npm run demo` | Starts the database and the app together, building the database first if needed |
+| `npm run local` | Same as `npm run demo` |
+| `npm run local:stop` | Stops the app and database from any window |
+| `npm run local:setup` | Creates or updates the database without starting the app |
 | `npm run local:reset` | Deletes your local data and starts fresh with the fake data |
 | `npm run local:test` | Runs the unit tests against your local database |
 | `npm run test:local-setup` | Checks that a brand-new setup starts and the demo login works |
 
 ## If something goes wrong
 
-- **"Could not start the local database"**: another `npm run local` is probably still running. Close it, or run `npm run local:reset` to start over.
-- **Port already in use**: add `PORT=3001` (app) or `LOCAL_DB_PORT=5434` (database) to `.env`.
+- **"Already running"**: it's fine, the tracker is already up. Open the address it prints.
+- **A port is in use, or "Could not start the local database"**: another copy is probably still running. `npm run local:stop` stops this folder's copy. To run beside another copy, add `PORT=3001` and `LOCAL_DB_PORT=5434` to `.env` and open http://localhost:3001.
+- **Only one team, or the Team journey shows 0%**: your local data is from before the demo data changed. Stop the app, then run `npm run local:reset`.
 - **Setup asks a question about renaming a table**: run `npm run local:reset`. Your local data is fake, so nothing is lost.
 - **Login says invalid credentials**: check the password is `local-demo`. If it still fails, run `npm run local:reset`.
 

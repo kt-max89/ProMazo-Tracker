@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "type": "module",
   "license": "MIT",
+  "engines": {
+    "node": ">=20.12"
+  },
   "scripts": {
     "test:navigation-browser": "tsx tests/navigation-headers.browser.ts",
     "test:status-colors-browser": "tsx tests/task-status-colors.browser.ts",
@@ -10,7 +13,9 @@
     "db:reflections": "NODE_ENV=development tsx scripts/apply-reflection-schema.ts",
     "test:reflections-browser": "tsx tests/reflections.browser.ts",
     "dev": "NODE_ENV=development tsx server/index.ts",
+    "demo": "tsx scripts/local/run.ts --demo",
     "local": "tsx scripts/local/run.ts",
+    "local:stop": "tsx scripts/local/stop.ts",
     "local:setup": "tsx scripts/local/setup.ts",
     "local:reset": "tsx scripts/local/reset.ts",
     "local:test": "tsx scripts/local/test.ts",

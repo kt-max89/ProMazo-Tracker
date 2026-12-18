@@ -24,6 +24,12 @@ export async function startLocalDatabase(): Promise<LocalDatabase> {
     persistent: true,
     // Postgres refuses to run as root (some Linux containers); harmless elsewhere.
     createPostgresUser: os.userInfo().uid === 0,
+    // Newer npm skips install scripts unless approved, including the one that
+    // restores the Postgres library links (needed on Linux). Restore them here.
+    autoRehydrateSymlinks: true,
+    // Same as Replit's database. Otherwise Postgres uses the computer's time
+    // zone, and session expiry times stored without a zone come back shifted.
+    postgresFlags: ["-c", "timezone=UTC"],
     onLog: message => logs.push(String(message)),
     onError: message => logs.push(String(message)),
   });
