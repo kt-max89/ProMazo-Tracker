@@ -9,5 +9,5 @@ try {
 } finally {
   await database.stop();
 }
-printLogins(`http://localhost:${LOCAL_APP_PORT}`);
-console.log("  Start it with: npm run local\n");
+printLogins(`http://localhost:${LOCAL_APP_PORT}`, "ProMazo tracker (local) is set up. It isn't running yet.");
+console.log("  Start it with: npm run demo\n");
