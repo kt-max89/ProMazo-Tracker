@@ -14,21 +14,25 @@ test("shared board metadata preserves status values, ordering, labels and icons"
 });
 
 test("all status surfaces use gray, blue, purple and green with explicit theme variants", () => {
-  const families = ["slate", "blue", "purple", "green"];
+  // Badges use Tailwind's violet and emerald shades for review and done; headers use purple and green.
+  const badgeFamilies = ["slate", "blue", "violet", "emerald"];
+  const headerFamilies = ["slate", "blue", "purple", "green"];
   STATUSES.forEach((status, index) => {
-    const family = families[index];
-    assert.equal(status.badgeColor, index === 0
-      ? "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
-      : `bg-${family}-100 text-${family}-700 dark:bg-${family}-900 dark:text-${family}-300`);
-    assert.equal(status.columnBg, index === 0
-      ? "bg-slate-50 dark:bg-slate-900/30"
-      : `bg-${family}-50 dark:bg-${family}-950/30`);
-    assert.equal(status.columnBorder, index === 0
-      ? "border-slate-200 dark:border-slate-800"
-      : `border-${family}-200 dark:border-${family}-900`);
+    const badge = badgeFamilies[index];
+    const classes = status.badgeColor.split(" ");
+    for (const prefix of ["border-", "bg-", "text-", "dark:border-", "dark:bg-", "dark:text-"]) {
+      assert.ok(classes.some(c => c.startsWith(`${prefix}${badge}-`)),
+        `${status.value} badge has ${prefix}${badge}-*`);
+    }
+    assert.ok(classes.every(c => c.includes(`-${badge}-`) || c.startsWith(`${badge}-`)),
+      `${status.value} badge uses only ${badge}`);
+    const header = headerFamilies[index];
     assert.equal(status.headerColor, index === 0
       ? "text-slate-600 dark:text-slate-400"
-      : `text-${family}-700 dark:text-${family}-400`);
+      : `text-${header}-700 dark:text-${header}-400`);
+    // Columns share the neutral card surface; the status colour comes from badges and headers.
+    assert.equal(status.columnBg, "bg-card/85 dark:bg-card/90");
+    assert.equal(status.columnBorder, "border-border");
   });
 });
 
