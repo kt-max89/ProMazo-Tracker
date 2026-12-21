@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { Task } from "../shared/schema";
 import {
-  LIMITS, approvePlan, backupKey, buildDemoDraft, canAdd, localDay, salvageQuestState, toggleDone, checkInDue, emptyQuestState, finishSetup, isPlanLocked, itemsForHorizon,
+  SKINS, buildRoad, orderStops, skinOf, LIMITS, approvePlan, backupKey, buildDemoDraft, canAdd, localDay, salvageQuestState, toggleDone, checkInDue, emptyQuestState, finishSetup, isPlanLocked, itemsForHorizon,
   loadQuestState, promazoItemsFromTasks, saveQuestState, setupStatus, slotsForCapacity, storageKey,
   submitCheckIn, updateDraftItem, type QuestItem, type QuestState,
 } from "../shared/questLog";
@@ -227,4 +227,44 @@ test("my own items can be marked done; tracker tasks can't", () => {
   state = submitCheckIn(state, "3", { capacity: { promazo: 50, school: 50, personal: 50 }, bigDates: [], submittedAt: NOW }, [], NOW);
   const planned = state.plans["3"].items[0].id;
   assert.equal(toggleDone(state, planned).plans["3"].items[0].done, true);
+});
+
+test("one road orders stops by horizon, then due date, then the order they were added", () => {
+  const items = [
+    goal("school", "sprint", "sprint, no date"),
+    goal("promazo", "sprint", "sprint, due later", { dueDate: "2026-12-30" }),
+    goal("personal", "week", "week, added first"),
+    goal("promazo", "sprint", "sprint, due sooner", { dueDate: "2026-12-22" }),
+    goal("school", "week", "week, added second"),
+  ];
+  assert.deepEqual(orderStops(items).map(i => i.title), ["week, added first", "week, added second", "sprint, due sooner", "sprint, due later", "sprint, no date"]);
+});
+
+test("the road splits done, ahead and side quests, and the checkpoint counts only road stops", () => {
+  const items = [
+    goal("school", "week", "a", { done: true }), goal("promazo", "week", "b"), goal("personal", "week", "c"),
+    goal("school", "week", "detour", { sideQuest: true, done: true }),
+  ];
+  const road = buildRoad(items, "sprint", "Sprint 69");
+  assert.deepEqual(road.done.map(i => i.title), ["a"]);
+  assert.deepEqual(road.ahead.map(i => i.title), ["b", "c"]);
+  assert.deepEqual(road.sideQuests.map(i => i.title), ["detour"]);
+  assert.deepEqual(road.checkpoint, { label: "Sprint 69 goal", done: 1, total: 3 });
+  assert.equal(buildRoad([], "week", "Sprint 69").checkpoint.label, "End of this week");
+});
+
+test("tracker due dates carry onto ProMazo stops", () => {
+  const items = promazoItemsFromTasks([task({ id: 9, dueDate: "2026-12-23" })], 7, 3);
+  assert.equal(items[0].dueDate, "2026-12-23");
+});
+
+test("the map skin defaults to minimal, saves, and falls back safely", () => {
+  const state = readyState();
+  assert.equal(skinOf(state), "minimal");
+  const store = memoryStore();
+  saveQuestState(store, 7, { ...state, skin: "stars" });
+  assert.equal(skinOf(loadQuestState(store, 7)), "stars");
+  const raw = JSON.parse(JSON.stringify(state)); raw.skin = "forest"; raw.goals.push({ bad: true });
+  assert.equal(skinOf(salvageQuestState(raw)), "minimal");
+  assert.deepEqual([...SKINS], ["minimal", "treasure", "blueprint", "stars"]);
 });

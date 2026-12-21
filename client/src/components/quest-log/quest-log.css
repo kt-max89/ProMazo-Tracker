@@ -10,3 +10,12 @@
   font-family: var(--font-sans);
   font-size: 14px;
 }
+
+/* Treasure map labels use the app's condensed display face. */
+.quest-map-display {
+  font-family: var(--font-display, "Barlow Condensed"), sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}

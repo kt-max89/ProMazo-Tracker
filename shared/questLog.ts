@@ -22,6 +22,11 @@ export const HORIZON_LABELS: Record<HorizonId, string> = {
 };
 export const GOAL_HORIZONS = ["year", "semester"] as const;
 
+/** Map looks. Minimal is the default and follows the app's own theme; the others are opt-in. */
+export const SKINS = ["minimal", "treasure", "blueprint", "stars"] as const;
+export type SkinId = (typeof SKINS)[number];
+export const SKIN_LABELS: Record<SkinId, string> = { minimal: "Minimal", treasure: "Treasure map", blueprint: "Blueprint", stars: "Constellation" };
+
 /** Storage caps. The UI stops adding at these, and loading never drops a whole plan for passing them. */
 export const LIMITS = { goals: 60, items: 200, planItems: 60, keptSprints: 6 } as const;
 
@@ -37,6 +42,8 @@ const itemSchema = z.object({
   taskId: z.number().int().optional(),
   /** Sprint an own sprint or week item was added in; unfinished ones carry over at the next check-in. */
   sprintKey: z.string().max(40).optional(),
+  /** Due date (YYYY-MM-DD or ISO), copied from the tracker for ProMazo tasks. Orders stops on the road. */
+  dueDate: z.string().max(40).optional(),
 });
 export type QuestItem = z.infer<typeof itemSchema> & { fromTracker?: boolean };
 
@@ -55,6 +62,7 @@ export const questStateSchema = z.object({
   vision: z.string().max(600),
   setupDone: z.boolean(),
   recruiting: z.boolean(),
+  skin: z.enum(SKINS).optional(),
   goals: z.array(itemSchema).max(LIMITS.goals),
   items: z.array(itemSchema).max(LIMITS.items),
   checkIns: z.record(z.string(), checkInSchema),
@@ -99,6 +107,7 @@ export function salvageQuestState(value: unknown): QuestState {
     vision: typeof raw.vision === "string" ? raw.vision.slice(0, 600) : "",
     setupDone: raw.setupDone === true,
     recruiting: raw.recruiting === true,
+    skin: (SKINS as readonly unknown[]).includes(raw.skin) ? raw.skin as SkinId : undefined,
     goals: validList(raw.goals, itemSchema).slice(0, LIMITS.goals),
     items: validList(raw.items, itemSchema).slice(-LIMITS.items),
     checkIns: validRecord(raw.checkIns, checkInSchema),
@@ -180,6 +189,7 @@ export function promazoItemsFromTasks(tasks: readonly Task[], userId: number, cu
       tag: "main" as const,
       done: task.status === "done",
       taskId: task.id,
+      ...(task.dueDate ? { dueDate: String(task.dueDate).slice(0, 40) } : {}),
       fromTracker: true,
     }));
 }
@@ -305,6 +315,55 @@ export function itemsForHorizon(state: QuestState, horizon: HorizonId, sprintKey
   const own = state.items.filter(item => item.horizon === horizon && (item.sprintKey == null || item.sprintKey === sprintKey));
   const tracker = horizon === "week" ? promazo.filter(item => item.horizon === "week") : promazo;
   return [...tracker, ...planned.filter(item => item.horizon === horizon), ...own].filter(visible);
+}
+
+// ---------- the road ----------
+export const skinOf = (state: Pick<QuestState, "skin">): SkinId => state.skin ?? "minimal";
+
+const HORIZON_RANK: Record<QuestItem["horizon"], number> = { week: 0, sprint: 1, semester: 2, year: 3 };
+
+/**
+ * One road, one order: nearer horizon first, then due date (stops without one go after dated ones),
+ * then the order the items were added. Sorting is stable, so equal stops keep their list order.
+ */
+export function orderStops(items: readonly QuestItem[]): QuestItem[] {
+  return items
+    .map((item, index) => ({ item, index }))
+    .sort((a, b) => {
+      const h = HORIZON_RANK[a.item.horizon] - HORIZON_RANK[b.item.horizon];
+      if (h !== 0) return h;
+      const da = a.item.dueDate ? Date.parse(a.item.dueDate) : Number.POSITIVE_INFINITY;
+      const db = b.item.dueDate ? Date.parse(b.item.dueDate) : Number.POSITIVE_INFINITY;
+      if (da !== db) return da < db ? -1 : 1;
+      return a.index - b.index;
+    })
+    .map(entry => entry.item);
+}
+
+export type Road = {
+  /** Finished stops, behind the Fellow. */
+  done: QuestItem[];
+  /** Stops still ahead, in road order. The first three get a name on the map. */
+  ahead: QuestItem[];
+  /** Optional detours: they leave the road and rejoin it, and don't count toward the checkpoint. */
+  sideQuests: QuestItem[];
+  checkpoint: { label: string; done: number; total: number };
+};
+
+export function checkpointLabel(horizon: HorizonId, sprintLabel: string): string {
+  return { week: "End of this week", sprint: `${sprintLabel} goal`, semester: "Semester goal", year: "Year goal", vision: "Long-term vision" }[horizon];
+}
+
+/** Lays one zoom level's items out as a single road ending at that horizon's checkpoint. */
+export function buildRoad(items: readonly QuestItem[], horizon: HorizonId, sprintLabel: string): Road {
+  const main = orderStops(items.filter(item => !item.sideQuest));
+  const done = main.filter(item => item.done);
+  return {
+    done,
+    ahead: main.filter(item => !item.done),
+    sideQuests: orderStops(items.filter(item => item.sideQuest)),
+    checkpoint: { label: checkpointLabel(horizon, sprintLabel), done: done.length, total: main.length },
+  };
 }
 
 export function newItemId(prefix = "item"): string {
