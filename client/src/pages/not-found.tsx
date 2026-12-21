@@ -1,4 +1,5 @@
 import { AlertCircle, ArrowLeft } from "lucide-react";
+import { ContextMascot } from "@/components/mascots/context-mascot";
 import { Link } from "wouter";
 
 export default function NotFound() {
@@ -12,6 +13,7 @@ export default function NotFound() {
           </span>
         </div>
 
+        <div className="flex justify-center"><ContextMascot pose="confused" scale={2} animate /></div>
         <h1 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-tight leading-none text-foreground">
           404 Page Not Found<span className="text-brand">.</span>
         </h1>

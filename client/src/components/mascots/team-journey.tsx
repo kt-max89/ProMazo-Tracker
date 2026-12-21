@@ -34,7 +34,7 @@ function JourneyRow({ lane }: { lane: JourneyLane }) {
             <div className="journey-fill" style={{ width: `${position}%` }} />
             <div className="journey-finish" />
             <div className="journey-runner" style={{ left: `${position}%` }} data-testid="journey-mascot-position">
-              <SpriteCanvas mascot={mascotFor(lane.team)} scale={2} />
+              <SpriteCanvas mascot={mascotFor(lane.team)} scale={2} pose={complete ? "gradcap" : lane.total === 0 ? "sleep" : "rest"} />
               <span className={`journey-position-dot ${complete ? "journey-position-done" : ""}`} />
             </div>
           </div>

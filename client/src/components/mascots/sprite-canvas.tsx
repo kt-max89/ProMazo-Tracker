@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import type { Mascot } from "@shared/mascots";
+import { resolveMascotPose, type Mascot } from "@shared/mascots";
 
 type Renderer = {
+  ACTIONS: Record<string, unknown>;
   renderSprite: (canvas: HTMLCanvasElement, sprite: unknown, options: {
     scale: number; action: string; t: number; seed: number; effects: boolean;
   }) => { ok: boolean; errors: string[] };
@@ -31,8 +32,8 @@ function loadRenderer(): Promise<Renderer> {
   return loading;
 }
 
-export function SpriteCanvas({ mascot, scale = 2, celebrating = false }: {
-  mascot: Mascot; scale?: number; celebrating?: boolean;
+export function SpriteCanvas({ mascot, scale = 2, celebrating = false, pose = "rest", animate = false }: {
+  mascot: Mascot; scale?: number; celebrating?: boolean; pose?: string; animate?: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [failed, setFailed] = useState(false);
@@ -47,18 +48,21 @@ export function SpriteCanvas({ mascot, scale = 2, celebrating = false }: {
     const seed = Array.from(spec.name).reduce((n, letter) => (n * 31 + letter.charCodeAt(0)) >>> 0, 7);
     loadRenderer().then(renderer => {
       if (!active || !ref.current) return;
-      const animate = celebrating && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const action = resolveMascotPose(celebrating ? "dance" : pose, renderer.ACTIONS);
+      const restingPose = celebrating ? "rest" : action;
+      const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const shouldAnimate = (celebrating || animate) && action !== "rest" && !motion.matches;
       const start = performance.now();
       let finished = false;
       const draw = () => {
         if (!active || !ref.current) return;
         try {
           const elapsed = (performance.now() - start) / 1000;
-          if (animate && elapsed >= 3.2) { finished = true; if (timer) clearInterval(timer); }
+          if (shouldAnimate && (elapsed >= 3.2 || motion.matches)) { finished = true; if (timer) clearInterval(timer); }
           const result = renderer.renderSprite(ref.current, sprite, {
-            scale, action: animate && !finished ? "dance" : "rest",
-            t: animate && !finished ? elapsed : 0.5,
-            seed, effects: animate && !finished,
+            scale, action: shouldAnimate && !finished ? action : restingPose,
+            t: shouldAnimate && !finished ? elapsed : 0.5,
+            seed, effects: shouldAnimate && !finished,
           });
           if (!result.ok) throw new Error(result.errors.join("; "));
         } catch {
@@ -68,10 +72,10 @@ export function SpriteCanvas({ mascot, scale = 2, celebrating = false }: {
         }
       };
       draw();
-      if (animate && !finished) timer = setInterval(draw, 1000 / 12);
+      if (shouldAnimate && !finished) timer = setInterval(draw, 1000 / 12);
     }).catch(() => { if (active) setFailed(true); });
     return () => { active = false; if (timer) clearInterval(timer); };
-  }, [specKey, scale, celebrating]);
+  }, [specKey, scale, celebrating, pose, animate]);
   return (
     <span aria-hidden="true" className="relative inline-flex shrink-0 items-center justify-center" style={{ width: 44 * scale, height: 60 * scale }}>
       <canvas ref={ref} width={44 * scale} height={60 * scale} style={{ imageRendering: "pixelated", visibility: failed ? "hidden" : "visible", maxWidth: "100%" }} />

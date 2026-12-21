@@ -20,6 +20,7 @@ import type { Task, Project, Milestone, Sprint, TrackerSettings, TaskStatus, Tea
 import { AppSidebar } from "@/components/app-sidebar";
 import { TaskFormDialog } from "@/components/task-form-dialog";
 import { TaskDetailPanel } from "@/components/task-detail-panel";
+import { ContextMascot } from "@/components/mascots/context-mascot";
 import { SearchBar } from "@/components/search-bar";
 import { TaskCard, getProjectColorClass } from "@/components/task-card";
 import { SprintFilterSelect } from "@/components/sprint-filter-select";
@@ -445,6 +446,7 @@ export default function TasksPage() {
                           <div className={`border border-dashed rounded-[2px] p-5 text-center font-mono text-[11px] uppercase tracking-[0.05em] text-muted-foreground/70 transition-colors ${
                             isOver ? "border-brand bg-primary/10 text-brand" : "border-border/70"
                           }`}>
+                            {status.value === "done" && <div className="flex justify-center"><ContextMascot pose="sleep" /></div>}
                             Drop here
                           </div>
                         ) : (

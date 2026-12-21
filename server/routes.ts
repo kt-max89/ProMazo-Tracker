@@ -34,8 +34,7 @@ import { reviewedProposalSchema } from "./proposalSchema";
 import { approveTaskEdit } from "./taskEditService";
 import { ProposalAssignmentError, resolveProposalAssignments } from "../shared/proposalAssignments";
 import { listDriveFiles, listDriveFolders, listFilesInFolder, getFilePermissions, getDriveFileContent } from "./google-drive";
-
-import { updateTeamMascotSchema } from "@shared/mascots";
+import { canCustomizeMascot, updateTeamMascotSchema } from "@shared/mascots";
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
 
@@ -118,8 +117,10 @@ export async function registerRoutes(
   });
   app.patch("/api/teams/:id/mascot", requireAuth, async (req, res) => {
     const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id <= 0) return res.status(400).json({ message: "Invalid team id" });
+    if (!canCustomizeMascot(id, req.user)) return res.status(403).json({ message: "Join this team to customize its mascot" });
     const parsed = updateTeamMascotSchema.safeParse(req.body);
-    if (!Number.isSafeInteger(id) || id <= 0 || !parsed.success) return res.status(400).json({ message: "A valid team and mascot are required" });
+    if (!parsed.success) return res.status(400).json({ message: "A valid mascot is required" });
     try {
       return res.json(await updateTeamMascot(id, parsed.data.mascot));
     } catch (err: any) {

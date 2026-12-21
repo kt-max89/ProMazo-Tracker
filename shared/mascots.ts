@@ -7,6 +7,32 @@ export const MASCOT_BASES = ["aris", "aisha", "ben", "mei", "sam", "evelyn", "da
 export const MASCOT_LABELS = ["Dr. Aris", "Aisha", "Ben", "Mei", "Sam", "Prof. Evelyn", "David", "Javier", "Hanna", "Kenji", "Det. Quill", "Intern Pip"] as const;
 export const MASCOT_OUTFITS = ["labcoat", "suit", "hoodie", "sweater", "cardigan", "vest", "overalls", "jacket", "abaya", "trench", "tshirt"] as const;
 export const MASCOT_HAIR = ["short", "tousled", "receding", "bob", "bigcurly", "long", "crop", "neat", "spiky"] as const;
+export const MASCOT_OUTFIT_LABELS: Record<(typeof MASCOT_OUTFITS)[number], string> = {
+  labcoat: "Lab coat", suit: "Suit", hoodie: "Hoodie", sweater: "Sweater",
+  cardigan: "Cardigan", vest: "Vest", overalls: "Overalls", jacket: "Jacket",
+  abaya: "Abaya", trench: "Trench coat", tshirt: "T-shirt",
+};
+export const MASCOT_HAIR_LABELS: Record<(typeof MASCOT_HAIR)[number], string> = {
+  short: "Short", tousled: "Tousled", receding: "Receding", bob: "Bob",
+  bigcurly: "Big curly", long: "Long", crop: "Crop", neat: "Neat", spiky: "Spiky",
+};
+export const MAX_CELEBRATION_MASCOTS = 6;
+
+export function canCustomizeMascot(teamId: number, member: TeamMembership | null | undefined): boolean {
+  return member?.teamIds?.includes(teamId) ?? false;
+}
+
+// Choose a real member/linked team deterministically for decorative poses.
+export function mascotTeamFor<T extends Pick<Team, "id" | "name">>(teams: T[], member: TeamMembership | null | undefined): T | undefined {
+  const ids = teamIdsFor(member);
+  return teams.filter(team => ids.includes(team.id))
+    .sort((a, b) => a.name.localeCompare(b.name) || a.id - b.id)[0];
+}
+
+export function resolveMascotPose(pose: string, actions: object): string {
+  return Object.prototype.hasOwnProperty.call(actions, pose) ? pose : "rest";
+}
+
 const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a six-digit color");
 export const mascotSchema = z.object({
   base: z.enum(MASCOT_BASES),
@@ -32,22 +58,21 @@ export function mascotCast(
   projects: Pick<Project, "id" | "teamId" | "teamIds">[],
   teams: Pick<Team, "id" | "name" | "mascot">[],
   member: TeamMembership,
-): { mascot: Mascot; teamName?: string; teamId?: number }[] {
+): { entries: { mascot: Mascot; teamName?: string; teamId?: number }[]; moreTeams: number } {
   const project = projects.find(p => p.id === task.projectId);
   const linked = teamIdsFor(project);
   // The project determines its teams; unlinked tasks use the completing user's teams.
   const ids = linked.length ? linked : teamIdsFor(member);
-  // Every real team celebrates. Put the completing task's team(s) at the front,
-  // then the rest in stable alphabetical order. No invented teammates.
+  // Put the completing project teams first, then the rest alphabetically.
   const lead = new Set(ids);
   const ordered = teams.slice().sort((a, b) =>
     Number(lead.has(b.id)) - Number(lead.has(a.id)) || a.name.localeCompare(b.name) || a.id - b.id,
   );
-  const cast: { mascot: Mascot; teamName?: string; teamId?: number }[] = ordered.map(team => ({
+  const cast: { mascot: Mascot; teamName?: string; teamId?: number }[] = ordered.slice(0, MAX_CELEBRATION_MASCOTS).map(team => ({
     mascot: mascotFor(team), teamName: team.name, teamId: team.id,
   }));
   // The tracker also works before the first team has been created.
-  return cast.length ? cast : [{ mascot: defaultMascot(1) }];
+  return { entries: cast.length ? cast : [{ mascot: defaultMascot(1) }], moreTeams: Math.max(0, ordered.length - cast.length) };
 }
 
 export function isTaskCompletion(from: string, to: string, archived: boolean): boolean {

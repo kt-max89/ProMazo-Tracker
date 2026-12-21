@@ -6,6 +6,8 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowLeft, CalendarDays, Pencil, Plus, Save, UsersRound, X, Clock3, FileText, Loader2 } from "lucide-react";
 import type { Project, Task, Team } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { defaultMascot, mascotFor, mascotTeamFor } from "@shared/mascots";
+import { SpriteCanvas } from "@/components/mascots/sprite-canvas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -53,6 +55,7 @@ export default function ProjectPage() {
   const teamsQuery = useQuery<Team[]>({ queryKey: ["/api/teams"] });
   const tasksQuery = useQuery<Task[]>({ queryKey: ["/api/tasks"] });
   const project = projectQuery.data;
+  const projectMascotTeam = mascotTeamFor(teamsQuery.data ?? [], project);
   const remote = useRemoteUpdate(project, editing);
 
   useEffect(() => {
@@ -122,7 +125,7 @@ export default function ProjectPage() {
       <section className="grid gap-8 lg:grid-cols-[1fr_300px]">
         <div>
           <div className="mb-3 flex items-center justify-between"><div><p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-brand">Delivery</p><h2 className="mt-1 font-display text-xl font-bold uppercase tracking-tight">Tasks <span className="font-mono text-sm text-muted-foreground">({tasks.length})</span></h2></div><Button size="sm" onClick={() => setTaskOpen(true)}><Plus className="mr-1.5 h-4 w-4"/>Add task</Button></div>
-          {tasksQuery.isLoading ? <div className="h-24 animate-pulse rounded-[2px] bg-muted"/> : tasksQuery.isError ? <div className="rounded-[2px] border border-[#eb6b7e] bg-[#eb6b7e]/10 p-5 text-sm text-destructive">Tasks couldn’t be loaded. <button className="underline" onClick={() => tasksQuery.refetch()}>Try again</button></div> : tasks.length ? <div className="divide-y divide-border rounded-[2px] border border-border bg-card">{tasks.map(task => <button key={task.id} onClick={() => leaveProject(`/tasks/${task.id}?from=project:${id}`)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-muted/50"><span className="min-w-0 truncate font-medium">{task.title}</span><span className={`shrink-0 rounded-[2px] border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.04em] ${TASK_STATUS_STYLE[task.status] ?? "border-border bg-muted text-muted-foreground"}`}>{TASK_STATUS_LABEL[task.status] ?? task.status}</span></button>)}</div> : <div className="rounded-[2px] border border-dashed border-border bg-card/85 p-8 text-center font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground">A clear first task gives this workspace momentum.</div>}
+          {tasksQuery.isLoading ? <div className="h-24 animate-pulse rounded-[2px] bg-muted"/> : tasksQuery.isError ? <div className="rounded-[2px] border border-[#eb6b7e] bg-[#eb6b7e]/10 p-5 text-sm text-destructive">Tasks couldn’t be loaded. <button className="underline" onClick={() => tasksQuery.refetch()}>Try again</button></div> : tasks.length ? <div className="divide-y divide-border rounded-[2px] border border-border bg-card">{tasks.map(task => <button key={task.id} onClick={() => leaveProject(`/tasks/${task.id}?from=project:${id}`)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-muted/50"><span className="min-w-0 truncate font-medium">{task.title}</span><span className={`shrink-0 rounded-[2px] border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.04em] ${TASK_STATUS_STYLE[task.status] ?? "border-border bg-muted text-muted-foreground"}`}>{TASK_STATUS_LABEL[task.status] ?? task.status}</span></button>)}</div> : <div className="rounded-[2px] border border-dashed border-border bg-card/85 p-8 text-center font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground"><div className="flex justify-center"><SpriteCanvas mascot={projectMascotTeam ? mascotFor(projectMascotTeam) : defaultMascot(1)} pose="sleep" /></div>A clear first task gives this workspace momentum.</div>}
         </div>
         <aside className="rounded-[2px] border border-border bg-card p-4 h-fit"><MilestoneManager project={project}/></aside>
       </section>

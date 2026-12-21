@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { Search, X } from "lucide-react";
+import { ContextMascot } from "@/components/mascots/context-mascot";
 
 interface SearchBarProps {
   value: string;
@@ -143,6 +144,13 @@ export function SearchBar({
         >
           <X className="w-3.5 h-3.5" />
         </button>
+      )}
+
+      {open && trimmed && matches.length === 0 && (
+        <div role="status" className="absolute top-full left-0 right-0 mt-1 flex items-center gap-2 rounded-[2px] border border-border bg-popover px-2 py-1 text-xs text-muted-foreground z-50">
+          <ContextMascot pose="search" />
+          <span>No matching suggestions.</span>
+        </div>
       )}
 
       {/* Suggestion dropdown */}
