@@ -7,7 +7,7 @@ import { mascotFor } from "@shared/mascots";
 import { teamIdsFor } from "@shared/teamMembership";
 import {
   HORIZONS, HORIZON_LABELS, TAG_LABELS, TRACK_LABELS, TRACKS, approvePlan, checkInDue, emptyQuestState, isPlanLocked,
-  itemsForHorizon, promazoItemsFromTasks, submitCheckIn, updateDraftItem, type HorizonId,
+  itemsForHorizon, localDay, promazoItemsFromTasks, setupStatus, submitCheckIn, toggleDone, updateDraftItem, type HorizonId,
 } from "@shared/questLog";
 import { AppSidebar } from "@/components/app-sidebar";
 import { useAuth } from "@/lib/auth";
@@ -30,6 +30,8 @@ export default function QuestLogPage() {
   const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 768);
   const [horizon, setHorizon] = useState<HorizonId>("week");
   const [checkInOpen, setCheckInOpen] = useState(false);
+  // Redoing keeps the current plan until the new check-in is submitted (review bug 2).
+  const [redoing, setRedoing] = useState(false);
   const { state, update, saveFailed } = useQuestState(user?.id);
 
   // ProMazo track: read-only from the existing API. Quest Log makes no writes.
@@ -49,14 +51,16 @@ export default function QuestLogPage() {
   const locked = isPlanLocked(state);
   const plan = state.plans[sprintKey];
   const due = checkInDue(state, sprintKey);
+  const setupGaps = locked ? [] : setupStatus(state).missing;
   const items = itemsForHorizon(state, horizon, sprintKey, promazo);
   const now = () => new Date().toISOString();
 
   const draftSection = plan && <QuestDraft plan={plan} promazo={promazo} sprintLabel={sprintLabel}
-    onTag={(id, tag) => update(s => updateDraftItem(s, sprintKey, id, { tag }))}
+    onEdit={(id, change) => update(s => updateDraftItem(s, sprintKey, id, change))}
     onRemove={id => update(s => updateDraftItem(s, sprintKey, id, null))}
     onApprove={() => update(s => approvePlan(s, sprintKey, now()))}
-    onRedo={() => { update(s => { const { [sprintKey]: _c, ...checkIns } = s.checkIns; const { [sprintKey]: _p, ...plans } = s.plans; return { ...s, checkIns, plans }; }); setCheckInOpen(true); }} />;
+    onToggleDone={id => update(s => toggleDone(s, id))}
+    onRedo={() => { setRedoing(true); setCheckInOpen(true); }} />;
 
   return (
     <div className="min-h-[100dvh] flex bg-transparent" data-testid="quest-log-page">
@@ -100,7 +104,12 @@ export default function QuestLogPage() {
               <div><Eyebrow>{sprintLabel} · new sprint</Eyebrow><p className="mt-1 text-sm">Your check-in is due. Two questions, then a draft plan to approve.</p></div>
               <Button size="sm" onClick={() => setCheckInOpen(true)} data-testid="quest-start-check-in">Start check-in</Button>
             </section>}
-            {!locked && due && checkInOpen && <QuestCheckIn sprintLabel={sprintLabel} onSubmit={checkIn => { update(s => submitCheckIn(s, sprintKey, checkIn, promazo, now())); setCheckInOpen(false); }} />}
+            {!locked && setupGaps.length > 0 && <p role="status" className="rounded-[2px] border border-dashed border-border bg-card p-3 text-sm" data-testid="quest-setup-gaps">
+              Your plan stays open, but some destinations are empty: {setupGaps.join(", ")}. Add them back on the matching zoom level.
+            </p>}
+            {!locked && (due || redoing) && checkInOpen && <QuestCheckIn sprintLabel={sprintLabel}
+              onCancel={redoing ? () => { setRedoing(false); setCheckInOpen(false); } : undefined}
+              onSubmit={checkIn => { update(s => submitCheckIn(s, sprintKey, checkIn, promazo, now(), localDay())); setCheckInOpen(false); setRedoing(false); }} />}
             {!locked && plan?.status === "draft" && draftSection}
 
             <section className="rounded-[2px] border border-border bg-card p-4 sm:p-6" aria-labelledby="quest-map-heading">
@@ -121,7 +130,7 @@ export default function QuestLogPage() {
               {!locked && (horizon === "sprint" || horizon === "week") && plan?.status !== "approved" && <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">Your School and Personal sprint stops appear here once you approve this sprint's plan.</p>}
             </section>
 
-            {!locked && <QuestTracks state={state} update={update} horizon={horizon} items={items} />}
+            {!locked && <QuestTracks state={state} update={update} horizon={horizon} items={items} sprintKey={sprintKey} />}
 
             {!locked && plan?.status === "approved" && draftSection}
 

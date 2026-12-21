@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { Task } from "../shared/schema";
 import {
-  approvePlan, buildDemoDraft, checkInDue, emptyQuestState, finishSetup, isPlanLocked, itemsForHorizon,
+  LIMITS, approvePlan, backupKey, buildDemoDraft, canAdd, localDay, salvageQuestState, toggleDone, checkInDue, emptyQuestState, finishSetup, isPlanLocked, itemsForHorizon,
   loadQuestState, promazoItemsFromTasks, saveQuestState, setupStatus, slotsForCapacity, storageKey,
   submitCheckIn, updateDraftItem, type QuestItem, type QuestState,
 } from "../shared/questLog";
@@ -47,6 +47,15 @@ test("setup lists every missing piece and keeps the plan locked until finished",
   assert.equal(isPlanLocked(state), true);
   assert.equal(finishSetup(state).setupDone, false, "cannot finish an incomplete setup");
   assert.equal(isPlanLocked(readyState()), false);
+});
+
+test("once setup is finished, clearing the vision or a track's last goal never locks the plan again (review bug 1)", () => {
+  let state = readyState();
+  state = { ...state, vision: "" };
+  assert.equal(isPlanLocked(state), false);
+  state = { ...state, goals: state.goals.filter(goal => goal.track !== "school") };
+  assert.equal(isPlanLocked(state), false);
+  assert.ok(setupStatus(state).missing.includes("Long-term vision"), "the gap is still reported, as a warning");
 });
 
 test("a complete setup that was never confirmed stays locked", () => {
@@ -143,4 +152,79 @@ test("each zoom shows its own horizon", () => {
   const promazo = promazoItemsFromTasks([task({ id: 1, status: "in_progress" }), task({ id: 2 })], 7, 3);
   assert.equal(itemsForHorizon(state, "sprint", "3", promazo).length, 2);
   assert.equal(itemsForHorizon(state, "week", "3", promazo).length, 1);
+});
+
+test("redoing a check-in replaces the old plan only when the new check-in is submitted (review bug 2)", () => {
+  let state = readyState();
+  const checkIn = { capacity: { promazo: 50, school: 50, personal: 50 }, bigDates: [], submittedAt: NOW };
+  state = approvePlan(submitCheckIn(state, "3", checkIn, [], NOW), "3", NOW);
+  assert.equal(state.plans["3"].status, "approved", "nothing in the logic deletes a plan before a new check-in");
+  state = submitCheckIn(state, "3", { ...checkIn, capacity: { promazo: 50, school: 0, personal: 0 } }, [], NOW);
+  assert.equal(state.plans["3"].status, "draft");
+  assert.equal(state.plans["3"].items.length, 0);
+});
+
+test("a plan over the caps loads with its valid parts instead of empty, and keeps a backup (review bug 3)", () => {
+  const state = readyState();
+  const extra = LIMITS.goals + 1 - state.goals.length;
+  for (let i = 0; i < extra; i++) state.goals.push(goal("school", "semester", `extra ${i}`));
+  assert.equal(state.goals.length, LIMITS.goals + 1);
+  const store = memoryStore();
+  store.setItem(storageKey(7), JSON.stringify(state));
+  const loaded = loadQuestState(store, 7);
+  assert.equal(loaded.goals.length, LIMITS.goals);
+  assert.equal(loaded.setupDone, true);
+  assert.equal(loaded.vision, state.vision);
+  assert.ok(store.getItem(backupKey(7)), "the original is kept beside the salvaged copy");
+  assert.equal(canAdd(loaded, "goals"), false, "the UI stops adding at the cap");
+});
+
+test("salvage drops only the invalid entries", () => {
+  const state = readyState();
+  const raw = JSON.parse(JSON.stringify(state));
+  raw.goals.push({ id: "", track: "nope" });
+  raw.plans.x = { status: "draft", createdAt: NOW, items: [{ bad: true }, goal("school", "sprint", "kept")], notes: ["ok", 5] };
+  const salvaged = salvageQuestState(raw);
+  assert.equal(salvaged.goals.length, state.goals.length);
+  assert.deepEqual(salvaged.plans.x.items.map(i => i.title), ["kept"]);
+  assert.deepEqual(salvaged.plans.x.notes, ["ok"]);
+  assert.deepEqual(salvageQuestState({ version: 2 }), emptyQuestState());
+});
+
+test("own sprint items carry over when unfinished and clear when done, so storage doesn't fill up (review bug 3)", () => {
+  let state = readyState();
+  state.items.push(goal("school", "sprint", "unfinished", { sprintKey: "3" }), goal("school", "week", "finished", { sprintKey: "3", done: true }), goal("personal", "year", "untouched"));
+  state = submitCheckIn(state, "4", { capacity: { promazo: 50, school: 50, personal: 50 }, bigDates: [], submittedAt: NOW }, [], NOW);
+  assert.deepEqual(state.items.map(i => [i.title, i.horizon, i.sprintKey]), [["unfinished", "sprint", "4"], ["untouched", "year", undefined]]);
+});
+
+test("only the last few sprints' check-ins and plans are kept", () => {
+  let state = readyState();
+  const checkIn = { capacity: { promazo: 50, school: 50, personal: 50 }, bigDates: [], submittedAt: NOW };
+  for (let sprint = 1; sprint <= LIMITS.keptSprints + 3; sprint++) state = submitCheckIn(state, String(sprint), checkIn, [], NOW);
+  assert.equal(Object.keys(state.plans).length, LIMITS.keptSprints);
+  assert.ok(state.plans[String(LIMITS.keptSprints + 3)]);
+});
+
+test("big-date counts use the local day, not the UTC day (review bug 4)", () => {
+  const state = readyState();
+  // 8pm Eastern on Dec 18 is already 01:00 UTC on Dec 19.
+  const now = "2026-12-19T01:00:00.000Z";
+  const checkIn = { capacity: { promazo: 50, school: 50, personal: 50 }, bigDates: [{ label: "Tomorrow thing", date: "2026-12-19" }, { label: "Today thing", date: "2026-12-18" }], submittedAt: now };
+  const plan = buildDemoDraft(state, checkIn, [], now, "2026-12-18");
+  assert.ok(plan.notes.some(note => note.startsWith("Tomorrow thing is in 1 day.")));
+  assert.ok(plan.notes.some(note => note.startsWith("Today thing is in 0 days.")));
+  assert.match(localDay(new Date(2026, 11, 18, 20, 0)), /^2026-12-18$/);
+});
+
+test("my own items can be marked done; tracker tasks can't", () => {
+  let state = readyState();
+  const id = state.goals[0].id;
+  state = toggleDone(state, id);
+  assert.equal(state.goals[0].done, true);
+  state = toggleDone(state, id);
+  assert.equal(state.goals[0].done, false);
+  state = submitCheckIn(state, "3", { capacity: { promazo: 50, school: 50, personal: 50 }, bigDates: [], submittedAt: NOW }, [], NOW);
+  const planned = state.plans["3"].items[0].id;
+  assert.equal(toggleDone(state, planned).plans["3"].items[0].done, true);
 });

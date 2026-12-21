@@ -173,7 +173,8 @@ export function QuestMap({ items, horizon, vision, mascot, locked }: {
         </text>
       </svg>
 
-      <div className="pointer-events-none absolute" style={{ left: "50%", bottom: `${((H - (START.y - 18)) / viewH) * 100}%`, transform: "translateX(-50%)" }}>
+      {/* Beside START, below the junction, so the mascot never covers a stop label. Hidden on phones, where the map is too small for it. */}
+      <div className="pointer-events-none absolute hidden sm:block" style={{ left: `${((START.x - 40) / W) * 100}%`, bottom: `${((H - (START.y + 16)) / viewH) * 100}%`, transform: "translateX(-100%)" }}>
         <QuestSprite size={48} mascot={mascot} />
       </div>
 

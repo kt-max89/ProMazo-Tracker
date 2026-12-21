@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { Check, Lock, Plus, X } from "lucide-react";
+import { Check, Lock, Pencil, Plus, X } from "lucide-react";
 import {
-  HORIZON_LABELS, TAG_LABELS, TAGS, TRACK_LABELS, TRACKS, finishSetup, newItemId, setupStatus,
+  HORIZON_LABELS, LIMITS, TAG_LABELS, TAGS, TRACK_LABELS, TRACKS, canAdd, finishSetup, newItemId, setupStatus, toggleDone,
   type BigDate, type Capacity, type CheckIn, type HorizonId, type QuestItem, type QuestState, type SprintPlan, type TagId, type TrackId,
 } from "@shared/questLog";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { trackColor } from "@/lib/quest-log";
 
 type Update = (change: (current: QuestState) => QuestState) => void;
@@ -50,8 +53,8 @@ export function Segmented<T extends string>({ value, options, onChange, label, t
 }
 
 function TrackHeading({ track, count, right }: { track: TrackId; count?: number; right?: React.ReactNode }) {
-  return <div className="flex items-center justify-between gap-2 border-b border-border pb-2">
-    <h3 className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.08em]">
+  return <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-border pb-2">
+    <h3 className="flex shrink-0 items-center gap-2 whitespace-nowrap font-mono text-[11px] font-bold uppercase tracking-[0.08em]">
       <span className="inline-block h-2.5 w-2.5" style={{ background: trackColor(track) }} aria-hidden="true" />
       {TRACK_LABELS[track]}{count != null && <span className="text-muted-foreground">· {count}</span>}
     </h3>
@@ -59,8 +62,8 @@ function TrackHeading({ track, count, right }: { track: TrackId; count?: number;
   </div>;
 }
 
-function AddItemForm({ track, onAdd, recruitingOn, testId }: {
-  track: TrackId; onAdd: (title: string, tag: TagId, extra: { sideQuest: boolean; recruiting: boolean }) => void; recruitingOn: boolean; testId: string;
+function AddItemForm({ track, onAdd, recruitingOn, testId, full }: {
+  track: TrackId; onAdd: (title: string, tag: TagId, extra: { sideQuest: boolean; recruiting: boolean }) => void; recruitingOn: boolean; testId: string; full?: string;
 }) {
   const [title, setTitle] = useState("");
   const [tag, setTag] = useState<TagId>("main");
@@ -70,8 +73,9 @@ function AddItemForm({ track, onAdd, recruitingOn, testId }: {
     e.preventDefault();
     if (!title.trim()) return;
     onAdd(title.trim().slice(0, 140), tag, { sideQuest, recruiting: track === "personal" && recruitingOn && recruiting });
-    setTitle(""); setSideQuest(false); setRecruiting(false);
+    setTitle(""); setTag("main"); setSideQuest(false); setRecruiting(false);
   }
+  if (full) return <p className="mt-3 rounded-[2px] border border-dashed border-border p-2 font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground" data-testid={testId}>{full}</p>;
   return <form onSubmit={submit} className="mt-3 space-y-2" data-testid={testId}>
     <div className="flex gap-2">
       <Input value={title} onChange={e => setTitle(e.target.value)} placeholder={`Add to ${TRACK_LABELS[track]}`} className="h-8 text-sm" aria-label={`New ${TRACK_LABELS[track]} item`} maxLength={140} />
@@ -89,27 +93,57 @@ function AddItemForm({ track, onAdd, recruitingOn, testId }: {
   </form>;
 }
 
-function ItemRow({ item, onTag, onRemove }: { item: QuestItem; onTag?: (tag: TagId) => void; onRemove?: () => void }) {
-  return <li className="border-b border-border/70 py-2 last:border-b-0" data-testid="quest-item">
+type ItemEdit = { title: string; tag: TagId };
+
+/**
+ * One goal or item as a card. Read-only rows show the tag as text. Editable rows show a pencil:
+ * the title and tag become editable only while editing, so an added item reads as added.
+ */
+function ItemRow({ item, onEdit, onRemove, onToggleDone }: {
+  item: QuestItem; onEdit?: (change: ItemEdit) => void; onRemove?: () => void; onToggleDone?: () => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [title, setTitle] = useState(item.title);
+  const [tag, setTag] = useState<TagId>(item.tag);
+  const meta = [
+    TAG_LABELS[item.tag],
+    item.fromTracker ? `Task #${item.taskId} · from tracker` : null,
+    item.sideQuest ? "Side quest" : null,
+    item.recruiting ? "Recruiting" : null,
+  ].filter(Boolean).join(" · ");
+  const startEdit = () => { setTitle(item.title); setTag(item.tag); setEditing(true); };
+  const save = (e: React.FormEvent) => { e.preventDefault(); if (!title.trim()) return; onEdit?.({ title: title.trim().slice(0, 140), tag }); setEditing(false); };
+
+  if (editing && onEdit) {
+    return <li className="mt-2 rounded-[2px] border border-brand bg-card p-2" data-testid="quest-item-editing">
+      <form onSubmit={save} className="space-y-2">
+        <Input value={title} onChange={e => setTitle(e.target.value)} className="h-8 text-sm" aria-label="Item title" maxLength={140} autoFocus />
+        <div className="flex flex-wrap items-center gap-2">
+          <TagSelect value={tag} onChange={setTag} label={`Tag for ${item.title}`} />
+          <Button type="submit" size="sm" disabled={!title.trim()}><Check className="h-3.5 w-3.5" />Save</Button>
+          <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>
+        </div>
+      </form>
+    </li>;
+  }
+
+  return <li className="mt-2 flex items-start justify-between gap-2 rounded-[2px] border border-border bg-card px-2.5 py-2" data-testid="quest-item">
     <div className="flex min-w-0 items-start gap-2">
-      <span className="mt-1"><TagGlyph tag={item.tag} track={item.track} done={item.done} /></span>
+      {onToggleDone
+        ? <Checkbox className="mt-0.5" checked={!!item.done} onCheckedChange={() => onToggleDone()} aria-label={`Mark ${item.title} ${item.done ? "not done" : "done"}`} />
+        : <span className="mt-1"><TagGlyph tag={item.tag} track={item.track} done={item.done} /></span>}
       <div className="min-w-0">
         {item.taskId != null
           ? <Link href={`/tasks/${item.taskId}`} className={`break-words text-sm font-medium hover:text-brand ${item.done ? "text-muted-foreground line-through" : ""}`}>{item.title}</Link>
-          : <span className="break-words text-sm">{item.title}</span>}
-        <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">
-          {[
-            onTag ? null : TAG_LABELS[item.tag],
-            item.fromTracker ? `Task #${item.taskId} · from tracker` : null,
-            item.sideQuest ? "Side quest" : null,
-            item.recruiting ? "Recruiting" : null,
-          ].filter(Boolean).join(" · ")}
+          : <span className={`break-words text-sm ${item.done ? "text-muted-foreground line-through" : ""}`}>{item.title}</span>}
+        <p className="mt-0.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">
+          {onToggleDone && <TagGlyph tag={item.tag} track={item.track} />}{meta}
         </p>
       </div>
     </div>
-    {(onTag || onRemove) && <div className="mt-1.5 flex items-center gap-1 pl-5">
-      {onTag && <TagSelect value={item.tag} onChange={onTag} label={`Tag for ${item.title}`} />}
-      {onRemove && <Button type="button" size="icon" variant="ghost" className="h-8 w-8" onClick={onRemove} aria-label={`Remove ${item.title}`}><X className="h-3.5 w-3.5" /></Button>}
+    {(onEdit || onRemove) && <div className="flex shrink-0 items-center">
+      {onEdit && <Button type="button" size="icon" variant="ghost" className="h-7 w-7" onClick={startEdit} aria-label={`Edit ${item.title}`} data-testid="quest-item-edit"><Pencil className="h-3.5 w-3.5" /></Button>}
+      {onRemove && <Button type="button" size="icon" variant="ghost" className="h-7 w-7" onClick={onRemove} aria-label={`Remove ${item.title}`}><X className="h-3.5 w-3.5" /></Button>}
     </div>}
   </li>;
 }
@@ -124,7 +158,7 @@ export function QuestSetup({ state, update }: { state: QuestState; update: Updat
 
   const addGoal = (track: TrackId, title: string, tag: TagId, extra: { sideQuest: boolean; recruiting: boolean }) =>
     update(s => ({ ...s, goals: [...s.goals, { id: newItemId("goal"), track, horizon: horizon as "year" | "semester", title, tag, ...extra }] }));
-  const changeGoal = (id: string, tag: TagId) => update(s => ({ ...s, goals: s.goals.map(goal => goal.id === id ? { ...goal, tag } : goal) }));
+  const changeGoal = (id: string, change: ItemEdit) => update(s => ({ ...s, goals: s.goals.map(goal => goal.id === id ? { ...goal, ...change } : goal) }));
   const removeGoal = (id: string) => update(s => ({ ...s, goals: s.goals.filter(goal => goal.id !== id) }));
 
   return <section className="rounded-[2px] border border-border border-l-[3px] border-l-brand bg-card p-4 sm:p-6" data-testid="quest-setup" aria-labelledby="quest-setup-heading">
@@ -157,8 +191,9 @@ export function QuestSetup({ state, update }: { state: QuestState; update: Updat
             <Switch checked={state.recruiting} onCheckedChange={on => update(s => ({ ...s, recruiting: on }))} aria-label="Recruiting add-on" />Recruiting
           </label> : undefined} />
           {goals.length === 0 ? <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">Add at least one {HORIZON_LABELS[horizon].toLowerCase()} goal</p>
-            : <ul className="mt-1">{goals.map(goal => <ItemRow key={goal.id} item={goal} onTag={tag => changeGoal(goal.id, tag)} onRemove={() => removeGoal(goal.id)} />)}</ul>}
-          <AddItemForm track={track} recruitingOn={state.recruiting} onAdd={(title, tag, extra) => addGoal(track, title, tag, extra)} testId={`quest-setup-add-${track}`} />
+            : <ul className="mt-1">{goals.map(goal => <ItemRow key={goal.id} item={goal} onEdit={change => changeGoal(goal.id, change)} onRemove={() => removeGoal(goal.id)} />)}</ul>}
+          <AddItemForm track={track} recruitingOn={state.recruiting} onAdd={(title, tag, extra) => addGoal(track, title, tag, extra)} testId={`quest-setup-add-${track}`}
+            full={canAdd(state, "goals") ? undefined : `Goal limit reached (${LIMITS.goals}). Remove one to add another.`} />
         </div>;
       })}
     </div>}
@@ -181,7 +216,7 @@ export function QuestSetup({ state, update }: { state: QuestState; update: Updat
 // ---------------- check-in ----------------
 const CAPACITY_STEPS = [0, 25, 50, 75, 100].map(value => ({ value: String(value), label: `${value}%` }));
 
-export function QuestCheckIn({ sprintLabel, onSubmit }: { sprintLabel: string; onSubmit: (checkIn: CheckIn) => void }) {
+export function QuestCheckIn({ sprintLabel, onSubmit, onCancel }: { sprintLabel: string; onSubmit: (checkIn: CheckIn) => void; onCancel?: () => void }) {
   const [capacity, setCapacity] = useState<Capacity>({ promazo: 50, school: 50, personal: 50 });
   const [dates, setDates] = useState<BigDate[]>([]);
   const [label, setLabel] = useState("");
@@ -223,16 +258,17 @@ export function QuestCheckIn({ sprintLabel, onSubmit }: { sprintLabel: string; o
       </fieldset>
     </div>
     <div className="mt-5 flex flex-wrap items-center justify-end gap-3 border-t border-border pt-4">
-      <span className="text-xs text-muted-foreground">Next you'll review a draft. Nothing is saved as your plan until you approve it.</span>
+      <span className="text-xs text-muted-foreground">{onCancel ? "Your current plan stays until you submit this check-in." : "Next you'll review a draft. Nothing is saved as your plan until you approve it."}</span>
+      {onCancel && <Button type="button" size="sm" variant="ghost" onClick={onCancel} data-testid="quest-cancel-check-in">Cancel</Button>}
       <Button type="button" size="sm" data-testid="quest-draft-plan" onClick={() => onSubmit({ capacity, bigDates: dates, submittedAt: new Date().toISOString() })}>Draft my plan</Button>
     </div>
   </section>;
 }
 
 // ---------------- draft review ----------------
-export function QuestDraft({ plan, promazo, sprintLabel, onTag, onRemove, onApprove, onRedo }: {
+export function QuestDraft({ plan, promazo, sprintLabel, onEdit, onRemove, onApprove, onRedo, onToggleDone }: {
   plan: SprintPlan; promazo: readonly QuestItem[]; sprintLabel: string;
-  onTag: (id: string, tag: TagId) => void; onRemove: (id: string) => void; onApprove: () => void; onRedo: () => void;
+  onEdit: (id: string, change: ItemEdit) => void; onRemove: (id: string) => void; onApprove: () => void; onRedo: () => void; onToggleDone: (id: string) => void;
 }) {
   const approved = plan.status === "approved";
   return <section className="rounded-[2px] border border-border bg-card p-4 sm:p-6" data-testid="quest-draft" aria-labelledby="quest-draft-heading">
@@ -258,8 +294,9 @@ export function QuestDraft({ plan, promazo, sprintLabel, onTag, onRemove, onAppr
           <TrackHeading track={track} count={list.length} />
           {list.length === 0 ? <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">{track === "promazo" ? "No tracker tasks this sprint" : "Nothing planned"}</p>
             : <ul className="mt-1">{list.map(item => <ItemRow key={item.id} item={item}
-              onTag={approved || track === "promazo" ? undefined : tag => onTag(item.id, tag)}
-              onRemove={approved || track === "promazo" ? undefined : () => onRemove(item.id)} />)}</ul>}
+              onEdit={approved || track === "promazo" ? undefined : change => onEdit(item.id, change)}
+              onRemove={approved || track === "promazo" ? undefined : () => onRemove(item.id)}
+              onToggleDone={approved && track !== "promazo" ? () => onToggleDone(item.id) : undefined} />)}</ul>}
           {track === "promazo" && <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">Read only · edit tasks in the tracker</p>}
         </div>;
       })}
@@ -268,7 +305,21 @@ export function QuestDraft({ plan, promazo, sprintLabel, onTag, onRemove, onAppr
     <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
       <span className="text-xs text-muted-foreground">{approved ? "Saved on this device only. Nothing was sent to the tracker." : "Approving saves this plan on this device. Nothing is sent to the tracker."}</span>
       <div className="flex gap-2">
-        <Button type="button" size="sm" variant="outline" onClick={onRedo} data-testid="quest-redo-check-in">Redo check-in</Button>
+        {approved
+          ? <AlertDialog>
+            <AlertDialogTrigger asChild><Button type="button" size="sm" variant="outline" data-testid="quest-redo-check-in">Redo check-in</Button></AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Redo this sprint's check-in?</AlertDialogTitle>
+                <AlertDialogDescription>Your approved plan stays until you submit the new check-in. Submitting it replaces the plan with a new draft to review.</AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Keep my plan</AlertDialogCancel>
+                <AlertDialogAction onClick={onRedo} data-testid="quest-redo-confirm">Redo check-in</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+          : <Button type="button" size="sm" variant="outline" onClick={onRedo} data-testid="quest-redo-check-in">Redo check-in</Button>}
         {!approved && <Button type="button" size="sm" onClick={onApprove} data-testid="quest-approve"><Check className="h-3.5 w-3.5" />Approve plan</Button>}
       </div>
     </div>
@@ -276,7 +327,7 @@ export function QuestDraft({ plan, promazo, sprintLabel, onTag, onRemove, onAppr
 }
 
 // ---------------- tracks for the selected horizon ----------------
-export function QuestTracks({ state, update, horizon, items }: { state: QuestState; update: Update; horizon: HorizonId; items: readonly QuestItem[] }) {
+export function QuestTracks({ state, update, horizon, items, sprintKey }: { state: QuestState; update: Update; horizon: HorizonId; items: readonly QuestItem[]; sprintKey: string }) {
   if (horizon === "vision") {
     return <section className="rounded-[2px] border border-border bg-card p-4 sm:p-6" data-testid="quest-tracks">
       <Eyebrow>Long-term vision</Eyebrow>
@@ -288,23 +339,25 @@ export function QuestTracks({ state, update, horizon, items }: { state: QuestSta
   const own = (item: QuestItem) => !item.fromTracker && (isGoal ? state.goals : state.items).some(x => x.id === item.id);
   const listKey = isGoal ? "goals" : "items";
   const add = (track: TrackId, title: string, tag: TagId, extra: { sideQuest: boolean; recruiting: boolean }) =>
-    update(s => ({ ...s, [listKey]: [...s[listKey], { id: newItemId(listKey === "goals" ? "goal" : "item"), track, horizon: horizon as QuestItem["horizon"], title, tag, ...extra }] }));
-  const setTag = (id: string, tag: TagId) => update(s => ({ ...s, [listKey]: s[listKey].map(x => x.id === id ? { ...x, tag } : x) }));
+    update(s => ({ ...s, [listKey]: [...s[listKey], { id: newItemId(listKey === "goals" ? "goal" : "item"), track, horizon: horizon as QuestItem["horizon"], title, tag, ...extra, ...(isGoal ? {} : { sprintKey }) }] }));
+  const edit = (id: string, change: ItemEdit) => update(s => ({ ...s, [listKey]: s[listKey].map(x => x.id === id ? { ...x, ...change } : x) }));
+  const planned = (item: QuestItem) => !item.fromTracker && !own(item);
+  const full = canAdd(state, listKey) ? undefined : `Limit reached (${LIMITS[listKey]}). Remove or finish one to add another.`;
   const remove = (id: string) => update(s => ({ ...s, [listKey]: s[listKey].filter(x => x.id !== id) }));
 
   return <section className="grid gap-4 md:grid-cols-3" data-testid="quest-tracks" aria-label={`${HORIZON_LABELS[horizon]} by track`}>
     {TRACKS.map(track => {
       const list = items.filter(item => item.track === track);
-      const canAdd = isGoal || track !== "promazo";
+      const allowAdd = isGoal || track !== "promazo";
       return <div key={track} className="rounded-[2px] border border-border bg-card p-4" data-testid={`quest-track-${track}`}>
-        <TrackHeading track={track} count={list.length} right={track === "personal" ? <label className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">
+        <TrackHeading track={track} count={list.length} right={track === "personal" ? <label className="flex shrink-0 items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">
           <Switch checked={state.recruiting} onCheckedChange={on => update(s => ({ ...s, recruiting: on }))} aria-label="Recruiting add-on" />Recruiting
         </label> : track === "promazo" && !isGoal ? <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">From tracker</span> : undefined} />
         {list.length === 0 ? <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">Nothing here yet</p>
           : <ul className="mt-1">{list.map(item => own(item)
-            ? <ItemRow key={item.id} item={item} onTag={tag => setTag(item.id, tag)} onRemove={() => remove(item.id)} />
-            : <ItemRow key={item.id} item={item} />)}</ul>}
-        {canAdd && <AddItemForm track={track} recruitingOn={state.recruiting} onAdd={(title, tag, extra) => add(track, title, tag, extra)} testId={`quest-add-${track}`} />}
+            ? <ItemRow key={item.id} item={item} onEdit={change => edit(item.id, change)} onRemove={() => remove(item.id)} onToggleDone={() => update(s => toggleDone(s, item.id))} />
+            : <ItemRow key={item.id} item={item} onToggleDone={planned(item) ? () => update(s => toggleDone(s, item.id)) : undefined} />)}</ul>}
+        {allowAdd && <AddItemForm track={track} recruitingOn={state.recruiting} onAdd={(title, tag, extra) => add(track, title, tag, extra)} testId={`quest-add-${track}`} full={full} />}
       </div>;
     })}
   </section>;
