@@ -7,13 +7,15 @@ import { mascotFor } from "@shared/mascots";
 import { teamIdsFor } from "@shared/teamMembership";
 import {
   HORIZONS, HORIZON_LABELS, TAG_LABELS, TRACK_LABELS, TRACKS, approvePlan, checkInDue, emptyQuestState, isPlanLocked,
-  itemsForHorizon, localDay, promazoItemsFromTasks, setupStatus, submitCheckIn, toggleDone, updateDraftItem, type HorizonId,
+  SKINS, SKIN_LABELS, buildRoad, itemsForHorizon, localDay, promazoItemsFromTasks, setupStatus, skinOf, submitCheckIn, toggleDone, updateDraftItem,
+  type HorizonId, type SkinId,
 } from "@shared/questLog";
 import { AppSidebar } from "@/components/app-sidebar";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/components/theme-provider";
 import { LivePresence } from "@/lib/live";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
@@ -53,6 +55,9 @@ export default function QuestLogPage() {
   const due = checkInDue(state, sprintKey);
   const setupGaps = locked ? [] : setupStatus(state).missing;
   const items = itemsForHorizon(state, horizon, sprintKey, promazo);
+  // The vision zoom shows the year's goals as the last stretch of road before the vision itself.
+  const road = buildRoad(locked ? [] : horizon === "vision" ? itemsForHorizon(state, "year", sprintKey, promazo) : items, horizon, sprintLabel);
+  const skin = skinOf(state);
   const now = () => new Date().toISOString();
 
   const draftSection = plan && <QuestDraft plan={plan} promazo={promazo} sprintLabel={sprintLabel}
@@ -122,10 +127,16 @@ export default function QuestLogPage() {
               </div>
               <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
                 {TRACKS.map(track => <span key={track} className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5" style={{ background: trackColor(track) }} aria-hidden="true" />{TRACK_LABELS[track]}</span>)}
-                <span className="sm:ml-auto">◆ {TAG_LABELS.main} · ○ {TAG_LABELS.want} · △ {TAG_LABELS.others} · ┄ Side quest</span>
+                <span>◆ {TAG_LABELS.main} · ■ {TAG_LABELS.want} · △ {TAG_LABELS.others} · ┄ Side quest</span>
+                <label className="flex items-center gap-2 sm:ml-auto">Map style
+                  <Select value={skin} onValueChange={value => update(s => ({ ...s, skin: value as SkinId }))}>
+                    <SelectTrigger className="h-8 w-[150px] font-mono text-[11px] uppercase tracking-[0.04em]" aria-label="Map style" data-testid="quest-skin"><SelectValue /></SelectTrigger>
+                    <SelectContent>{SKINS.map(id => <SelectItem key={id} value={id}>{SKIN_LABELS[id]}</SelectItem>)}</SelectContent>
+                  </Select>
+                </label>
               </div>
               <div className="mt-4 border border-border">
-                <QuestMap items={locked ? [] : items} horizon={horizon} vision={state.vision} mascot={mascot} locked={locked} />
+                <QuestMap road={road} horizon={horizon} skin={skin} vision={state.vision} mascot={mascot} locked={locked} />
               </div>
               {!locked && (horizon === "sprint" || horizon === "week") && plan?.status !== "approved" && <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">Your School and Personal sprint stops appear here once you approve this sprint's plan.</p>}
             </section>

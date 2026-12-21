@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { Check, Lock, Pencil, Plus, X } from "lucide-react";
 import {
-  HORIZON_LABELS, LIMITS, TAG_LABELS, TAGS, TRACK_LABELS, TRACKS, canAdd, finishSetup, newItemId, setupStatus, toggleDone,
+  HORIZON_LABELS, LIMITS, SKINS, SKIN_LABELS, TAG_LABELS, TAGS, TRACK_LABELS, TRACKS, canAdd, finishSetup, newItemId, setupStatus, skinOf, toggleDone,
   type BigDate, type Capacity, type CheckIn, type HorizonId, type QuestItem, type QuestState, type SprintPlan, type TagId, type TrackId,
 } from "@shared/questLog";
 import { Button } from "@/components/ui/button";
@@ -31,7 +31,7 @@ function TagGlyph({ tag, track, done }: { tag: TagId; track: TrackId; done?: boo
   const fill = done ? c : "transparent";
   return <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" className="shrink-0">
     {tag === "main" ? <rect x="2.5" y="2.5" width="7" height="7" transform="rotate(45 6 6)" fill={fill} stroke={c} strokeWidth="1.8" />
-      : tag === "want" ? <circle cx="6" cy="6" r="4.2" fill={fill} stroke={c} strokeWidth="1.8" />
+      : tag === "want" ? <rect x="2" y="2" width="8" height="8" fill={fill} stroke={c} strokeWidth="1.8" />
         : <path d="M6 1.5 L10.5 10 L1.5 10Z" fill={fill} stroke={c} strokeWidth="1.8" />}
   </svg>;
 }
@@ -179,10 +179,13 @@ export function QuestSetup({ state, update }: { state: QuestState; update: Updat
     </div>
 
     {step === 0 ? <div className="mt-5 max-w-2xl">
-      <label htmlFor="quest-vision" className="block font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Long-term vision: where are all three trails heading?</label>
+      <label htmlFor="quest-vision" className="block font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Long-term vision: where is your road heading?</label>
       <Textarea id="quest-vision" className="mt-2 min-h-[96px]" maxLength={600} value={state.vision}
         onChange={e => { const vision = e.target.value; update(s => ({ ...s, vision })); }}
         placeholder="e.g. Graduate with a consulting offer, a strong GPA and energy left for the people I care about." />
+      <p className="mt-5 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Map style (you can change it any time)</p>
+      <div className="mt-2"><Segmented label="Map style" testId="quest-setup-skin" value={skinOf(state)}
+        options={SKINS.map(value => ({ value, label: SKIN_LABELS[value] }))} onChange={value => update(s => ({ ...s, skin: value }))} /></div>
     </div> : <div className="mt-5 grid gap-4 md:grid-cols-3">
       {TRACKS.map(track => {
         const goals = state.goals.filter(goal => goal.track === track && goal.horizon === horizon);
