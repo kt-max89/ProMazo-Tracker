@@ -46,7 +46,7 @@ button{font:inherit;color:inherit}
 .mark{font-family:var(--display);font-weight:700;font-size:24px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;text-decoration:none}
 .mark i{width:26px;height:26px;border-radius:2px;background:var(--go);display:grid;place-items:center}
 .mark i svg{width:16px;height:16px}
-nav.scroll{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;justify-content:center}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;justify-content:safe center}
 nav.scroll a{flex:none;text-decoration:none;font-size:14px;font-weight:600;color:var(--soft);padding:8px 12px;border-radius:2px}
 nav.scroll a:hover{color:var(--ink);background:var(--card)}
 @media(max-width:760px){nav.scroll{display:none}}
@@ -54,6 +54,7 @@ nav.scroll a:hover{color:var(--ink);background:var(--card)}
 .tog span{width:36px;height:36px;border-radius:2px;display:grid;place-items:center;color:var(--soft);transition:background .25s,color .25s}
 .tog svg{width:18px;height:18px}
 :root:not([data-theme=dark]) .tog .s,:root[data-theme=dark] .tog .m{background:var(--go);color:var(--goText)}
+@media (prefers-color-scheme:dark){:root:not([data-theme]) .tog .s{background:none;color:var(--soft)}:root:not([data-theme]) .tog .m{background:var(--go);color:var(--goText)}}
 
 /* hero */
 .hero{background:var(--go);color:var(--goText);padding-bottom:clamp(32px,4vw,48px)}
