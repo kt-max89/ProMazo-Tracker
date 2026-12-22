@@ -4,7 +4,10 @@
  * Safe to run again after pulling new code.
  */
 import { spawnSync } from "node:child_process";
-import { DEMO_ADMIN_EMAIL, DEMO_FELLOW_EMAIL, DEMO_PASSWORD, localEnv } from "./config";
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { DEMO_ADMIN_EMAIL, DEMO_FELLOW_EMAIL, DEMO_PASSWORD, LOCAL_DB_DIR, localEnv } from "./config";
 
 // The same schema steps scripts/post-merge.sh runs on Replit, in the same order.
 const SCHEMA_SCRIPTS = [
@@ -14,6 +17,26 @@ const SCHEMA_SCRIPTS = [
   "scripts/apply-live-schema.ts",
   "scripts/apply-reflection-schema.ts",
 ];
+
+// Files that define the tables. When any of them changes (say, after pulling new
+// code), `npm run local` and `npm run demo` bring the database up to date first.
+const SCHEMA_FILES = ["drizzle.config.ts", "server/schema.ts", ...SCHEMA_SCRIPTS];
+const SCHEMA_STAMP = path.join(LOCAL_DB_DIR, "promazo-schema.sha256");
+
+function schemaFingerprint(): string {
+  const hash = createHash("sha256");
+  for (const file of SCHEMA_FILES) hash.update(file).update(fs.readFileSync(file));
+  return hash.digest("hex");
+}
+
+/** True if the local database was last prepared with the current schema files. */
+export function localSchemaIsCurrent(): boolean {
+  try {
+    return fs.readFileSync(SCHEMA_STAMP, "utf8").trim() === schemaFingerprint();
+  } catch {
+    return false;
+  }
+}
 
 function run(label: string, command: "npx" | "node", args: string[]): void {
   console.log(`[local] ${label}`);
@@ -45,11 +68,12 @@ export async function prepareLocalDatabase(): Promise<void> {
   } finally {
     await pool.end();
   }
+  fs.writeFileSync(SCHEMA_STAMP, `${schemaFingerprint()}\n`);
 }
 
-export function printLogins(url: string): void {
+export function printLogins(url: string, heading = "ProMazo tracker (local) is ready."): void {
   console.log(`
-  ProMazo tracker (local) is ready.
+  ${heading}
     Open:      ${url}
     Admin:     ${DEMO_ADMIN_EMAIL}  /  ${DEMO_PASSWORD}
     Fellow:    ${DEMO_FELLOW_EMAIL}  /  ${DEMO_PASSWORD}

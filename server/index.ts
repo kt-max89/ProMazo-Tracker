@@ -108,7 +108,9 @@ app.use((req, res, next) => {
     {
       port,
       host: "0.0.0.0",
-      reusePort: true,
+      // reusePort is Linux-only (Replit runs Linux). On macOS, Node 23+
+      // throws "listen ENOTSUP" instead of ignoring it, so leave it off there.
+      reusePort: process.platform === "linux",
     },
     () => {
       log(`serving on port ${port}`);
