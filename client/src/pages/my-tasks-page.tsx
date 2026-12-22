@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/select";
 import type { Task, Project, Milestone, Sprint, TrackerSettings, TaskStatus } from "@shared/schema";
 import { AppSidebar } from "@/components/app-sidebar";
+import { ContextMascot } from "@/components/mascots/context-mascot";
 import { SearchBar } from "@/components/search-bar";
 import { TaskCard } from "@/components/task-card";
 import { TaskDetailPanel } from "@/components/task-detail-panel";
@@ -346,6 +347,7 @@ export default function MyTasksPage() {
                           <div className={`border border-dashed rounded-[2px] p-5 text-center font-mono text-[11px] uppercase tracking-[0.05em] text-muted-foreground/70 transition-colors ${
                             isOver ? "border-brand bg-primary/10 text-brand" : "border-border/70"
                           }`}>
+                            {isMe && viewTasks.length === 0 && status.value === "not_started" && <div className="flex justify-center"><ContextMascot pose="sleep" /></div>}
                             {isMe ? "No tasks" : `No tasks for ${filterUser?.displayName ?? "this person"}`}
                           </div>
                         ) : (

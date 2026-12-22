@@ -1,7 +1,7 @@
-import { mascotFor } from "@shared/mascots";
+import { useState, useRef, useEffect } from "react";
+import { mascotFor, mascotTeamFor } from "@shared/mascots";
 import { SpriteCanvas } from "@/components/mascots/sprite-canvas";
 import { TeamJourney } from "@/components/mascots/team-journey";
-import { useState, useRef, useEffect } from "react";
 import { teamIdsFor } from "@shared/teamMembership";
 import { LivePresence } from "@/lib/live";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -49,6 +49,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+
+const POST_MASCOT_LIMIT = 5;
 
 type TeamProject = Project & { teamIds?: number[]; teamId?: number | null };
 type TeamMember = { id: number; displayName: string; teamId: number | null; teamIds?: number[] };
@@ -451,50 +453,56 @@ export default function TeamOverviewPage() {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {postsQuery.data?.map(post => (
-                    <article key={post.id} className="rounded-[2px] border border-border bg-card p-5" data-testid={`team-post-${post.id}`}>
-                      <div className="flex items-start justify-between gap-4 mb-3 pb-2.5 border-b border-border/60">
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold">{post.authorName ?? "Deleted user"}</p>
-                          <time dateTime={post.createdAt} className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">
-                            {formatDateTime(post.createdAt)}
-                          </time>
-                        </div>
-                        <div className="flex items-center gap-1 shrink-0">
-                          <button
-                            onClick={() => pinMutation.mutate(post.id)}
-                            disabled={pinMutation.isPending}
-                            className={`inline-flex items-center gap-1.5 rounded-[2px] border px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.06em] transition-colors ${
-                              post.pinned
-                                ? "border-primary/40 bg-primary/10 text-brand"
-                                : "border-border text-muted-foreground hover:bg-muted"
-                            }`}
-                            title={post.pinned ? "Unpin post" : "Pin post"}
-                            aria-label={post.pinned ? "Unpin post" : "Pin post"}
-                            data-testid={`button-pin-team-post-${post.id}`}
-                          >
-                            <Pin className={`w-3 h-3 ${post.pinned ? "fill-current" : ""}`} />
-                            {post.pinned ? "Pinned" : "Pin"}
-                          </button>
-                          {post.authorId === user?.id && (
+                  {postsQuery.data?.map((post, index) => {
+                    const author = membersQuery.data?.find(member => member.id === post.authorId);
+                    // Posts are global; label current membership, never imply a post belongs to a team.
+                    const authorTeam = index < POST_MASCOT_LIMIT ? mascotTeamFor(teamsQuery.data ?? [], author) : undefined;
+                    return (
+                      <article key={post.id} className="rounded-[2px] border border-border bg-card p-5" data-testid={`team-post-${post.id}`}>
+                        <div className="flex items-start justify-between gap-4 mb-3 pb-2.5 border-b border-border/60">
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold">{post.authorName ?? "Deleted user"}</p>
+                            {authorTeam && <div className="flex items-center gap-1.5 text-xs text-muted-foreground"><SpriteCanvas mascot={mascotFor(authorTeam)} scale={1} /><span>Member of {authorTeam.name}</span></div>}
+                            <time dateTime={post.createdAt} className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">
+                              {formatDateTime(post.createdAt)}
+                            </time>
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0">
                             <button
-                              onClick={() => setPostToDelete(post)}
-                              disabled={deleteMutation.isPending}
-                              className="inline-flex items-center rounded-[2px] border border-transparent p-1.5 text-muted-foreground hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive transition-colors"
-                              title="Delete post"
-                              aria-label="Delete your post"
-                              data-testid={`button-delete-team-post-${post.id}`}
+                              onClick={() => pinMutation.mutate(post.id)}
+                              disabled={pinMutation.isPending}
+                              className={`inline-flex items-center gap-1.5 rounded-[2px] border px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.06em] transition-colors ${
+                                post.pinned
+                                  ? "border-primary/40 bg-primary/10 text-brand"
+                                  : "border-border text-muted-foreground hover:bg-muted"
+                              }`}
+                              title={post.pinned ? "Unpin post" : "Pin post"}
+                              aria-label={post.pinned ? "Unpin post" : "Pin post"}
+                              data-testid={`button-pin-team-post-${post.id}`}
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
+                              <Pin className={`w-3 h-3 ${post.pinned ? "fill-current" : ""}`} />
+                              {post.pinned ? "Pinned" : "Pin"}
                             </button>
-                          )}
+                            {post.authorId === user?.id && (
+                              <button
+                                onClick={() => setPostToDelete(post)}
+                                disabled={deleteMutation.isPending}
+                                className="inline-flex items-center rounded-[2px] border border-transparent p-1.5 text-muted-foreground hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive transition-colors"
+                                title="Delete post"
+                                aria-label="Delete your post"
+                                data-testid={`button-delete-team-post-${post.id}`}
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                      <div className="prose prose-sm max-w-none dark:prose-invert">
-                        <ReactMarkdown>{post.body}</ReactMarkdown>
-                      </div>
-                    </article>
-                  ))}
+                        <div className="prose prose-sm max-w-none dark:prose-invert">
+                          <ReactMarkdown>{post.body}</ReactMarkdown>
+                        </div>
+                      </article>
+                    );
+                  })}
                   {!showAll && postsQuery.data?.length === 5 && (
                     <button
                       className="w-full rounded-[2px] border border-dashed border-border bg-card/85 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-brand hover:bg-muted/50 transition-colors"

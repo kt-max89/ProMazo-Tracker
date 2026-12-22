@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { randomUUID } from "node:crypto";
 import { Pool } from "pg";
+import express from "express";
+import { createServer } from "node:http";
+import bcrypt from "bcrypt";
 import { insertTeamSchema, teamMembershipSchema, insertProjectSchema, updateTeamSchema, insertMilestoneSchema } from "../shared/schema";
 import { applyTeamWorkspaceSchema } from "../server/teamWorkspaceMigration";
 
@@ -131,6 +134,59 @@ test("legacy backfill, shared links, concurrency, exclusions/future defaults, co
     assert.deepEqual((await getTeam(a.id))?.mascot, mascot);
     assert.equal((await getTeam(raced[0].id))?.mascot, null);
     assert.equal((await getTeam(a.id))?.socialContract, contract);
+    // Exercise the real PATCH route with real session cookies against this
+    // throwaway schema, not a mocked authorization check.
+    await appPool.query("CREATE TABLE session (sid varchar PRIMARY KEY, sess json NOT NULL, expire timestamp NOT NULL)");
+    const password = `Disposable-${randomUUID()}`;
+    await appPool.query("UPDATE users SET password_hash=$1 WHERE id IN (1,2)", [await bcrypt.hash(password, 4)]);
+    await switchTeam(1, a.id, "join");
+    await switchTeam(2, a.id, "leave");
+    const app = express();
+    app.use(express.json());
+    const server = createServer(app);
+    try {
+      const { registerRoutes } = await import("../server/routes");
+      await registerRoutes(server, app);
+      await new Promise<void>((resolve, reject) => {
+        server.once("error", reject);
+        server.listen(0, "127.0.0.1", resolve);
+      });
+      const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+      async function login(email: string) {
+        const response = await fetch(`${base}/api/auth/login`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        });
+        assert.equal(response.status, 200);
+        const cookie = response.headers.get("set-cookie")?.split(";")[0];
+        await response.json();
+        assert.ok(cookie);
+        return cookie;
+      }
+      async function patch(cookie: string | undefined, value: unknown) {
+        const response = await fetch(`${base}/api/teams/${a.id}/mascot`, {
+          method: "PATCH", headers: { "Content-Type": "application/json", ...(cookie ? { Cookie: cookie } : {}) },
+          body: JSON.stringify({ mascot: value }),
+        });
+        return { status: response.status, data: await response.json() };
+      }
+      const member = await login("test@example.com");
+      const nonmember = await login("other@example.com");
+      assert.equal((await patch(undefined, mascot)).status, 401);
+      assert.equal((await patch(member, mascot)).status, 200);
+      assert.equal((await patch(member, null)).status, 200);
+      assert.equal((await getTeam(a.id))?.mascot, null);
+      assert.equal((await patch(member, mascot)).status, 200);
+      assert.deepEqual((await getTeam(a.id))?.mascot, mascot);
+      assert.equal((await patch(nonmember, { base: "aris", name: "Unauthorized" })).status, 403);
+      assert.equal((await patch(nonmember, null)).status, 403);
+      assert.deepEqual((await getTeam(a.id))?.mascot, mascot, "non-member cannot change or reset the saved mascot");
+      await switchTeam(1, a.id, "leave");
+      assert.equal((await patch(member, null)).status, 403, "existing sessions use current membership");
+      assert.deepEqual((await getTeam(a.id))?.mascot, mascot);
+    } finally {
+      await new Promise<void>(resolve => server.close(() => resolve()));
+    }
     await updateTeamMascot(a.id, null);
     assert.equal((await getTeam(a.id))?.mascot, null);
     await updateTeam(a.id, "");

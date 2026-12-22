@@ -1,3 +1,4 @@
+import { ContextMascot } from "@/components/mascots/context-mascot";
 import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { LivePresence } from "@/lib/live";
 import { useAuth } from "@/lib/auth";
@@ -917,7 +918,8 @@ export default function ChatPage() {
                   ) : (
                     <>
                       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-1.5">
-                        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-brand">
+                        <span className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-brand">
+                          {isStreaming && i === messages.length - 1 && <ContextMascot pose="typing" />}
                           ProMazo Assistant
                         </span>
                         {msg.toolsUsed?.some(tool => tool !== "NO_TOOL") && (
