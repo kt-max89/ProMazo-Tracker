@@ -42,12 +42,12 @@ IDs below are for a freshly built demo database. If they don't match, find the i
 **b. Complete a task and see the celebration (`/tasks/23`, "Decide survey refresh cadence").** This task is on the shared project, so both teams' mascots celebrate and both move forward.
 1. Open the **Status** dropdown (it shows "Needs review") and choose **Done**, the last option. It is a custom dropdown: click it, then click the option. In the accessibility tree the options may have no names.
 2. Click **Save** (top right).
-3. A "Task complete / Nice work!" card appears in the bottom-right corner with the team mascots dancing, for a few seconds. Take the screenshot quickly.
+3. A "Task complete / Nice work!" card appears in the top-right corner (bottom-right on phones) with the team mascots dancing, for a few seconds. Take the screenshot quickly.
 4. Go back to `/team-overview`: both mascots have moved forward in the Sprint 69 view.
 
 Use the status dropdown and Save. Dragging cards between columns on the board does the same thing for a person, but automated drags don't work there. If Save shows "Milestone is required when a project is selected", pick a milestone first (every seeded task already has one).
 
-**c. Customize a team mascot (`/teams/1`, Demo Team).** In the "Team mascot" box, click **Customize**. Change the name (1 to 24 letters), the character, the outfit or colors (normal dropdowns and color pickers), then click **Save mascot**. A "Team mascot saved" message appears. Reload the page: the new mascot stays, and it also shows in the Team journey. **Reset to default** puts the original back. Insights Crew is `/teams/2`.
+**c. Customize a team mascot (`/teams/1`, Demo Team).** In the "Team mascot" box, click **Customize**. Change the name (1 to 24 letters), the character, the outfit or colors (normal dropdowns and color pickers), then click **Save mascot**. A "Team mascot saved" message appears. Reload the page: the new mascot stays, and it also shows in the Team journey. **Reset to default** puts the original back. Only a team's own members can customize its mascot, so the demo admin can't change Insights Crew's (`/teams/2`).
 
 **d. Board and My tasks.** `/tasks` is the task board: columns for Not started, In progress, Needs review and Done, filtered to "My teams" and "Current sprint" by default (both filters can be changed). `/my-tasks` is the signed-in person's own queue; the admin has only a couple of tasks, so sign out and in as `fellow@local.test` / `local-demo` to show a fuller one.
 
