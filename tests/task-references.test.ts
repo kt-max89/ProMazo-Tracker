@@ -83,6 +83,10 @@ test("saved read then edit resolves ID, refreshes full task, and requires approv
   const { handleChatMessage } = await import("../server/chatOrchestrator");
   const { mainChatModel } = await import("../server/mainChatModel");
   const suffix = randomUUID();
+  // The Anthropic call is mocked through fetch below, but the provider checks for a key
+  // before calling fetch. A placeholder lets the test run without a real key; nothing is sent.
+  const savedAnthropicKey = process.env.ANTHROPIC_API_KEY;
+  process.env.ANTHROPIC_API_KEY ||= "test-placeholder-not-a-real-key";
   let userId: number | undefined, taskId: number | undefined, sessionId: number | undefined;
   try {
     userId = (await pool.query("INSERT INTO users(email,password_hash,display_name) VALUES($1,'fixture','Reference test') RETURNING id", [`refs-${suffix}@example.test`])).rows[0].id;
@@ -122,6 +126,8 @@ test("saved read then edit resolves ID, refreshes full task, and requires approv
     assert.equal(emptyHistory.taskId, undefined);
   } finally {
     mock.restoreAll();
+    if (savedAnthropicKey === undefined) delete process.env.ANTHROPIC_API_KEY;
+    else process.env.ANTHROPIC_API_KEY = savedAnthropicKey;
     if (sessionId) await storage.deleteChatSession(sessionId);
     if (taskId) await pool.query("DELETE FROM tasks WHERE id=$1", [taskId]);
     if (userId) await pool.query("DELETE FROM users WHERE id=$1", [userId]);
